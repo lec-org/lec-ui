@@ -1,0 +1,158 @@
+/* 文档站演示用例内部辅助排布（纯局部样式，不影响组件库产物） */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.cohesionRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  max-width: 380px;
+}
+
+.wideCol {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 560px;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 380px;
+  padding: 20px;
+  border: 1px solid var(--lg-border);
+  border-radius: 16px;
+  background: var(--lg-surface);
+}
+
+.cardGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px;
+  width: 100%;
+  max-width: 580px;
+}
+
+.demoCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+}
+
+.eyebrow {
+  font-size: var(--lg-text-micro);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+
+.metric {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.cardText {
+  margin: 0;
+  font-size: var(--lg-text-ui);
+  line-height: 1.55;
+  opacity: 0.78;
+}
+
+.btnSky {
+  --lg-button-bg: #0284c7;
+  --lg-button-fg: #ffffff;
+}
+
+.btnCoral {
+  --lg-button-bg: #ea580c;
+  --lg-button-fg: #ffffff;
+}
+
+.btnEmerald {
+  --lg-button-bg: #059669;
+  --lg-button-fg: #ffffff;
+}
+
+.actionDark {
+  --lg-action-bg: #171717;
+  --lg-action-fg: #ffffff;
+}
+
+.badgeEmerald {
+  --lg-badge-bg: #059669;
+}
+
+.badgeCoral {
+  --lg-badge-bg: #ea580c;
+}
+
+.badgeSky {
+  --lg-badge-bg: #0284c7;
+}
+
+.menuIconBtn {
+  width: 44px;
+  padding: 0;
+}
+
+.popoverActions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.plainBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--lg-border-strong);
+  border-radius: var(--lg-radius-sm);
+  background: var(--lg-surface);
+  color: var(--lg-fg);
+  font-family: var(--lg-font-sans);
+  font-size: var(--lg-text-body-sm);
+  font-weight: 500;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--lg-muted);
+  }
+}
+
+.skeletonRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.skeletonLines {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 8px;
+}

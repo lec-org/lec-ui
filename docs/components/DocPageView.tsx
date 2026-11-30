@@ -1,0 +1,429 @@
+import { ArrowLeft, ArrowRight, Check, FileText, Minus } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../../src/primitives/table";
+import { toast } from "../../src/primitives/toast";
+import { Code, Heading } from "../../src/primitives/typography";
+import { cx } from "../../src/utils/cx";
+import {
+  adjacentPages,
+  GLASS_PAGES,
+  pageToMarkdown,
+  PRIMITIVE_PAGES,
+  type DocBlock,
+  type DocPage,
+} from "../data/content";
+import { DEMOS } from "../demos";
+import { CodeBlock } from "./CodeBlock";
+import { DemoPreview } from "./DemoPreview";
+import styles from "./DocPageView.module.scss";
+
+/** 解析文本中的 `行内代码` 与 **加粗** 标记 */
+function InlineText({ text }: { text: string }) {
+  const parts = text.split(/(`[^`]+`|\*\*[^*]+\*\*)/g);
+  return (
+    <>
+      {parts.map((part, idx): ReactNode => {
+        if (part.startsWith("`") && part.endsWith("`")) {
+          return <Code key={idx}>{part.slice(1, -1)}</Code>;
+        }
+        if (part.startsWith("**") && part.endsWith("**")) {
+          return (
+            <strong key={idx} style={{ color: "var(--lg-fg)", fontWeight: 600 }}>
+              {part.slice(2, -2)}
+            </strong>
+          );
+        }
+        return part;
+      })}
+    </>
+  );
+}
+
+/** 需要占满整行的宽幅演示组件（卡片双栏、工具栏、表格等） */
+const WIDE_SLUGS = new Set(["button", "card", "toolbar", "table"]);
+
+/** 介绍页可交互组件实时 Bento 画廊：每个瓦片内直接运行真实组件 Demo，底部栏跳转详情页 */
+function ComponentCatalog({ onNavigate }: { onNavigate: (slug: string) => void }) {
+  const [filter, setFilter] = useState<"all" | "glass" | "primitives">("all");
+  const list =
+    filter === "glass"
+      ? GLASS_PAGES
+      : filter === "primitives"
+        ? PRIMITIVE_PAGES
+        : [...GLASS_PAGES, ...PRIMITIVE_PAGES];
+
+  // 计算每个瓦片是否占满 2 列，同时保证最后一项不会孤立留白
+  const spans = list.map((item, idx) => idx === 0 || WIDE_SLUGS.has(item.slug));
+  let colOffset = 0;
+  for (let i = 0; i < spans.length; i++) {
+    if (spans[i]) {
+      // 如果前一个半宽瓦片独自占了一行的左半边，把它也撑满避免留空
+      if (colOffset === 1 && i > 0) {
+        spans[i - 1] = true;
+      }
+      colOffset = 0;
+    } else {
+      colOffset = (colOffset + 1) % 2;
+    }
+  }
+  if (colOffset === 1 && spans.length > 0) {
+    spans[spans.length - 1] = true;
+  }
+
+  return (
+    <div className={styles.catalogWrap}>
+      <div className={styles.catalogFilter}>
+        <button
+          type="button"
+          className={cx(styles.filterBtn, filter === "all" && styles.filterActive)}
+          onClick={() => setFilter("all")}
+        >
+          全部原子（{GLASS_PAGES.length + PRIMITIVE_PAGES.length}）
+        </button>
+        <button
+          type="button"
+          className={cx(styles.filterBtn, filter === "glass" && styles.filterActive)}
+          onClick={() => setFilter("glass")}
+        >
+          液态玻璃（{GLASS_PAGES.length}）
+        </button>
+        <button
+          type="button"
+          className={cx(
+            styles.filterBtn,
+            filter === "primitives" && styles.filterActive,
+          )}
+          onClick={() => setFilter("primitives")}
+        >
+          基础无玻璃（{PRIMITIVE_PAGES.length}）
+        </button>
+      </div>
+
+      <div className={styles.catalogGrid}>
+        {list.map((item, idx) => {
+          const demo = item.hero ? DEMOS[item.hero.id] : undefined;
+          const DemoComp = demo?.Component;
+          const backdrop = item.hero?.backdrop ?? "neutral";
+          const isWide = spans[idx];
+
+          return (
+            <article
+              key={item.slug}
+              className={cx(
+                styles.tile,
+                backdrop === "neutral" && styles.tileNeutral,
+                isWide && styles.tileWide,
+              )}
+            >
+              <div className={styles.tileStage}>
+                {backdrop === "orbs" && (
+                  <div className={styles.tileOrbs} aria-hidden="true">
+                    <div className={styles.tileOrbCoral} />
+                    <div className={styles.tileOrbSky} />
+                    <div className={styles.tileOrbMint} />
+                    {isWide && <div className={styles.tileOrbAmber} />}
+                  </div>
+                )}
+                {backdrop === "words" && (
+                  <div className={styles.tileWords} aria-hidden="true">
+                    <span>LIQUID GLASS</span>
+                    <span>REFRACTION</span>
+                  </div>
+                )}
+                <div className={styles.tileDemoWrap}>
+                  {DemoComp ? <DemoComp /> : null}
+                </div>
+              </div>
+
+              <a
+                href={`/docs/${item.slug}`}
+                className={styles.tileFooter}
+                aria-label={`查看 ${item.title} 文档`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate(item.slug);
+                }}
+              >
+                <span className={styles.tileMeta}>
+                  <span className={styles.tileTitleRow}>
+                    <span className={styles.tileTitle}>{item.title}</span>
+                    <span className={styles.verbChip}>
+                      {item.verb ?? item.tag ?? "原子"}
+                    </span>
+                  </span>
+                  <span className={styles.tileDesc}>{item.signature}</span>
+                </span>
+                <span className={styles.tileArrow} aria-hidden="true">
+                  <ArrowRight size={15} />
+                </span>
+              </a>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function renderBlock(
+  block: DocBlock,
+  index: number,
+  onNavigate: (slug: string) => void,
+) {
+  switch (block.type) {
+    case "h":
+      return (
+        <h2 key={index} id={block.id} className={styles.h2}>
+          {block.text}
+        </h2>
+      );
+    case "p":
+      return (
+        <p key={index} className={styles.p}>
+          <InlineText text={block.text} />
+        </p>
+      );
+    case "list":
+      return (
+        <ul key={index} className={styles.list}>
+          {block.items.map((item, i) => (
+            <li key={i}>
+              <InlineText text={item} />
+            </li>
+          ))}
+        </ul>
+      );
+    case "note":
+      return (
+        <p key={index} className={styles.note}>
+          <InlineText text={block.text} />
+        </p>
+      );
+    case "code":
+      return <CodeBlock key={index} code={block.code} title={block.title} />;
+    case "install": {
+      const importLine = `import { ${block.imports.join(", ")} } from "@lec-space/ui/${block.subpath}";`;
+      return (
+        <CodeBlock
+          key={index}
+          title={`按需子路径导入 · ./${block.subpath}`}
+          code={importLine}
+        />
+      );
+    }
+    case "when":
+      return (
+        <div key={index} className={styles.whenGrid}>
+          <div className={styles.whenCol}>
+            <p className={styles.whenTitle}>适用场景</p>
+            <ul className={styles.whenList}>
+              {block.use.map((u, i) => (
+                <li key={i} className={styles.whenItem}>
+                  <Check size={14} className={styles.iconGood} aria-hidden="true" />
+                  <span>
+                    <InlineText text={u} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className={styles.whenCol}>
+            <p className={styles.whenTitle}>不建议使用</p>
+            <ul className={styles.whenList}>
+              {block.avoid.map((a, i) => (
+                <li key={i} className={styles.whenItem}>
+                  <Minus size={14} className={styles.iconAvoid} aria-hidden="true" />
+                  <span>
+                    <InlineText text={a} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      );
+    case "demo":
+      return (
+        <DemoPreview
+          key={index}
+          id={block.id}
+          title={block.title}
+          defaultBackdrop={block.backdrop}
+          tall={block.tall}
+        />
+      );
+    case "props":
+      return (
+        <Table key={index}>
+          <TableHeader>
+            <TableRow>
+              <TableHead style={{ width: "42%" }}>属性与说明</TableHead>
+              <TableHead style={{ width: "34%" }}>类型</TableHead>
+              <TableHead>默认值</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {block.rows.map((row) => (
+              <TableRow key={row.name}>
+                <TableCell>
+                  <span className={styles.propName}>{row.name}</span>
+                  <p className={styles.propDesc}>
+                    <InlineText text={row.description} />
+                  </p>
+                </TableCell>
+                <TableCell>
+                  <span className={styles.propType}>{row.type}</span>
+                </TableCell>
+                <TableCell>
+                  <span className={styles.propDefault}>{row.default ?? "—"}</span>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      );
+    case "table":
+      return (
+        <Table key={index} compact>
+          <TableHeader>
+            <TableRow>
+              {block.columns.map((col, ci) => (
+                <TableHead key={ci}>{col}</TableHead>
+              ))}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {block.rows.map((row, ri) => (
+              <TableRow key={ri}>
+                {row.map((cell, ci) => (
+                  <TableCell key={ci}>
+                    <InlineText text={cell} />
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))}
+          </TableBody>
+          {block.caption && <TableCaption>{block.caption}</TableCaption>}
+        </Table>
+      );
+    case "index":
+      return <ComponentCatalog key={index} onNavigate={onNavigate} />;
+  }
+}
+
+export type DocPageViewProps = {
+  page: DocPage;
+  onNavigate: (slug: string) => void;
+};
+
+/** 渲染单篇文档正文（头部元数据、Hero 预览、结构化块与页底翻页） */
+export function DocPageView({ page, onNavigate }: DocPageViewProps) {
+  const { prev, next } = adjacentPages(page.slug);
+  const groupText =
+    page.group === "glass"
+      ? "液态玻璃原子"
+      : page.group === "primitives"
+        ? "基础无玻璃原子"
+        : "指南";
+
+  const handleCopyMarkdown = async () => {
+    try {
+      await navigator.clipboard.writeText(pageToMarkdown(page));
+      toast.success("已复制本页 Markdown", {
+        description: "可直接粘贴至 AI 对话上下文",
+      });
+    } catch {
+      toast.error("复制失败");
+    }
+  };
+
+  return (
+    <article className={styles.article}>
+      <div className={styles.topMeta}>
+        <div className={styles.metaLeft}>
+          <span className={styles.groupLabel}>{groupText}</span>
+          {page.verb && <span className={styles.verbChip}>{page.verb}</span>}
+          {page.tag && <span className={styles.verbChip}>{page.tag}</span>}
+          {page.exportName && <Code>{page.exportName}</Code>}
+        </div>
+
+        <button
+          type="button"
+          className={styles.copyMdBtn}
+          onClick={handleCopyMarkdown}
+        >
+          <FileText size={13} />
+          复制 Markdown
+        </button>
+      </div>
+
+      <div className={styles.headerBlock}>
+        <Heading as="h1" size="display">
+          {page.title}
+        </Heading>
+        {page.signature && <p className={styles.signature}>{page.signature}</p>}
+        <p className={styles.description}>
+          <InlineText text={page.description} />
+        </p>
+      </div>
+
+      {page.hero && (
+        <DemoPreview
+          id={page.hero.id}
+          defaultBackdrop={page.hero.backdrop}
+          tall={page.hero.tall}
+        />
+      )}
+
+      {page.blocks.map((block, idx) => renderBlock(block, idx, onNavigate))}
+
+      <nav className={styles.pager} aria-label="上下篇文档">
+        {prev ? (
+          <a
+            href={`/docs/${prev.slug}`}
+            className={styles.pagerCard}
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate(prev.slug);
+            }}
+          >
+            <span className={styles.pagerHint}>
+              <ArrowLeft size={12} />
+              上一篇
+            </span>
+            <span className={styles.pagerTitle}>{prev.title}</span>
+          </a>
+        ) : (
+          <div />
+        )}
+
+        {next ? (
+          <a
+            href={`/docs/${next.slug}`}
+            className={cx(styles.pagerCard, styles.pagerNext)}
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate(next.slug);
+            }}
+          >
+            <span className={styles.pagerHint}>
+              下一篇
+              <ArrowRight size={12} />
+            </span>
+            <span className={styles.pagerTitle}>{next.title}</span>
+          </a>
+        ) : (
+          <div />
+        )}
+      </nav>
+    </article>
+  );
+}

@@ -1,0 +1,139 @@
+@use "../../styles/mixins" as mixins;
+
+@layer lg.components {
+  .root {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--lg-font-sans, inherit);
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    user-select: none;
+    cursor: pointer;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--lg-fg, #0b0b0c);
+
+    @include mixins.focus-ring;
+
+    &:disabled,
+    &[aria-disabled="true"],
+    &[data-disabled] {
+      cursor: not-allowed;
+      opacity: 0.42;
+    }
+
+    &[data-pending] {
+      cursor: default;
+    }
+
+    svg {
+      flex-shrink: 0;
+    }
+  }
+
+  /* 尺寸规范：对齐现代 32 / 40 / 48 / 64px 触控与视觉阶梯 */
+  .sm {
+    height: 32px;
+    padding: 0 16px;
+    gap: 6px;
+    font-size: var(--lg-text-ui, 0.8125rem);
+
+    svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    &[data-icon-only] {
+      width: 32px;
+      padding: 0;
+    }
+  }
+
+  .md {
+    height: 40px;
+    padding: 0 20px;
+    gap: 8px;
+    font-size: var(--lg-text-body-sm, 0.875rem);
+
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    &[data-icon-only] {
+      width: 40px;
+      padding: 0;
+    }
+  }
+
+  .lg {
+    height: 48px;
+    padding: 0 24px;
+    gap: 8px;
+    font-size: var(--lg-text-body, 0.9375rem);
+
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    &[data-icon-only] {
+      width: 48px;
+      padding: 0;
+    }
+  }
+
+  .xl {
+    height: 64px;
+    padding: 0 32px;
+    gap: 10px;
+    font-size: 1.125rem;
+
+    svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    &[data-icon-only] {
+      width: 64px;
+      padding: 0;
+    }
+  }
+
+  /* 形状阶梯：宿主亦可通过 className 自定义任意 border-radius，GlassLayer 会自动读取 */
+  .pill {
+    border-radius: var(--lg-radius-pill, 9999px);
+  }
+
+  .rounded {
+    border-radius: var(--lg-radius-md, 12px);
+  }
+
+  .square {
+    border-radius: var(--lg-radius-sm, 8px);
+  }
+
+  /* Clear 材质：首帧前 / 无 WebGL2 时的降级外观，文字色自动跟随玻璃亮度反色 */
+  .clear {
+    background-color: var(--lg-glass-fallback-bg, rgb(255 255 255 / 0.62));
+    border-color: var(--lg-glass-fallback-border, rgb(0 0 0 / 0.1));
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    color: var(--lg-fg, #0b0b0c);
+
+    @include mixins.glass-tone-ink;
+  }
+
+  /* Tinted 材质：GlassLayer 自动采样当前 CSS backgroundColor 作为有色玻璃本体色 */
+  .tinted {
+    background-color: var(--lg-button-bg, var(--lg-fg, #0b0b0c));
+    color: var(--lg-button-fg, var(--lg-bg, #fbfbfc));
+    border-color: transparent;
+  }
+}

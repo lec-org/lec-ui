@@ -1,0 +1,85 @@
+@use "../../styles/mixins" as mixins;
+
+@layer lg.components {
+  /* ===== 液态玻璃通知卡片（对标 macOS 27 Liquid Glass - Notification） ===== */
+  .glassToast {
+    border-radius: 18px;
+    border: 1px solid var(--lg-glass-card-fallback-border, rgb(255 255 255 / 0.55));
+    background-color: var(--lg-glass-card-fallback-bg, rgb(255 255 255 / 0.76));
+    -webkit-backdrop-filter: blur(20px) saturate(170%);
+    backdrop-filter: blur(20px) saturate(170%);
+    color: var(--lg-fg, #0b0b0c);
+
+    @include mixins.glass-tone-ink;
+
+    /* 关键修复：WebGL 接管后宿主背景为透明，收起叠放时必须隐去后排卡片内容，彻底杜绝文字与按钮穿透重影 */
+    &:not([data-front], [data-expanded]) {
+      opacity: calc(max(0, 0.88 - var(--toast-index, 1) * 0.24));
+
+      &::before {
+        opacity: 0;
+      }
+
+      .body,
+      .actions,
+      .dot {
+        opacity: 0;
+        pointer-events: none;
+      }
+    }
+  }
+
+  .body {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    transition: opacity 160ms var(--lg-ease-out);
+  }
+
+  .actions {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 4px;
+    transition: opacity 160ms var(--lg-ease-out);
+  }
+
+  .title {
+    color: inherit;
+  }
+
+  .desc {
+    color: inherit;
+    opacity: 0.74;
+  }
+
+  .dot {
+    position: relative;
+    z-index: 1;
+    width: 8px;
+    height: 8px;
+    margin-top: 6px;
+    border-radius: 999px;
+    flex-shrink: 0;
+    background: var(--lg-brand);
+    transition: opacity 160ms var(--lg-ease-out);
+  }
+
+  .dotSuccess {
+    background: var(--lg-success);
+  }
+
+  .dotWarning {
+    background: var(--lg-warning);
+  }
+
+  .dotError {
+    background: var(--lg-danger);
+  }
+}

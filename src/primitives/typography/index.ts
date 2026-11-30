@@ -1,0 +1,15 @@
+export {
+  Code,
+  Heading,
+  Kbd,
+  Text,
+  type CodeProps,
+  type HeadingProps,
+  type HeadingSize,
+  type HeadingTag,
+  type KbdProps,
+  type TextProps,
+  type TextSize,
+  type TextTone,
+  type TextWeight,
+} from "./typography";

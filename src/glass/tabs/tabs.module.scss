@@ -1,0 +1,123 @@
+@use "../../styles/mixins" as mixins;
+
+@layer lg.components {
+  .root {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border-radius: var(--lg-radius-pill, 9999px);
+    background-color: var(--lg-well, rgb(0 0 0 / 0.055));
+    font-family: var(--lg-font-sans, inherit);
+  }
+
+  .item {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: var(--lg-radius-pill, 9999px);
+    background: transparent;
+    font-family: inherit;
+    font-weight: 600;
+    white-space: nowrap;
+    user-select: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    color: var(--lg-fg-muted, #66666e);
+    transition: color 200ms var(--lg-ease-out, ease);
+
+    @include mixins.focus-ring;
+
+    &:hover:not(:disabled) {
+      color: var(--lg-fg, #0b0b0c);
+    }
+
+    &[data-checked],
+    &[aria-checked="true"] {
+      color: var(--lg-fg, #0b0b0c);
+    }
+
+    &:disabled,
+    &[aria-disabled="true"] {
+      cursor: not-allowed;
+      opacity: 0.42;
+    }
+
+    svg {
+      flex-shrink: 0;
+    }
+  }
+
+  /* 当玻璃透镜处于透明滑行态时，让选中标签退回普通色，确保透过放大透镜清晰折射 */
+  .root[data-glass-traveling] .item[data-checked],
+  .root[data-glass-traveling] .item[aria-checked="true"] {
+    color: var(--lg-fg-muted, #66666e);
+  }
+
+  /* 静止态扁平高亮胶囊：GlassLens 会读取它的背景色与圆角；透镜起飞后隐藏它 */
+  .highlight {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-color: var(--lg-tabs-highlight-bg, var(--lg-surface, #ffffff));
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+    transition: opacity 60ms linear;
+  }
+
+  :global([data-theme="dark"]) .highlight {
+    background-color: var(--lg-tabs-highlight-bg, #2e3038);
+  }
+
+  .root[data-glass-moving] .highlight {
+    opacity: 0;
+  }
+
+  .content {
+    position: relative;
+    z-index: 20;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* 尺寸阶梯 */
+  .sm {
+    height: 28px;
+    padding: 0 12px;
+    gap: 6px;
+    font-size: var(--lg-text-caption, 0.75rem);
+
+    svg {
+      width: 14px;
+      height: 14px;
+    }
+  }
+
+  .md {
+    height: 32px;
+    padding: 0 14px;
+    gap: 6px;
+    font-size: var(--lg-text-ui, 0.8125rem);
+
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  .lg {
+    height: 40px;
+    padding: 0 16px;
+    gap: 8px;
+    font-size: var(--lg-text-body-sm, 0.875rem);
+
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+}

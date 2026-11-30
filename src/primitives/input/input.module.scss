@@ -1,0 +1,205 @@
+@use "../../styles/mixins" as mixins;
+
+@layer lg.components {
+  /* ===== 单行输入框与多行文本域共享表面与交互态 ===== */
+  .input,
+  .textarea {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    border: 1px solid var(--lg-border-strong);
+    border-radius: var(--lg-input-radius, var(--lg-radius-sm));
+    background: var(--lg-surface);
+    color: var(--lg-fg);
+    font-family: var(--lg-font-sans);
+    font-size: var(--lg-input-fs, var(--lg-text-body-sm));
+    outline: none;
+    transition:
+      border-color 150ms var(--lg-ease-out),
+      box-shadow 150ms var(--lg-ease-out),
+      background-color 150ms var(--lg-ease-out);
+
+    &::placeholder {
+      color: var(--lg-fg-faint);
+    }
+
+    &:hover:not(:disabled, [data-disabled], :focus) {
+      border-color: color-mix(in srgb, var(--lg-fg) 26%, transparent);
+    }
+
+    &:focus,
+    &:focus-visible {
+      border-color: var(--lg-ring);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--lg-ring) 18%, transparent);
+    }
+
+    &[data-invalid],
+    &[aria-invalid="true"] {
+      border-color: var(--lg-danger);
+
+      &:focus,
+      &:focus-visible {
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--lg-danger) 18%, transparent);
+      }
+    }
+
+    &:disabled,
+    &[data-disabled] {
+      background: var(--lg-muted);
+      color: var(--lg-fg-muted);
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    &:read-only:not(:disabled) {
+      background: color-mix(in srgb, var(--lg-muted) 65%, var(--lg-surface));
+    }
+  }
+
+  .input {
+    height: var(--lg-input-h, 36px);
+    padding: 0 var(--lg-input-px, 12px);
+    line-height: 1.4;
+  }
+
+  .textarea {
+    min-height: 88px;
+    padding: 9px var(--lg-input-px, 12px);
+    line-height: 1.5;
+    resize: vertical;
+
+    &:disabled,
+    &[data-disabled] {
+      resize: none;
+    }
+  }
+
+  /* 尺寸变体（对齐 macOS 27 桌面紧凑高度：26 / 32 / 38px，与 Button/Stepper 水平齐平） */
+  .sm {
+    --lg-input-h: 26px;
+    --lg-input-px: 8px;
+    --lg-input-fs: var(--lg-text-caption);
+    --lg-input-radius: var(--lg-radius-xs);
+  }
+
+  .md {
+    --lg-input-h: 32px;
+    --lg-input-px: 10px;
+    --lg-input-fs: var(--lg-text-ui);
+    --lg-input-radius: var(--lg-radius-sm);
+  }
+
+  .lg {
+    --lg-input-h: 38px;
+    --lg-input-px: 12px;
+    --lg-input-fs: var(--lg-text-body-sm);
+    --lg-input-radius: 10px;
+  }
+
+  /* ===== 组合输入框外壳（承载前缀/后缀与清除按钮） ===== */
+  .group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: var(--lg-input-h, 36px);
+    padding: 0 8px;
+    border: 1px solid var(--lg-border-strong);
+    border-radius: var(--lg-input-radius, var(--lg-radius-sm));
+    background: var(--lg-surface);
+    color: var(--lg-fg);
+    transition:
+      border-color 150ms var(--lg-ease-out),
+      box-shadow 150ms var(--lg-ease-out),
+      background-color 150ms var(--lg-ease-out);
+
+    &:hover:not(:has(:disabled), :focus-within) {
+      border-color: color-mix(in srgb, var(--lg-fg) 26%, transparent);
+    }
+
+    &:focus-within {
+      border-color: var(--lg-ring);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--lg-ring) 18%, transparent);
+    }
+
+    &:has([data-invalid], [aria-invalid="true"]) {
+      border-color: var(--lg-danger);
+
+      &:focus-within {
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--lg-danger) 18%, transparent);
+      }
+    }
+
+    &:has(:disabled) {
+      background: var(--lg-muted);
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* 组合内部的 Input/Textarea 取消外框，由外壳统一承接焦点与边框 */
+    .input,
+    .textarea {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: calc(var(--lg-input-h, 36px) - 2px);
+      padding: 0 4px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+
+      &:focus,
+      &:focus-visible {
+        box-shadow: none;
+      }
+    }
+  }
+
+  .addon {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 4px;
+    color: var(--lg-fg-muted);
+    font-size: var(--lg-text-ui);
+    user-select: none;
+
+    svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+  }
+
+  .clear {
+    @include mixins.focus-ring;
+
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--lg-radius-pill);
+    background: transparent;
+    color: var(--lg-fg-muted);
+    cursor: pointer;
+    transition:
+      background-color 140ms var(--lg-ease-out),
+      color 140ms var(--lg-ease-out),
+      opacity 140ms var(--lg-ease-out);
+
+    &:hover {
+      background: var(--lg-well);
+      color: var(--lg-fg);
+    }
+
+    &:not([data-filled]) {
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+}

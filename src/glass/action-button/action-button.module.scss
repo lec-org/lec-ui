@@ -1,0 +1,165 @@
+@use "../../styles/mixins" as mixins;
+
+@layer lg.components {
+  .root {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    border-radius: var(--lg-radius-pill, 9999px);
+    border: 1px solid transparent;
+    font-family: var(--lg-font-sans, inherit);
+    font-weight: 600;
+    white-space: nowrap;
+    user-select: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    @include mixins.focus-ring;
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.42;
+    }
+
+    &[aria-disabled="true"] {
+      cursor: default;
+    }
+  }
+
+  .sm {
+    height: 32px;
+    padding-left: 16px;
+    font-size: var(--lg-text-ui, 0.8125rem);
+  }
+
+  .md {
+    height: 40px;
+    padding-left: 20px;
+    font-size: var(--lg-text-body-sm, 0.875rem);
+  }
+
+  .lg {
+    height: 48px;
+    padding-left: 24px;
+    font-size: var(--lg-text-body, 0.9375rem);
+  }
+
+  .clear {
+    border-color: var(--lg-glass-fallback-border, rgb(0 0 0 / 0.1));
+    background-color: var(--lg-glass-fallback-bg, rgb(255 255 255 / 0.62));
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    color: var(--lg-fg, #0b0b0c);
+
+    @include mixins.glass-tone-ink;
+  }
+
+  .tinted {
+    background-color: var(--lg-action-bg, var(--lg-fg, #0b0b0c));
+    color: var(--lg-action-fg, var(--lg-bg, #fbfbfc));
+  }
+
+  .labelBox {
+    position: relative;
+    display: inline-flex;
+    box-sizing: content-box;
+    overflow: hidden;
+    margin: -16px;
+    padding: 16px;
+    transition: width 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  .sizer {
+    position: absolute;
+    visibility: hidden;
+  }
+
+  .spacer {
+    flex-shrink: 0;
+    transition: width 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  .fallbackDivider {
+    pointer-events: none;
+    position: absolute;
+    top: 8px;
+    bottom: 8px;
+    width: 1px;
+    background-color: currentColor;
+    opacity: 0.2;
+  }
+
+  .droplet {
+    pointer-events: none;
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: translate 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+
+    svg {
+      flex-shrink: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  .dropSm {
+    width: 32px;
+    height: 32px;
+
+    svg {
+      width: 14px;
+      height: 14px;
+    }
+  }
+
+  .dropMd {
+    width: 40px;
+    height: 40px;
+
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  .dropLg {
+    width: 48px;
+    height: 48px;
+
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
+
+  .iconWrap {
+    display: flex;
+  }
+
+  .srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}

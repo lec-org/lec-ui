@@ -1,0 +1,59 @@
+@use "../../styles/mixins" as mixins;
+
+@layer lg.components {
+  .wrapper {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--lg-font-sans, inherit);
+  }
+
+  .reverse {
+    flex-direction: row-reverse;
+  }
+
+  .control {
+    position: relative;
+    flex-shrink: 0;
+    border: 0;
+    padding: 0;
+    border-radius: var(--lg-radius-pill, 9999px);
+    background: transparent;
+    cursor: pointer;
+    touch-action: none;
+
+    @include mixins.focus-ring;
+
+    &:disabled,
+    &[aria-disabled="true"] {
+      cursor: not-allowed;
+      opacity: 0.42;
+    }
+  }
+
+  .canvas {
+    position: absolute;
+    pointer-events: none;
+    max-width: none;
+  }
+
+  .label {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .title {
+    font-size: var(--lg-text-ui, 0.8125rem);
+    font-weight: 500;
+    color: var(--lg-fg, #0b0b0c);
+  }
+
+  .description {
+    font-size: var(--lg-text-caption, 0.75rem);
+    color: var(--lg-fg-muted, #66666e);
+  }
+}

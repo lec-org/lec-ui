@@ -1,0 +1,91 @@
+@layer lg.components {
+  /* ===== macOS 27 设置分组盒与表单对齐行（Group Box + Form Row） ===== */
+  .wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    font-family: var(--lg-font-sans);
+  }
+
+  .header {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-inline: 4px;
+  }
+
+  .title {
+    margin: 0;
+    color: var(--lg-fg);
+    font-size: var(--lg-text-ui);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .desc {
+    margin: 0;
+    color: var(--lg-fg-muted);
+    font-size: var(--lg-text-caption);
+    line-height: 1.45;
+  }
+
+  .box {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--lg-border);
+    border-radius: var(--lg-radius-md);
+    background: color-mix(in srgb, var(--lg-muted) 42%, var(--lg-surface));
+  }
+
+  /* macOS 经典左右对齐设置行：自动在行间绘制 16px 内缩发丝分割线 */
+  .row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 44px;
+    padding: 10px 14px;
+
+    & + &::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 14px;
+      right: 14px;
+      height: 1px;
+      background: var(--lg-border);
+    }
+  }
+
+  .rowMeta {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .rowLabel {
+    color: var(--lg-fg);
+    font-size: var(--lg-text-ui);
+    font-weight: 500;
+    line-height: 1.35;
+  }
+
+  .rowDesc {
+    color: var(--lg-fg-muted);
+    font-size: var(--lg-text-caption);
+    line-height: 1.4;
+  }
+
+  .rowControl {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 8px;
+  }
+}

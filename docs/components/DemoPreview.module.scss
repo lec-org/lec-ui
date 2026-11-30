@@ -1,0 +1,203 @@
+.card {
+  overflow: hidden;
+  border: 1px solid var(--lg-border);
+  border-radius: 18px;
+  background: var(--lg-surface);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--lg-border);
+  background: color-mix(in srgb, var(--lg-muted) 55%, var(--lg-surface));
+}
+
+.tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--lg-well);
+}
+
+.tabBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--lg-fg-muted);
+  font-family: var(--lg-font-sans);
+  font-size: var(--lg-text-caption);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 140ms var(--lg-ease-out),
+    color 140ms var(--lg-ease-out);
+
+  &:hover {
+    color: var(--lg-fg);
+  }
+}
+
+.tabActive {
+  background: var(--lg-surface);
+  color: var(--lg-fg);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+}
+
+.rightTools {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.backdropSwitch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--lg-well);
+}
+
+.bgBtn {
+  height: 24px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--lg-fg-muted);
+  font-family: var(--lg-font-sans);
+  font-size: var(--lg-text-micro);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 140ms var(--lg-ease-out),
+    color 140ms var(--lg-ease-out);
+
+  &:hover {
+    color: var(--lg-fg);
+  }
+}
+
+.bgActive {
+  background: var(--lg-surface);
+  color: var(--lg-fg);
+}
+
+.hidden {
+  display: none;
+}
+
+/* 交互舞台区：与 Playground 一致的现代画廊灰 + 可选色彩折射背景 */
+.stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 280px;
+  padding: 40px 28px;
+  background: var(--lg-stage);
+  overflow: hidden;
+}
+
+.stageTall {
+  min-height: 340px;
+  overflow: visible;
+}
+
+.stageNeutral {
+  background: color-mix(in srgb, var(--lg-muted) 45%, var(--lg-bg));
+}
+
+.backdropOrbs {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  overflow: hidden;
+}
+
+.orbCoral {
+  width: 136px;
+  height: 136px;
+  border-radius: 9999px;
+  background: #ff6b4a;
+  flex-shrink: 0;
+}
+
+.orbSky {
+  width: 162px;
+  height: 102px;
+  border-radius: 32px;
+  background: #2f89ff;
+  flex-shrink: 0;
+}
+
+.orbMint {
+  width: 124px;
+  height: 124px;
+  border-radius: 26px;
+  background: #16b877;
+  flex-shrink: 0;
+}
+
+.orbAmber {
+  width: 148px;
+  height: 82px;
+  border-radius: 9999px;
+  background: #f59e0b;
+  flex-shrink: 0;
+}
+
+.backdropWords {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: rgb(11 11 12 / 0.13);
+  user-select: none;
+}
+
+:global([data-theme="dark"]) .backdropWords {
+  color: rgb(255 255 255 / 0.13);
+}
+
+.stageInner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.caption {
+  margin: 8px 0 0;
+  color: var(--lg-fg-muted);
+  font-size: var(--lg-text-caption);
+}

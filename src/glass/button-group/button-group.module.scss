@@ -1,0 +1,159 @@
+@use "../../styles/mixins" as mixins;
+
+@layer lg.components {
+  .outerGroup {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .outerVertical {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .root {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    font-family: var(--lg-font-sans, inherit);
+    font-weight: 600;
+    white-space: nowrap;
+    user-select: none;
+    border-radius: var(--lg-radius-pill, 9999px);
+  }
+
+  .vertical {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .padSm {
+    padding: 2px;
+  }
+
+  .padMd,
+  .padLg {
+    padding: 4px;
+  }
+
+  .stackedSm {
+    border-radius: 16px;
+  }
+
+  .stackedMd {
+    border-radius: 20px;
+  }
+
+  .stackedLg {
+    border-radius: 24px;
+  }
+
+  .clear {
+    border: 1px solid var(--lg-glass-fallback-border, rgb(0 0 0 / 0.1));
+    background-color: var(--lg-glass-fallback-bg, rgb(255 255 255 / 0.62));
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    color: var(--lg-fg, #0b0b0c);
+
+    @include mixins.glass-tone-ink;
+  }
+
+  .tinted {
+    background-color: var(--lg-group-bg, #ffffff);
+    color: var(--lg-group-fg, #171717);
+  }
+
+  .item {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: var(--lg-radius-pill, 9999px);
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-weight: inherit;
+    cursor: pointer;
+
+    @include mixins.focus-ring;
+
+    &:disabled,
+    &[aria-disabled="true"] {
+      pointer-events: none;
+      opacity: 0.42;
+    }
+
+    svg {
+      flex-shrink: 0;
+    }
+  }
+
+  .itemSm {
+    height: 28px;
+    min-width: 28px;
+    gap: 6px;
+    padding: 0 12px;
+    font-size: var(--lg-text-ui, 0.8125rem);
+
+    svg {
+      width: 14px;
+      height: 14px;
+    }
+  }
+
+  .itemMd {
+    height: 32px;
+    min-width: 32px;
+    gap: 8px;
+    padding: 0 14px;
+    font-size: var(--lg-text-body-sm, 0.875rem);
+
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  .itemLg {
+    height: 40px;
+    min-width: 40px;
+    gap: 8px;
+    padding: 0 18px;
+    font-size: var(--lg-text-body, 0.9375rem);
+
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
+
+  .separatorHorizontal {
+    flex-shrink: 0;
+    width: 1px;
+    height: 16px;
+    margin: 0 2px;
+    background-color: currentColor;
+    opacity: 0.2;
+  }
+
+  .separatorVertical {
+    flex-shrink: 0;
+    height: 1px;
+    margin: 2px 10px;
+    background-color: currentColor;
+    opacity: 0.2;
+  }
+
+  .text {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    font-weight: 500;
+    opacity: 0.7;
+  }
+}

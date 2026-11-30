@@ -1,0 +1,116 @@
+/**
+ * 液态玻璃宿主契约样式（极薄基础层）
+ *
+ * 原理：
+ * 1. 首帧绘制前或浏览器不支持 WebGL2 时，宿主元素保留自身 CSS 外观（自然降级，零闪烁）。
+ * 2. WebGL2 引擎完成首帧输出后，在宿主写入 data-glass-ready，此时隐藏宿主原生背景/边框/阴影，
+ *    交由底下的 WebGL Canvas 接管真实的折射、色散、高光与阴影。
+ */
+@layer lg.components {
+  :where([data-glass-host]),
+  :where([data-glass-host] *) {
+    box-sizing: border-box;
+  }
+
+  :where([data-glass-host]) {
+    position: relative;
+    isolation: isolate;
+  }
+
+  /* 清除浏览器原生 [popover] 的默认黑边框（border: solid）与居中 margin，避免不依赖 Tailwind Preflight 时闪出黑框 */
+  :where([data-glass-popup], [data-glass-host][popover]) {
+    border: 0;
+    margin: 0;
+    box-sizing: border-box;
+  }
+}
+
+/* 故意放在未分层区域：一旦 WebGL 接管绘制，必须稳定压过宿主自身的背景与边框类 */
+[data-glass-host][data-glass-ready] {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+@keyframes lg-glass-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes lg-glass-in {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+    transform: translateY(4px);
+  }
+}
+
+@keyframes lg-glass-draw {
+  from {
+    stroke-dashoffset: 25;
+  }
+}
+
+@keyframes lg-glass-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+[data-glass-marquee] {
+  animation: lg-glass-marquee var(--glass-marquee-duration, 5s) linear infinite;
+}
+
+[data-glass-in] {
+  animation: lg-glass-in 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+[data-glass-draw] {
+  stroke-dasharray: 25;
+  animation: lg-glass-draw 0.42s cubic-bezier(0.65, 0, 0.35, 1) 0.12s both;
+}
+
+[data-glass-spin] {
+  animation: lg-glass-spin 0.8s linear infinite;
+}
+
+[data-glass-ready] [data-glass-fallback] {
+  visibility: hidden;
+}
+
+/* 隐藏的降级跑马灯必须停播，避免在后台空耗主线程合成层重算 */
+[data-glass-ready] [data-glass-fallback] [data-glass-marquee] {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-glass-marquee],
+  [data-glass-in],
+  [data-glass-draw],
+  [data-glass-spin] {
+    animation: none;
+  }
+}
+
+/* 无障碍：降低透明度时收起模糊并提升玻璃宿主不透明度，确保极端视力场景下的可读性 */
+@media (prefers-reduced-transparency: reduce) {
+  [data-glass-host] {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  [data-glass-host][data-glass-ready] {
+    background: var(--lg-glass-fallback-bg) !important;
+    border-color: var(--lg-glass-fallback-border) !important;
+  }
+}
+
+/* 无障碍：增强对比度时为玻璃宿主补足清晰外框边界 */
+@media (prefers-contrast: more) {
+  [data-glass-host][data-glass-ready] {
+    box-shadow: inset 0 0 0 1px var(--lg-border-strong) !important;
+  }
+}

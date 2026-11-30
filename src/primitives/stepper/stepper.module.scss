@@ -1,0 +1,149 @@
+@use "../../styles/mixins" as mixins;
+
+@layer lg.components {
+  /* ===== macOS 27 数值步进器（Stepper：Inside / Outside / Standalone 三形态） ===== */
+  .root {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--lg-font-sans);
+  }
+
+  .group {
+    display: inline-flex;
+    align-items: stretch;
+    box-sizing: border-box;
+    height: var(--lg-step-h, 30px);
+    border: 1px solid var(--lg-border-strong);
+    border-radius: var(--lg-radius-sm);
+    background: var(--lg-surface);
+    overflow: hidden;
+    transition:
+      border-color 140ms var(--lg-ease-out),
+      box-shadow 140ms var(--lg-ease-out);
+
+    &:focus-within {
+      border-color: var(--lg-ring);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--lg-ring) 18%, transparent);
+    }
+  }
+
+  .outsideGroup {
+    border: 0;
+    background: transparent;
+    overflow: visible;
+    gap: 6px;
+
+    &:focus-within {
+      box-shadow: none;
+    }
+
+    .control {
+      border: 1px solid var(--lg-border-strong);
+      border-radius: var(--lg-radius-sm);
+      background: var(--lg-surface);
+
+      &:focus {
+        border-color: var(--lg-ring);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--lg-ring) 18%, transparent);
+      }
+    }
+
+    .arrows {
+      border: 1px solid var(--lg-border-strong);
+      border-radius: var(--lg-radius-sm);
+      background: var(--lg-surface);
+      box-shadow:
+        inset 0 0.5px 0 var(--lg-surface-highlight, rgb(255 255 255 / 0.7)),
+        0 1px 2px rgb(0 0 0 / 0.06);
+      overflow: hidden;
+    }
+  }
+
+  .control {
+    width: var(--lg-step-input-w, 72px);
+    height: 100%;
+    padding: 0 8px;
+    border: 0;
+    background: transparent;
+    color: var(--lg-fg);
+    font-family: inherit;
+    font-size: var(--lg-text-ui);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    outline: none;
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  /* macOS 经典上下堆叠小三角步进槽 */
+  .arrows {
+    display: flex;
+    flex-direction: column;
+    width: 20px;
+    border-left: 1px solid var(--lg-border);
+    background: color-mix(in srgb, var(--lg-muted) 48%, var(--lg-surface));
+  }
+
+  .standaloneArrows {
+    border-left: 0;
+    border: 1px solid var(--lg-border-strong);
+    border-radius: var(--lg-radius-sm);
+    width: 22px;
+    height: var(--lg-step-h, 30px);
+    box-shadow:
+      inset 0 0.5px 0 var(--lg-surface-highlight, rgb(255 255 255 / 0.7)),
+      0 1px 2px rgb(0 0 0 / 0.06);
+    overflow: hidden;
+  }
+
+  .arrowBtn {
+    @include mixins.focus-ring;
+
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--lg-fg-muted);
+    cursor: pointer;
+
+    & + & {
+      border-top: 1px solid var(--lg-border);
+    }
+
+    &:hover:not(:disabled) {
+      background: var(--lg-well);
+      color: var(--lg-fg);
+    }
+
+    &:active:not(:disabled) {
+      background: color-mix(in srgb, var(--lg-fg) 12%, transparent);
+    }
+
+    &:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+  }
+
+  .sm {
+    --lg-step-h: 26px;
+    --lg-step-input-w: 60px;
+  }
+
+  .md {
+    --lg-step-h: 30px;
+    --lg-step-input-w: 72px;
+  }
+
+  .lg {
+    --lg-step-h: 36px;
+    --lg-step-input-w: 84px;
+  }
+}

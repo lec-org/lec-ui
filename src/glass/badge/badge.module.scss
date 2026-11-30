@@ -1,0 +1,86 @@
+@layer lg.components {
+  .root {
+    pointer-events: none;
+    display: inline-flex;
+    align-items: center;
+    height: 22px;
+    width: 64px;
+    overflow: visible;
+    border-radius: var(--lg-radius-pill, 9999px);
+    background-color: var(--lg-badge-bg, var(--lg-brand, #3291ff));
+    color: var(--lg-badge-fg, #ffffff);
+    font-family: var(--lg-font-sans, inherit);
+    font-size: var(--lg-text-caption, 0.75rem);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.01em;
+  }
+
+  .srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .fallbackTrack {
+    display: flex;
+    width: 100%;
+    overflow: hidden;
+    border-radius: inherit;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 18%,
+      #000 82%,
+      transparent
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 18%,
+      #000 82%,
+      transparent
+    );
+
+    @media (prefers-reduced-motion: reduce) {
+      display: none;
+    }
+  }
+
+  .marquee {
+    display: flex;
+    width: max-content;
+    flex-shrink: 0;
+    align-items: center;
+  }
+
+  .marqueeUnit {
+    display: flex;
+    align-items: center;
+  }
+
+  .marqueeWord {
+    padding: 0 4px;
+  }
+
+  .marqueeDot {
+    width: 4px;
+    height: 4px;
+  }
+
+  .fallbackStatic {
+    display: none;
+    width: 100%;
+    text-align: center;
+
+    @media (prefers-reduced-motion: reduce) {
+      display: block;
+    }
+  }
+}
