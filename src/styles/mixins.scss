@@ -1,0 +1,46 @@
+/**
+ * 组件级 *.module.scss 共享 Sass Mixin
+ * 仅提供编译期复用片段，不产生任何冗余 CSS 输出。
+ */
+
+/** 统一键盘焦点环（支持 prefers-contrast: more 自动加粗至 2.5px） */
+@mixin focus-ring {
+  outline: none;
+
+  &:focus-visible {
+    outline: var(--lg-ring-width, 2px) solid var(--lg-ring, #2788f5);
+    outline-offset: 2px;
+  }
+}
+
+/** 透明玻璃自适应文字反色：根据 GlassLayer 测算的背景亮度切换高对比文字 */
+@mixin glass-tone-ink {
+  &[data-glass-tone="light"] {
+    color: var(--lg-glass-ink-light, #171717);
+  }
+
+  &[data-glass-tone="dark"] {
+    color: var(--lg-glass-ink-dark, #ffffff);
+  }
+}
+
+/** 非玻璃交互控件的轻触按压回弹（在 pointerdown / :active 瞬间响应） */
+@mixin pressable {
+  transition:
+    color 150ms ease-out,
+    background-color 150ms ease-out,
+    border-color 150ms ease-out,
+    box-shadow 150ms ease-out,
+    opacity 150ms ease-out,
+    scale 120ms ease-out;
+
+  &:not(:disabled):active {
+    scale: 0.97;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:not(:disabled):active {
+      scale: 1;
+    }
+  }
+}

@@ -1,0 +1,184 @@
+@use "../../styles/mixins" as mixins;
+
+@layer lg.components {
+  /* ===== macOS 27 居中紧凑确认弹窗（Alert，基于 @ui-sdk/react/alert-dialog） ===== */
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: rgb(0 0 0 / 0.34);
+    transition: opacity 160ms var(--lg-ease-out);
+
+    &:is([data-starting-style], [data-ending-style]) {
+      opacity: 0;
+    }
+  }
+
+  .content {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    box-sizing: border-box;
+    width: min(296px, calc(100vw - 2rem));
+    height: fit-content;
+    margin: auto;
+    padding: 20px 18px 18px;
+    border: 1px solid var(--lg-border);
+    border-radius: var(--lg-radius-lg);
+    background: var(--lg-surface-elevated, var(--lg-surface));
+    box-shadow:
+      inset 0 1px 0 var(--lg-surface-highlight, transparent),
+      0 22px 54px rgb(0 0 0 / 0.22),
+      0 4px 12px rgb(0 0 0 / 0.08);
+    color: var(--lg-fg);
+    font-family: var(--lg-font-sans);
+    text-align: center;
+    outline: none;
+    transition:
+      opacity 160ms var(--lg-ease-out),
+      scale 160ms var(--lg-ease-out);
+
+    &::backdrop {
+      background: rgb(0 0 0 / 0.34);
+    }
+
+    &:is([data-starting-style], [data-ending-style]) {
+      opacity: 0;
+      scale: 0.94;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: opacity 120ms ease-out;
+
+      &:is([data-starting-style], [data-ending-style]) {
+        scale: none;
+      }
+    }
+  }
+
+  .icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 13px;
+    background: var(--lg-well);
+    color: var(--lg-fg);
+
+    svg {
+      width: 24px;
+      height: 24px;
+    }
+  }
+
+  .iconDanger {
+    background: color-mix(in srgb, var(--lg-danger) 14%, transparent);
+    color: var(--lg-danger);
+  }
+
+  .iconWarning {
+    background: color-mix(in srgb, var(--lg-warning) 14%, transparent);
+    color: var(--lg-warning);
+  }
+
+  .textGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .title {
+    margin: 0;
+    color: var(--lg-fg);
+    font-size: var(--lg-text-body-sm);
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .description {
+    margin: 0;
+    color: var(--lg-fg-muted);
+    font-size: var(--lg-text-caption);
+    line-height: 1.5;
+  }
+
+  /* macOS Alert 支持纵向满宽堆叠（默认）或左右并排（Side-by-side） */
+  .actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    margin-top: 2px;
+  }
+
+  .actionsRow {
+    flex-direction: row;
+
+    > * {
+      flex: 1 1 0;
+    }
+  }
+
+  .trigger,
+  .action {
+    @include mixins.focus-ring;
+    @include mixins.pressable;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-sizing: border-box;
+    height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--lg-border-strong);
+    border-radius: var(--lg-radius-sm);
+    background: var(--lg-surface);
+    color: var(--lg-fg);
+    font-family: var(--lg-font-sans);
+    font-size: var(--lg-text-ui);
+    font-weight: 500;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: var(--lg-muted);
+    }
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  }
+
+  .action {
+    width: 100%;
+    border-color: transparent;
+    background: var(--lg-well);
+  }
+
+  .actionPrimary {
+    background: var(--lg-brand);
+    color: #ffffff;
+
+    &:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--lg-brand) 90%, #000);
+    }
+  }
+
+  .actionDestructive {
+    background: var(--lg-danger);
+    color: #ffffff;
+
+    &:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--lg-danger) 88%, #000);
+    }
+  }
+}

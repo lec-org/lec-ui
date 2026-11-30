@@ -1,0 +1,925 @@
+import type { DocPage } from "./types";
+
+/**
+ * 11 组基础无玻璃原子文档（单源配置）。
+ * 纯 CSS Modules（*.module.scss）+ @ui-sdk/react 行为内核，零 WebGL、零重型滤镜，
+ * 为表单、弹窗、数据阅读等高信息密度区域提供清晰克制的中性灰底座。
+ */
+export const PRIMITIVE_PAGES: DocPage[] = [
+  {
+    slug: "input",
+    group: "primitives",
+    title: "Input / Textarea 输入框",
+    exportName: "Input",
+    subpath: "input",
+    tag: "无玻璃",
+    signature: "纯净高对比单行/多行文本输入原子，支持前后缀组合、一键清空与自适应增高。",
+    description:
+      "封装 `@ui-sdk/react/input` 与 `@ui-sdk/react/textarea`，自动响应外层 `<Field>` 的 `invalid`、`disabled` 与无障碍标注。包含 `InputGroup`、`InputAddon`、`InputClear` 与 `Textarea`。",
+    hero: { id: "primitive-input-basic", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "when",
+        use: [
+          "一切表单录入、配置编辑、多行备注等高频文本输入场景",
+          "需要带协议前缀、图标装饰或一键清空按钮的组合输入",
+        ],
+        avoid: [
+          "跨图层全局命令式搜索框（请使用液态玻璃 `GlassSearch`）",
+        ],
+      },
+      {
+        type: "install",
+        subpath: "input",
+        imports: ["Input", "InputGroup", "InputAddon", "InputClear", "Textarea"],
+      },
+      { type: "h", id: "props", text: "API 属性" },
+      {
+        type: "props",
+        rows: [
+          {
+            name: "size",
+            type: '"sm" | "md" | "lg"',
+            default: '"md"',
+            description: "输入框高度与字号档位（30px / 36px / 42px）。",
+          },
+          {
+            name: "value / defaultValue",
+            type: "string",
+            description: "受控或非受控文本值。",
+          },
+          {
+            name: "onValueChange",
+            type: "(value: string) => void",
+            description: "值变化回调（比原生 onChange 更简洁）。",
+          },
+          {
+            name: "invalid",
+            type: "boolean",
+            default: "false",
+            description: "显式标记错误校验态，自动呈现红色描边与焦点环。",
+          },
+          {
+            name: "autoResize",
+            type: "boolean",
+            default: "false",
+            description: "（Textarea）根据输入行数自动撑高。",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "field",
+    group: "primitives",
+    title: "Field 表单字段",
+    exportName: "Field",
+    subpath: "field",
+    tag: "无玻璃",
+    signature: "自动串联 Label、Control、Description 与 Error 的无障碍表单容器。",
+    description:
+      "基于 `@ui-sdk/react/field`，自动生成 `htmlFor`、`aria-describedby` 与校验错误展示逻辑；附带原生 `<fieldset>` 分组（`FieldSet` / `FieldLegend`）与排布容器 `FieldGroup`。",
+    hero: { id: "primitive-field-basic", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "when",
+        use: [
+          "所有包含标签、辅助说明或校验错误提示的表单字段",
+          "需要整组联动禁用控件时使用 `FieldSet disabled`",
+        ],
+        avoid: [
+          "无需标签与校验反馈的孤立工具栏搜索输入",
+        ],
+      },
+      {
+        type: "install",
+        subpath: "field",
+        imports: [
+          "Field",
+          "FieldLabel",
+          "FieldDescription",
+          "FieldError",
+          "FieldSet",
+          "FieldLegend",
+          "FieldGroup",
+        ],
+      },
+      { type: "h", id: "props", text: "API 属性" },
+      {
+        type: "props",
+        rows: [
+          {
+            name: "invalid",
+            type: "boolean",
+            description: "（Field）标记当前字段校验失败并触发 `FieldError` 展示。",
+          },
+          {
+            name: "disabled",
+            type: "boolean",
+            description: "（Field / FieldSet）联动禁用内部输入控件。",
+          },
+          {
+            name: "required",
+            type: "boolean",
+            default: "false",
+            description: "（FieldLabel）在标签右侧展示红色必填星号。",
+          },
+          {
+            name: "orientation",
+            type: '"vertical" | "horizontal"',
+            default: '"vertical"',
+            description: "（FieldGroup）组内多个字段的排列方向。",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "dialog",
+    group: "primitives",
+    title: "Dialog 对话框",
+    exportName: "Dialog",
+    subpath: "dialog",
+    tag: "无玻璃",
+    signature: "基于浏览器原生 Top Layer 的纯净模态对话框，支持异步关闭动作。",
+    description:
+      "采用纯净高对比表面保障长表单与决策文案零干扰阅读。内建焦点陷阱、Esc 关闭、嵌套缩放及 `DialogClose action` 异步等待保护。",
+    hero: { id: "primitive-dialog-basic", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "when",
+        use: [
+          "需要打断当前任务并聚焦完成的表单编辑、配置创建、风险确认",
+          "可通过 `DialogTrigger render={<GlassButton />}` 与液态玻璃触发器无缝搭配",
+        ],
+        avoid: [
+          "与触发按钮位置强绑定的轻提示（请使用 `GlassPopover`）",
+          "单向非阻断状态反馈（请使用 `Toast`）",
+        ],
+      },
+      {
+        type: "install",
+        subpath: "dialog",
+        imports: [
+          "Dialog",
+          "DialogTrigger",
+          "DialogBackdrop",
+          "DialogContent",
+          "DialogHeader",
+          "DialogTitle",
+          "DialogDescription",
+          "DialogFooter",
+          "DialogClose",
+        ],
+      },
+      { type: "h", id: "props", text: "API 属性" },
+      {
+        type: "props",
+        rows: [
+          {
+            name: "open / defaultOpen",
+            type: "boolean",
+            description: "（Dialog）受控或非受控开启状态。",
+          },
+          {
+            name: "size",
+            type: '"sm" | "md" | "lg"',
+            default: '"md"',
+            description: "（DialogContent）对话框最大宽度档位（22rem / 28rem / 36rem）。",
+          },
+          {
+            name: "variant",
+            type: '"secondary" | "primary" | "ghost" | "icon"',
+            default: '"secondary"',
+            description: "（DialogClose）关闭按钮外观风格。",
+          },
+          {
+            name: "action",
+            type: "() => void | Promise<unknown>",
+            description: "（DialogClose）关闭前执行的动作；返回 Promise 时保持窗口开启直至完成。",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "drawer",
+    group: "primitives",
+    title: "Drawer 抽屉",
+    exportName: "Drawer",
+    subpath: "drawer",
+    tag: "无玻璃",
+    signature: "四方向边缘滑入抽屉，支持物理跟手拖拽关闭与防露底过冲衬底。",
+    description:
+      "基于 `@ui-sdk/react/drawer`，支持 `bottom` / `top` / `left` / `right` 四个方向、顶部药丸抓手 `DrawerHandle` 与 `snapPoints` 吸附档位。",
+    hero: { id: "primitive-drawer-basic", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "when",
+        use: [
+          "侧边详情面板、移动端底部操作表、文档站移动端侧边目录",
+          "需要不完全遮挡上下文的边缘滑入工作面板",
+        ],
+        avoid: [
+          "需要强聚焦居中决策的确认弹窗（请使用 `Dialog`）",
+        ],
+      },
+      {
+        type: "install",
+        subpath: "drawer",
+        imports: [
+          "Drawer",
+          "DrawerTrigger",
+          "DrawerBackdrop",
+          "DrawerContent",
+          "DrawerHandle",
+          "DrawerHeader",
+          "DrawerTitle",
+          "DrawerDescription",
+          "DrawerFooter",
+          "DrawerClose",
+        ],
+      },
+      { type: "h", id: "props", text: "API 属性" },
+      {
+        type: "props",
+        rows: [
+          {
+            name: "side",
+            type: '"bottom" | "top" | "left" | "right"',
+            default: '"bottom"',
+            description: "（Drawer）抽屉滑入的屏幕边缘方向。",
+          },
+          {
+            name: "snapPoints",
+            type: "SnapPoint[]",
+            description: "（Drawer）可选的拖拽吸附高度点列表。",
+          },
+          {
+            name: "modal",
+            type: "boolean",
+            default: "true",
+            description: "（Drawer）是否为模态抽屉。",
+          },
+          {
+            name: "DrawerHandle",
+            type: "PartProps<'button'>",
+            description: "空子元素时默认渲染顶部药丸抓手，支持键盘步进切换吸附点。",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "tooltip",
+    group: "primitives",
+    title: "Tooltip 文字提示",
+    exportName: "Tooltip",
+    subpath: "tooltip",
+    tag: "无玻璃",
+    signature: "零 WebGL 开销的轻量高对比提示气泡，内置平台自适应快捷键标签。",
+    description:
+      "基于 `@ui-sdk/react/tooltip` 实现视口碰撞自动翻转与连续悬浮瞬时切换（`data-instant`），支持反色高对比与浅底描边两种风格。",
+    hero: { id: "primitive-tooltip-basic", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "when",
+        use: [
+          "纯图标按钮的名称说明与快捷键提示（如 `⌘K` / `Ctrl+K`）",
+          "补充简短只读名词解释",
+        ],
+        avoid: [
+          "内部包含按钮、链接或表单等交互元素（请使用 `GlassPopover`）",
+        ],
+      },
+      {
+        type: "install",
+        subpath: "tooltip",
+        imports: ["Tooltip", "TooltipTrigger", "TooltipContent", "TooltipShortcut"],
+      },
+      { type: "h", id: "props", text: "API 属性" },
+      {
+        type: "props",
+        rows: [
+          {
+            name: "tone",
+            type: '"contrast" | "surface"',
+            default: '"contrast"',
+            description: "（TooltipContent）高对比反色或浅底描边样式。",
+          },
+          {
+            name: "side",
+            type: '"top" | "bottom" | "left" | "right"',
+            default: '"top"',
+            description: "（TooltipContent）优先展示方位，空间不足自动翻转。",
+          },
+          {
+            name: "sideOffset",
+            type: "number",
+            default: "6",
+            description: "（TooltipContent）与触发元素的间距（px）。",
+          },
+          {
+            name: "shortcut",
+            type: "string",
+            description: "（TooltipShortcut）快捷键字符串，例如 `Mod+K`，自动按系统格式化。",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "toast",
+    group: "primitives",
+    title: "Toast 轻提示",
+    exportName: "ToastRegion",
+    subpath: "toast",
+    tag: "无玻璃",
+    signature: "命令式堆栈轻提示系统：悬浮自动展开、支持手势滑动关闭与 Promise 态。",
+    description:
+      "在应用根节点挂载一次 `<ToastRegion />` 即可在任意位置调用 `toast()`、`toast.success()`、`toast.warning()`、`toast.error()` 与 `toast.promise()`。",
+    hero: { id: "primitive-toast-basic", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "when",
+        use: [
+          "保存成功、复制完成、网络异常、异步任务完成等非阻断全局通知",
+          "需要附带单步“撤销（Undo）”动作的轻量反馈",
+        ],
+        avoid: [
+          "必须由用户阅读并明确确认的阻断性风险提示（请使用 `Dialog`）",
+        ],
+      },
+      {
+        type: "install",
+        subpath: "toast",
+        imports: ["ToastRegion", "toast"],
+      },
+      { type: "h", id: "props", text: "API 属性" },
+      {
+        type: "props",
+        rows: [
+          {
+            name: "side",
+            type: '"top" | "bottom"',
+            default: '"bottom"',
+            description: "（ToastRegion）堆栈停靠在视口顶部或底部。",
+          },
+          {
+            name: "align",
+            type: '"start" | "center" | "end"',
+            default: '"end"',
+            description: "（ToastRegion）水平停靠位置；Electron 桌面端推荐使用 `side=\"top\" align=\"center\"` 避开左右窗口控制按钮。",
+          },
+          {
+            name: "toast.success / warning / error / info",
+            type: "(title, options?) => id",
+            description: "按语义类型触发带内置图标的轻提示，支持 `description` 与 `action`。",
+          },
+          {
+            name: "toast.promise",
+            type: "(promise, { loading, success, error })",
+            description: "自动追踪异步 Promise 生命周期并原地平滑切换文案与状态图标。",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "avatar",
+    group: "primitives",
+    title: "Avatar 头像",
+    exportName: "Avatar",
+    subpath: "avatar",
+    tag: "无玻璃",
+    signature: "支持图片加载防闪烁与首字母兜底占位的基础头像原子。",
+    description:
+      "基于 `@ui-sdk/react/avatar`，图片在完全加载就绪前保持隐藏并自动展示 `fallback`，同时支持快捷属性写法与子组件组合写法。",
+    hero: { id: "primitive-avatar-basic", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "when",
+        use: [
+          "用户账号头像、协作者列表、评论作者标识",
+        ],
+        avoid: [
+          "展示大幅封面图或商品海报（请使用原生 `<img>` 与明确宽高比）",
+        ],
+      },
+      {
+        type: "install",
+        subpath: "avatar",
+        imports: ["Avatar", "AvatarImage", "AvatarFallback"],
+      },
+      { type: "h", id: "props", text: "API 属性" },
+      {
+        type: "props",
+        rows: [
+          {
+            name: "size",
+            type: '"sm" | "md" | "lg" | "xl"',
+            default: '"md"',
+            description: "尺寸规格（28px / 36px / 44px / 56px）。",
+          },
+          {
+            name: "shape",
+            type: '"circle" | "rounded"',
+            default: '"circle"',
+            description: "圆形或圆角矩形轮廓。",
+          },
+          {
+            name: "src / alt",
+            type: "string",
+            description: "快捷图片地址与替代文本。",
+          },
+          {
+            name: "fallback",
+            type: "ReactNode",
+            description: "无图片或加载失败时显示的兜底内容（如姓名缩写）。",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "separator",
+    group: "primitives",
+    title: "Separator 分割线",
+    exportName: "Separator",
+    subpath: "separator",
+    tag: "无玻璃",
+    signature: "极简 1px 发丝分割线（291 B），支持水平与纵向语义分隔。",
+    description:
+      "基于 `@ui-sdk/react/separator`，使用统一设计 Token `--lg-border` 绘制，支持无障碍 `decorative` 标记。",
+    hero: { id: "primitive-separator-basic", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "install",
+        subpath: "separator",
+        imports: ["Separator"],
+      },
+      { type: "h", id: "props", text: "API 属性" },
+      {
+        type: "props",
+        rows: [
+          {
+            name: "orientation",
+            type: '"horizontal" | "vertical"',
+            default: '"horizontal"',
+            description: "分割线方向。",
+          },
+          {
+            name: "decorative",
+            type: "boolean",
+            default: "false",
+            description: "设为 `true` 时对屏幕阅读器隐藏，仅作视觉装饰。",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "progress",
+    group: "primitives",
+    title: "Progress / Spinner / Skeleton",
+    exportName: "Progress",
+    subpath: "progress",
+    tag: "无玻璃",
+    signature: "覆盖确定进度、不确定扫描、环形加载与骨架屏占位的一体化加载原子组。",
+    description:
+      "全部动效均遵循 `prefers-reduced-motion: reduce` 无障碍规范，`Progress` 基于 `@ui-sdk/react/progress` 自动维护 `aria-valuenow`。",
+    hero: { id: "primitive-progress-basic", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "when",
+        use: [
+          "文件上传、构建部署进度（`Progress`）",
+          "按钮或局部区域加载中（`Spinner`）",
+          "首屏异步卡片与列表结构占位（`Skeleton`）",
+        ],
+        avoid: [
+          "需要用户手动拖动调节的数值控件（请使用 `GlassSlider`）",
+        ],
+      },
+      {
+        type: "install",
+        subpath: "progress",
+        imports: [
+          "Progress",
+          "ProgressLabel",
+          "ProgressValue",
+          "ProgressTrack",
+          "ProgressIndicator",
+          "Spinner",
+          "Skeleton",
+        ],
+      },
+      { type: "h", id: "props", text: "API 属性" },
+      {
+        type: "props",
+        rows: [
+          {
+            name: "value",
+            type: "number | null",
+            description: "（Progress）当前进度值；传 `null` 自动进入不确定扫描态。",
+          },
+          {
+            name: "tone",
+            type: '"default" | "brand" | "success" | "warning" | "danger"',
+            default: '"default"',
+            description: "（Progress）语义强调色。",
+          },
+          {
+            name: "size",
+            type: '"sm" | "md" | "lg"',
+            default: '"md"',
+            description: "（Spinner）加载环直径（14px / 18px / 24px）。",
+          },
+          {
+            name: "shape / width / height",
+            type: '"rect" | "text" | "circle"',
+            default: '"rect"',
+            description: "（Skeleton）骨架块形状与快捷尺寸。",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "typography",
+    group: "primitives",
+    title: "Typography 排版",
+    exportName: "Heading",
+    subpath: "typography",
+    tag: "无玻璃",
+    signature: "严格对齐 tokens.scss 语义字阶的 Heading、Text、Code 与 Kbd 排版原子。",
+    description:
+      "内置中英文混排无衬线与等宽字体栈，所有字号与颜色层级均满足 WCAG >= 4.5:1 对比度要求。",
+    hero: { id: "primitive-typography-basic", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "install",
+        subpath: "typography",
+        imports: ["Heading", "Text", "Code", "Kbd"],
+      },
+      { type: "h", id: "props", text: "API 属性" },
+      {
+        type: "props",
+        rows: [
+          {
+            name: "Heading.as / size",
+            type: '"h1"~"h4" / "display" | "title" | "section" | "card"',
+            default: '"h2" / "title"',
+            description: "将语义标签与视觉字阶解耦，保证合理的标题大纲层级。",
+          },
+          {
+            name: "Text.size",
+            type: '"lead" | "body" | "sm" | "ui" | "caption" | "micro"',
+            default: '"sm"',
+            description: "正文语义字号。",
+          },
+          {
+            name: "Text.tone",
+            type: '"default" | "muted" | "faint" | "brand" | "success" | "warning" | "danger"',
+            default: '"default"',
+            description: "文本语义色彩。",
+          },
+          {
+            name: "Code / Kbd",
+            type: "原生 code / kbd 属性",
+            description: "分别渲染行内等宽代码徽章与带微立体底边的快捷键键帽。",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "table",
+    group: "primitives",
+    title: "Table 表格",
+    exportName: "Table",
+    subpath: "table",
+    tag: "无玻璃",
+    signature: "零业务逻辑的语义化基础表格，支持横向溢出保护与紧凑密度模式。",
+    description:
+      "你当前浏览的整站 API 属性表就是由它渲染的。保持零排序/分页/业务请求耦合，复杂业务 DataTable 将沉淀于独立业务组件包。",
+    hero: { id: "primitive-table-basic", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "when",
+        use: [
+          "文档 API 属性表、参数对照表、轻量结构化清单",
+          "作为上层业务 DataTable 组件的纯渲染视图底座",
+        ],
+        avoid: [
+          "不要往原子 Table 内塞入业务分页器、远程查询或特定业务列渲染逻辑",
+        ],
+      },
+      {
+        type: "install",
+        subpath: "table",
+        imports: [
+          "Table",
+          "TableHeader",
+          "TableBody",
+          "TableFooter",
+          "TableRow",
+          "TableHead",
+          "TableCell",
+          "TableCaption",
+        ],
+      },
+      { type: "h", id: "props", text: "API 属性" },
+      {
+        type: "props",
+        rows: [
+          {
+            name: "compact",
+            type: "boolean",
+            default: "false",
+            description: "开启紧凑单元格内边距（7px 10px），适合高密度参数对照。",
+          },
+          {
+            name: "wrapperClassName",
+            type: "string",
+            description: "外层带圆角边框与横向滚动容器的附加类名。",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "plain-button",
+    group: "primitives",
+    title: "Button 基础按钮",
+    exportName: "Button",
+    subpath: "plain-button",
+    tag: "macOS 27",
+    signature:
+      "对标 macOS 27 内容区标准无玻璃推按钮：微立体描边、系统强调蓝与内置异步加载小圈。",
+    description:
+      "基于 `@ui-sdk/react/button`，提供 `default` / `primary` / `secondary` / `destructive` / `ghost` 五种变体及 `26 / 32 / 38px` 桌面紧凑尺寸，与 `Input`、`Stepper` 严丝合缝水平齐平。",
+    hero: { id: "primitive-button-basic", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "when",
+        use: [
+          "表单内部提交/取消、表格行内操作、弹窗按钮与高密度设置页控件",
+        ],
+        avoid: [
+          "悬浮于彩色画布或页面核心焦点入口的液态主按钮（请使用 `GlassButton`）",
+        ],
+      },
+      {
+        type: "install",
+        subpath: "plain-button",
+        imports: ["Button"],
+      },
+      { type: "h", id: "props", text: "API 属性" },
+      {
+        type: "props",
+        rows: [
+          {
+            name: "variant",
+            type: '"default" | "primary" | "secondary" | "destructive" | "ghost"',
+            default: '"default"',
+            description: "按钮视觉风格。",
+          },
+          {
+            name: "size",
+            type: '"sm" | "md" | "lg"',
+            default: '"md"',
+            description: "macOS 桌面高度档位（26px / 32px / 38px）。",
+          },
+          {
+            name: "shape",
+            type: '"rounded" | "pill"',
+            default: '"rounded"',
+            description: "同心圆角或药丸形态。",
+          },
+          {
+            name: "onClick",
+            type: "() => void | Promise<unknown>",
+            description: "返回 Promise 时自动防连点并在按钮内展示加载旋转小圈。",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "radio",
+    group: "primitives",
+    title: "RadioGroup 单选组",
+    exportName: "RadioGroup",
+    subpath: "radio",
+    tag: "macOS 27",
+    signature:
+      "对标 macOS 27 Toggles - Radio Buttons：蓝色实心圆点选中态与完整方向键循环导航。",
+    description:
+      "封装 `@ui-sdk/react/radio`，自动参与原生表单提交与外层 `<Field>` 禁用联动，支持垂直与水平两种排布。",
+    hero: { id: "primitive-radio-basic", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "install",
+        subpath: "radio",
+        imports: ["RadioGroup", "RadioItem"],
+      },
+      { type: "h", id: "props", text: "API 属性" },
+      {
+        type: "props",
+        rows: [
+          {
+            name: "value / defaultValue",
+            type: "T",
+            description: "（RadioGroup）受控或非受控当前选中值。",
+          },
+          {
+            name: "orientation",
+            type: '"vertical" | "horizontal"',
+            default: '"vertical"',
+            description: "（RadioGroup）单选项排列方向。",
+          },
+          {
+            name: "label / description",
+            type: "ReactNode",
+            description: "（RadioItem）单选项标题与辅助说明。",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "segmented-control",
+    group: "primitives",
+    title: "SegmentedControl 分段器",
+    exportName: "SegmentedControl",
+    subpath: "segmented-control",
+    tag: "macOS 27",
+    signature:
+      "对标 macOS 27 内容区无玻璃 Segmented Control：凹槽底板、细竖线分隔与微立体白色滑块。",
+    description:
+      "相比悬浮导航用的 `GlassTabs`，本组件专为表单、设置面板与检查器内容区设计，零 WebGL、紧凑高效。",
+    hero: { id: "primitive-segmented-basic", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "install",
+        subpath: "segmented-control",
+        imports: ["SegmentedControl"],
+      },
+      { type: "h", id: "props", text: "API 属性" },
+      {
+        type: "props",
+        rows: [
+          {
+            name: "options",
+            type: "SegmentedOption<T>[]",
+            description: "分段选项数组，支持 `value`、`label`、`icon`、`disabled`。",
+          },
+          {
+            name: "size",
+            type: '"sm" | "md" | "lg"',
+            default: '"md"',
+            description: "紧凑高度档位（22px / 26px / 32px 项高）。",
+          },
+          {
+            name: "shape / fullWidth",
+            type: '"rounded" | "pill" / boolean',
+            default: '"rounded" / false',
+            description: "圆角风格与是否等宽撑满容器。",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "stepper",
+    group: "primitives",
+    title: "Stepper 数值步进器",
+    exportName: "Stepper",
+    subpath: "stepper",
+    tag: "macOS 27",
+    signature:
+      "完整覆盖 macOS 27 三种 Stepper 形态（内嵌 Inside / 外置 Outside / 独立 Standalone）。",
+    description:
+      "基于 `@ui-sdk/react/number-input`，支持上下键精细步进、按住连发、Shift 大步长与 `tabular-nums` 等宽数字。",
+    hero: { id: "primitive-stepper-basic", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "install",
+        subpath: "stepper",
+        imports: ["Stepper"],
+      },
+      { type: "h", id: "props", text: "API 属性" },
+      {
+        type: "props",
+        rows: [
+          {
+            name: "variant",
+            type: '"inside" | "outside" | "standalone"',
+            default: '"inside"',
+            description: "对齐 macOS 27 套件的三种步进器外观结构。",
+          },
+          {
+            name: "value / defaultValue",
+            type: "number | null",
+            description: "受控或非受控当前数值。",
+          },
+          {
+            name: "min / max / step",
+            type: "number",
+            description: "数值边界与步进增量，支持 `largeStep`（Shift 步进）。",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "group-box",
+    group: "primitives",
+    title: "GroupBox / FormRow 设置盒",
+    exportName: "GroupBox",
+    subpath: "group-box",
+    tag: "macOS 27",
+    signature:
+      "macOS 27 系统设置标志性圆角分组盒与左右对齐设置行，自动绘制内缩发丝分割线。",
+    description:
+      "告别单调的上下堆叠表单，在桌面设置页与检查器中以极高信息密度优雅排布开关、步进器、分段器与按钮。",
+    hero: { id: "primitive-group-box-basic", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "install",
+        subpath: "group-box",
+        imports: ["GroupBox", "FormRow"],
+      },
+      { type: "h", id: "props", text: "API 属性" },
+      {
+        type: "props",
+        rows: [
+          {
+            name: "title / description",
+            type: "ReactNode",
+            description: "（GroupBox）分组容器上方标题与说明。",
+          },
+          {
+            name: "label / description",
+            type: "ReactNode",
+            description: "（FormRow）左侧设置项名称与副文案；`children` 自动靠右对齐。",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "alert",
+    group: "primitives",
+    title: "Alert 确认警告框",
+    exportName: "Alert",
+    subpath: "alert",
+    tag: "macOS 27",
+    signature:
+      "对标 macOS 27 居中紧凑确认弹窗：48px 图标位 + 居中标题文案 + 竖向/并排确认动作。",
+    description:
+      "基于 `@ui-sdk/react/alert-dialog`：点击遮罩不会误关闭，强制用户明确做出选择，并支持异步 `action` Promise 防连点。",
+    hero: { id: "primitive-alert-basic", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "install",
+        subpath: "alert",
+        imports: [
+          "Alert",
+          "AlertTrigger",
+          "AlertBackdrop",
+          "AlertContent",
+          "AlertIcon",
+          "AlertTitle",
+          "AlertDescription",
+          "AlertActions",
+          "AlertAction",
+        ],
+      },
+      { type: "h", id: "props", text: "API 属性" },
+      {
+        type: "props",
+        rows: [
+          {
+            name: "tone",
+            type: '"default" | "warning" | "danger"',
+            default: '"default"',
+            description: "（AlertIcon）顶部 48px 图标槽位语义色。",
+          },
+          {
+            name: "layout",
+            type: '"stacked" | "row"',
+            default: '"stacked"',
+            description: "（AlertActions）macOS 经典竖向满宽按钮或左右并排（Side-by-side）。",
+          },
+          {
+            name: "variant / action",
+            type: '"secondary" | "primary" | "destructive" / () => Promise',
+            description: "（AlertAction）按钮风格与关闭前异步动作。",
+          },
+        ],
+      },
+    ],
+  },
+];

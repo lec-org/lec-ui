@@ -1,0 +1,140 @@
+@use "../../styles/mixins" as mixins;
+
+@layer lg.components {
+  /* ===== macOS 27 内容区标准无玻璃按钮 ===== */
+  .button {
+    @include mixins.focus-ring;
+    @include mixins.pressable;
+
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-sizing: border-box;
+    height: var(--lg-btn-h, 32px);
+    padding: 0 var(--lg-btn-px, 12px);
+    border: 1px solid var(--lg-border-strong);
+    border-radius: var(--lg-btn-radius, var(--lg-radius-sm));
+    background: var(--lg-surface);
+    box-shadow:
+      inset 0 0.5px 0 var(--lg-surface-highlight, rgb(255 255 255 / 0.7)),
+      0 1px 2px rgb(0 0 0 / 0.06);
+    color: var(--lg-fg);
+    font-family: var(--lg-font-sans);
+    font-size: var(--lg-btn-fs, var(--lg-text-ui));
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+
+    svg {
+      width: var(--lg-btn-icon, 15px);
+      height: var(--lg-btn-icon, 15px);
+      flex-shrink: 0;
+    }
+
+    &:hover:not(:disabled, [data-disabled]) {
+      background: color-mix(in srgb, var(--lg-muted) 65%, var(--lg-surface));
+    }
+
+    &:disabled,
+    &[data-disabled] {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    &[data-pending] {
+      cursor: default;
+    }
+  }
+
+  /* macOS 桌面紧凑尺寸阶梯 */
+  .sm {
+    --lg-btn-h: 26px;
+    --lg-btn-px: 10px;
+    --lg-btn-fs: var(--lg-text-caption);
+    --lg-btn-icon: 13px;
+    --lg-btn-radius: var(--lg-radius-xs);
+  }
+
+  .md {
+    --lg-btn-h: 32px;
+    --lg-btn-px: 12px;
+    --lg-btn-fs: var(--lg-text-ui);
+    --lg-btn-icon: 15px;
+    --lg-btn-radius: var(--lg-radius-sm);
+  }
+
+  .lg {
+    --lg-btn-h: 38px;
+    --lg-btn-px: 16px;
+    --lg-btn-fs: var(--lg-text-body-sm);
+    --lg-btn-icon: 16px;
+    --lg-btn-radius: 10px;
+  }
+
+  .pill {
+    --lg-btn-radius: var(--lg-radius-pill);
+  }
+
+  /* 外观变体：对齐 macOS 27 Accent Blue / Secondary / Destructive / Ghost */
+  .primary {
+    border-color: color-mix(in srgb, var(--lg-brand) 85%, #000);
+    background: var(--lg-brand);
+    box-shadow:
+      inset 0 0.5px 0 rgb(255 255 255 / 0.35),
+      0 1px 2px color-mix(in srgb, var(--lg-brand) 32%, transparent);
+    color: #ffffff;
+
+    &:hover:not(:disabled, [data-disabled]) {
+      background: color-mix(in srgb, var(--lg-brand) 90%, #000);
+    }
+  }
+
+  .secondary {
+    border-color: transparent;
+    background: var(--lg-well);
+    box-shadow: none;
+
+    &:hover:not(:disabled, [data-disabled]) {
+      background: color-mix(in srgb, var(--lg-fg) 10%, transparent);
+    }
+  }
+
+  .destructive {
+    border-color: color-mix(in srgb, var(--lg-danger) 85%, #000);
+    background: var(--lg-danger);
+    box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.25);
+    color: #ffffff;
+
+    &:hover:not(:disabled, [data-disabled]) {
+      background: color-mix(in srgb, var(--lg-danger) 88%, #000);
+    }
+  }
+
+  .ghost {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+
+    &:hover:not(:disabled, [data-disabled]) {
+      background: var(--lg-well);
+    }
+  }
+
+  .spinner {
+    animation: lg-btn-spin 780ms linear infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+}
+
+@keyframes lg-btn-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

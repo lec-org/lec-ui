@@ -1,0 +1,43 @@
+@use "../../styles/mixins" as mixins;
+
+@layer lg.components {
+  .root {
+    position: relative;
+    border-radius: var(--lg-radius-card, 28px);
+    font-family: var(--lg-font-sans, inherit);
+    color: var(--lg-fg, #0b0b0c);
+  }
+
+  /* Clear 卡片：首帧前 / 无 WebGL2 时的等比磨砂降级态 */
+  .clear {
+    border: 1px solid var(--lg-glass-card-fallback-border, rgb(255 255 255 / 0.6));
+    background-color: color-mix(
+      in srgb,
+      var(--lg-surface, #ffffff) var(--lg-card-tint, 70%),
+      transparent
+    );
+    -webkit-backdrop-filter: blur(var(--lg-card-blur, 5px));
+    backdrop-filter: blur(var(--lg-card-blur, 5px));
+
+    @include mixins.glass-tone-ink;
+  }
+
+  /* Tinted 卡片：默认采用表面色，可通过 className 自定义背景色由 WebGL 采样 */
+  .tinted {
+    background-color: var(--lg-surface, #ffffff);
+  }
+
+  /* 卡片投影使用独立 CSS 底层承接，避免把大尺寸投影算进 WebGL 画布面积从而节省 GPU 填充率 */
+  .shadow {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    border-radius: inherit;
+    box-shadow: var(
+      --lg-glass-card-shadow,
+      0 16.5px 36px rgb(0 0 0 / 0.08),
+      0 26.4px 55.9px rgb(0 0 0 / 0.08)
+    );
+  }
+}

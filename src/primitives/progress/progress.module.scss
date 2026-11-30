@@ -1,0 +1,192 @@
+@layer lg.components {
+  /* ===== 进度条 ===== */
+  .progress {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    width: 100%;
+    font-family: var(--lg-font-sans);
+  }
+
+  .label {
+    color: var(--lg-fg);
+    font-size: var(--lg-text-ui);
+    font-weight: 500;
+  }
+
+  .value {
+    margin-inline-start: auto;
+    color: var(--lg-fg-muted);
+    font-size: var(--lg-text-caption);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .track {
+    position: relative;
+    display: flex;
+    box-sizing: border-box;
+    width: 100%;
+    height: 8px;
+    overflow: hidden;
+    border-radius: var(--lg-radius-pill);
+    background: var(--lg-well);
+    box-shadow: inset 0 0 0 1px var(--lg-border);
+  }
+
+  .indicator {
+    height: 100%;
+    border-radius: var(--lg-radius-pill);
+    background: var(--lg-progress-color, var(--lg-fg));
+    transition: width 220ms var(--lg-ease-out);
+
+    .track[data-indeterminate] & {
+      width: 40%;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        var(--lg-progress-color, var(--lg-fg)),
+        transparent
+      );
+      animation: lg-progress-sweep 1.2s ease-in-out infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+
+      .track[data-indeterminate] & {
+        width: 100%;
+        opacity: 0.35;
+        background: var(--lg-progress-color, var(--lg-fg));
+        animation: none;
+      }
+    }
+  }
+
+  .toneBrand {
+    --lg-progress-color: var(--lg-brand);
+  }
+
+  .toneSuccess {
+    --lg-progress-color: var(--lg-success);
+  }
+
+  .toneWarning {
+    --lg-progress-color: var(--lg-warning);
+  }
+
+  .toneDanger {
+    --lg-progress-color: var(--lg-danger);
+  }
+
+  /* ===== 轻量加载指示器 ===== */
+  .spinner {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: currentColor;
+    flex-shrink: 0;
+
+    svg {
+      display: block;
+      animation: lg-spin 760ms linear infinite;
+
+      @media (prefers-reduced-motion: reduce) {
+        animation: none;
+      }
+    }
+  }
+
+  /* ===== 骨架屏占位 ===== */
+  .skeleton {
+    display: block;
+    border-radius: var(--lg-radius-sm);
+    background: linear-gradient(
+      90deg,
+      var(--lg-well) 25%,
+      color-mix(in srgb, var(--lg-fg) 10%, transparent) 50%,
+      var(--lg-well) 75%
+    );
+    background-size: 200% 100%;
+    animation: lg-skeleton-shimmer 1.5s ease-in-out infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+      background: var(--lg-well);
+      animation: none;
+    }
+  }
+
+  .skeletonText {
+    height: 0.9em;
+    border-radius: 6px;
+  }
+
+  .skeletonCircle {
+    border-radius: var(--lg-radius-pill);
+  }
+
+  /* ===== macOS 27 环形确定进度指示器（Circular - Determinate） ===== */
+  .circular {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--lg-progress-color, var(--lg-brand));
+
+    svg {
+      display: block;
+      transform: rotate(-90deg);
+    }
+  }
+
+  .circularTrack {
+    stroke: var(--lg-well);
+  }
+
+  .circularArc {
+    stroke: currentColor;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 220ms var(--lg-ease-out);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  .circularLabel {
+    position: absolute;
+    color: var(--lg-fg);
+    font-family: var(--lg-font-sans);
+    font-size: 10px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+}
+
+@keyframes lg-progress-sweep {
+  from {
+    translate: -100% 0;
+  }
+
+  to {
+    translate: 250% 0;
+  }
+}
+
+@keyframes lg-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes lg-skeleton-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+
+  to {
+    background-position: -200% 0;
+  }
+}

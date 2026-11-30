@@ -1,0 +1,299 @@
+@use "../../styles/mixins" as mixins;
+
+@layer lg.components {
+  .root {
+    position: relative;
+    isolation: isolate;
+    display: block;
+    width: 100%;
+    border-radius: var(--lg-radius-pill, 9999px);
+    font-family: var(--lg-font-sans, inherit);
+    font-weight: 500;
+    white-space: nowrap;
+    user-select: none;
+    touch-action: pan-y;
+    cursor: grab;
+    color: var(--lg-fg-muted, #66666e);
+
+    @include mixins.focus-ring;
+
+    &[aria-disabled="true"] {
+      cursor: default;
+    }
+
+    &[data-disabled] {
+      cursor: not-allowed;
+      opacity: 0.42;
+    }
+
+    svg {
+      flex-shrink: 0;
+    }
+  }
+
+  /* 尺寸规范 */
+  .hostSm {
+    height: 40px;
+    font-size: var(--lg-text-ui, 0.8125rem);
+
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  .hostMd {
+    height: 48px;
+    font-size: var(--lg-text-body-sm, 0.875rem);
+
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
+
+  .hostLg {
+    height: 56px;
+    font-size: var(--lg-text-body, 0.9375rem);
+
+    svg {
+      width: 20px;
+      height: 20px;
+    }
+  }
+
+  .hostXl {
+    height: 96px;
+    font-size: 1.25rem;
+
+    svg {
+      width: 32px;
+      height: 32px;
+    }
+  }
+
+  .track {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+  }
+
+  .bed {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -8px;
+    bottom: -8px;
+    border-radius: var(--lg-radius-pill, 9999px);
+    background-color: var(--lg-well, rgb(0 0 0 / 0.06));
+  }
+
+  .done {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--lg-radius-pill, 9999px);
+    opacity: 0;
+  }
+
+  .fillDefault {
+    background-color: var(--lg-brand, #3291ff);
+    color: #ffffff;
+  }
+
+  .status {
+    position: absolute;
+    top: 0;
+    right: 100%;
+    display: flex;
+    align-items: center;
+    height: 100%;
+    padding-right: 12px;
+    color: var(--lg-fg, #0b0b0c);
+    opacity: 0;
+  }
+
+  .centered {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 0 8px;
+  }
+
+  .label {
+    top: 0;
+    bottom: 0;
+    right: 0;
+  }
+
+  .labelFailed {
+    color: var(--lg-danger, #c62938);
+  }
+
+  .labelSm {
+    left: 40px;
+  }
+
+  .labelMd {
+    left: 48px;
+  }
+
+  .labelLg {
+    left: 56px;
+  }
+
+  .labelXl {
+    left: 96px;
+  }
+
+  .fill {
+    position: absolute;
+    top: -4px;
+    left: 4px;
+    overflow: hidden;
+    border-radius: var(--lg-radius-pill, 9999px);
+  }
+
+  .fillSm {
+    height: 48px;
+    width: 32px;
+  }
+
+  .fillMd {
+    height: 56px;
+    width: 40px;
+  }
+
+  .fillLg {
+    height: 64px;
+    width: 48px;
+  }
+
+  .fillXl {
+    height: 104px;
+    width: 88px;
+  }
+
+  .copy {
+    top: 4px;
+  }
+
+  .copySm {
+    left: 36px;
+    height: 40px;
+  }
+
+  .copyMd {
+    left: 44px;
+    height: 48px;
+  }
+
+  .copyLg {
+    left: 52px;
+    height: 56px;
+  }
+
+  .copyXl {
+    left: 92px;
+    height: 96px;
+  }
+
+  .thumb {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #171717;
+    transition: color 150ms ease;
+  }
+
+  .thumbSm {
+    width: 32px;
+    height: 32px;
+  }
+
+  .thumbMd {
+    width: 40px;
+    height: 40px;
+  }
+
+  .thumbLg {
+    width: 48px;
+    height: 48px;
+  }
+
+  .thumbXl {
+    width: 88px;
+    height: 88px;
+  }
+
+  .root[data-glass-traveling] .thumbWithFill {
+    color: var(--glass-slide-ink);
+  }
+
+  :global([data-theme="dark"]) .root[data-glass-traveling] .thumbBare {
+    color: #ffffff;
+  }
+
+  .disc {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--lg-radius-pill, 9999px);
+    background-color: #ffffff;
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.14),
+      0 3px 8px rgb(0 0 0 / 0.12);
+  }
+
+  .root[data-glass-moving] .disc {
+    opacity: 0;
+  }
+
+  .mark {
+    position: relative;
+    display: flex;
+  }
+
+  .markGlow {
+    transition: filter 200ms ease;
+  }
+
+  .root[data-glass-traveling] .markGlow {
+    filter: drop-shadow(0 0 5px rgb(255 255 255 / 0.35));
+  }
+
+  .glyph {
+    display: flex;
+  }
+
+  .stacked {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+  }
+
+  .check {
+    color: var(--glass-slide-ink);
+  }
+
+  .srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}

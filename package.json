@@ -1,0 +1,272 @@
+{
+  "name": "@lec-space/ui",
+  "version": "0.1.0",
+  "description": "LEC 平台统一 UI 组件库（Apple HIG · macOS 27）：WebGL2 Liquid Glass 液态玻璃壳层 + 零 WebGL 内容区无玻璃原语",
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": [
+    "**/*.css",
+    "**/*.scss"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./glass": "./src/glass/index.ts",
+    "./primitives": "./src/primitives/index.ts",
+    "./styles": "./src/styles/index.scss",
+    "./styles.css": "./src/styles/index.scss",
+    "./styles/tokens": "./src/styles/tokens.scss",
+    "./styles/glass": "./src/styles/glass.scss",
+    "./engine": "./src/engine/index.ts",
+    "./button": "./src/glass/button/index.ts",
+    "./button-group": "./src/glass/button-group/index.ts",
+    "./action-button": "./src/glass/action-button/index.ts",
+    "./card": "./src/glass/card/index.ts",
+    "./tabs": "./src/glass/tabs/index.ts",
+    "./badge": "./src/glass/badge/index.ts",
+    "./select": "./src/glass/select/index.ts",
+    "./popover": "./src/glass/popover/index.ts",
+    "./dropdown-menu": "./src/glass/dropdown-menu/index.ts",
+    "./menu": "./src/glass/menu/index.ts",
+    "./search": "./src/glass/search/index.ts",
+    "./slide-to-confirm": "./src/glass/slide-to-confirm/index.ts",
+    "./switch": "./src/glass/switch/index.ts",
+    "./slider": "./src/glass/slider/index.ts",
+    "./checkbox": "./src/glass/checkbox/index.ts",
+    "./toolbar": "./src/glass/toolbar/index.ts",
+    "./sidebar": "./src/glass/sidebar/index.ts",
+    "./dock": "./src/glass/dock/index.ts",
+    "./glass-toast": "./src/glass/toast/index.ts",
+    "./input": "./src/primitives/input/index.ts",
+    "./field": "./src/primitives/field/index.ts",
+    "./dialog": "./src/primitives/dialog/index.ts",
+    "./drawer": "./src/primitives/drawer/index.ts",
+    "./tooltip": "./src/primitives/tooltip/index.ts",
+    "./toast": "./src/primitives/toast/index.ts",
+    "./avatar": "./src/primitives/avatar/index.ts",
+    "./separator": "./src/primitives/separator/index.ts",
+    "./progress": "./src/primitives/progress/index.ts",
+    "./typography": "./src/primitives/typography/index.ts",
+    "./table": "./src/primitives/table/index.ts",
+    "./plain-button": "./src/primitives/button/index.ts",
+    "./radio": "./src/primitives/radio/index.ts",
+    "./segmented-control": "./src/primitives/segmented-control/index.ts",
+    "./stepper": "./src/primitives/stepper/index.ts",
+    "./group-box": "./src/primitives/group-box/index.ts",
+    "./alert": "./src/primitives/alert/index.ts"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org",
+    "exports": {
+      ".": {
+        "types": "./dist/types/index.d.ts",
+        "import": "./dist/index.js"
+      },
+      "./glass": {
+        "types": "./dist/types/glass/index.d.ts",
+        "import": "./dist/glass/index.js"
+      },
+      "./primitives": {
+        "types": "./dist/types/primitives/index.d.ts",
+        "import": "./dist/primitives/index.js"
+      },
+      "./styles": "./dist/styles.css",
+      "./styles.css": "./dist/styles.css",
+      "./engine": {
+        "types": "./dist/types/engine/index.d.ts",
+        "import": "./dist/engine/index.js"
+      },
+      "./button": {
+        "types": "./dist/types/glass/button/index.d.ts",
+        "import": "./dist/glass/button/index.js"
+      },
+      "./button-group": {
+        "types": "./dist/types/glass/button-group/index.d.ts",
+        "import": "./dist/glass/button-group/index.js"
+      },
+      "./action-button": {
+        "types": "./dist/types/glass/action-button/index.d.ts",
+        "import": "./dist/glass/action-button/index.js"
+      },
+      "./card": {
+        "types": "./dist/types/glass/card/index.d.ts",
+        "import": "./dist/glass/card/index.js"
+      },
+      "./tabs": {
+        "types": "./dist/types/glass/tabs/index.d.ts",
+        "import": "./dist/glass/tabs/index.js"
+      },
+      "./badge": {
+        "types": "./dist/types/glass/badge/index.d.ts",
+        "import": "./dist/glass/badge/index.js"
+      },
+      "./select": {
+        "types": "./dist/types/glass/select/index.d.ts",
+        "import": "./dist/glass/select/index.js"
+      },
+      "./popover": {
+        "types": "./dist/types/glass/popover/index.d.ts",
+        "import": "./dist/glass/popover/index.js"
+      },
+      "./dropdown-menu": {
+        "types": "./dist/types/glass/dropdown-menu/index.d.ts",
+        "import": "./dist/glass/dropdown-menu/index.js"
+      },
+      "./menu": {
+        "types": "./dist/types/glass/menu/index.d.ts",
+        "import": "./dist/glass/menu/index.js"
+      },
+      "./search": {
+        "types": "./dist/types/glass/search/index.d.ts",
+        "import": "./dist/glass/search/index.js"
+      },
+      "./slide-to-confirm": {
+        "types": "./dist/types/glass/slide-to-confirm/index.d.ts",
+        "import": "./dist/glass/slide-to-confirm/index.js"
+      },
+      "./switch": {
+        "types": "./dist/types/glass/switch/index.d.ts",
+        "import": "./dist/glass/switch/index.js"
+      },
+      "./slider": {
+        "types": "./dist/types/glass/slider/index.d.ts",
+        "import": "./dist/glass/slider/index.js"
+      },
+      "./checkbox": {
+        "types": "./dist/types/glass/checkbox/index.d.ts",
+        "import": "./dist/glass/checkbox/index.js"
+      },
+      "./toolbar": {
+        "types": "./dist/types/glass/toolbar/index.d.ts",
+        "import": "./dist/glass/toolbar/index.js"
+      },
+      "./sidebar": {
+        "types": "./dist/types/glass/sidebar/index.d.ts",
+        "import": "./dist/glass/sidebar/index.js"
+      },
+      "./dock": {
+        "types": "./dist/types/glass/dock/index.d.ts",
+        "import": "./dist/glass/dock/index.js"
+      },
+      "./glass-toast": {
+        "types": "./dist/types/glass/toast/index.d.ts",
+        "import": "./dist/glass/toast/index.js"
+      },
+      "./input": {
+        "types": "./dist/types/primitives/input/index.d.ts",
+        "import": "./dist/primitives/input/index.js"
+      },
+      "./field": {
+        "types": "./dist/types/primitives/field/index.d.ts",
+        "import": "./dist/primitives/field/index.js"
+      },
+      "./dialog": {
+        "types": "./dist/types/primitives/dialog/index.d.ts",
+        "import": "./dist/primitives/dialog/index.js"
+      },
+      "./drawer": {
+        "types": "./dist/types/primitives/drawer/index.d.ts",
+        "import": "./dist/primitives/drawer/index.js"
+      },
+      "./tooltip": {
+        "types": "./dist/types/primitives/tooltip/index.d.ts",
+        "import": "./dist/primitives/tooltip/index.js"
+      },
+      "./toast": {
+        "types": "./dist/types/primitives/toast/index.d.ts",
+        "import": "./dist/primitives/toast/index.js"
+      },
+      "./avatar": {
+        "types": "./dist/types/primitives/avatar/index.d.ts",
+        "import": "./dist/primitives/avatar/index.js"
+      },
+      "./separator": {
+        "types": "./dist/types/primitives/separator/index.d.ts",
+        "import": "./dist/primitives/separator/index.js"
+      },
+      "./progress": {
+        "types": "./dist/types/primitives/progress/index.d.ts",
+        "import": "./dist/primitives/progress/index.js"
+      },
+      "./typography": {
+        "types": "./dist/types/primitives/typography/index.d.ts",
+        "import": "./dist/primitives/typography/index.js"
+      },
+      "./table": {
+        "types": "./dist/types/primitives/table/index.d.ts",
+        "import": "./dist/primitives/table/index.js"
+      },
+      "./plain-button": {
+        "types": "./dist/types/primitives/button/index.d.ts",
+        "import": "./dist/primitives/button/index.js"
+      },
+      "./radio": {
+        "types": "./dist/types/primitives/radio/index.d.ts",
+        "import": "./dist/primitives/radio/index.js"
+      },
+      "./segmented-control": {
+        "types": "./dist/types/primitives/segmented-control/index.d.ts",
+        "import": "./dist/primitives/segmented-control/index.js"
+      },
+      "./stepper": {
+        "types": "./dist/types/primitives/stepper/index.d.ts",
+        "import": "./dist/primitives/stepper/index.js"
+      },
+      "./group-box": {
+        "types": "./dist/types/primitives/group-box/index.d.ts",
+        "import": "./dist/primitives/group-box/index.js"
+      },
+      "./alert": {
+        "types": "./dist/types/primitives/alert/index.d.ts",
+        "import": "./dist/primitives/alert/index.js"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "AGENTS.md",
+    "LICENSE",
+    "README.md"
+  ],
+  "packageManager": "pnpm@10.34.4",
+  "engines": {
+    "node": ">=24"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lec-org/lec-ui.git"
+  },
+  "homepage": "https://lec-org.github.io/lec-ui/",
+  "bugs": {
+    "url": "https://github.com/lec-org/lec-ui/issues"
+  },
+  "scripts": {
+    "dev": "vite --config vite.playground.config.ts --port 5178",
+    "docs:dev": "node scripts/generate-llms.mjs && vite --config vite.docs.config.ts --port 5179",
+    "docs:llms": "node scripts/generate-llms.mjs",
+    "docs:build": "node scripts/generate-llms.mjs && vite build --config vite.docs.config.ts",
+    "typecheck": "tsc --noEmit",
+    "build": "vite build && tsc -p tsconfig.build.json && node scripts/check-size.mjs",
+    "prepack": "pnpm build",
+    "check:size": "node scripts/check-size.mjs"
+  },
+  "dependencies": {
+    "@ui-sdk/core": "0.1.0-beta.20",
+    "@ui-sdk/react": "0.1.0-beta.20"
+  },
+  "peerDependencies": {
+    "react": ">=19",
+    "react-dom": ">=19"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "lucide-react": "1.71.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sass": "1.108.2",
+    "typescript": "5.9.3",
+    "vite": "8.3.7"
+  }
+}

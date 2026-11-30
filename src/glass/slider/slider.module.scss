@@ -1,0 +1,75 @@
+@use "../../styles/mixins" as mixins;
+
+@layer lg.components {
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    max-width: 448px;
+    font-family: var(--lg-font-sans, inherit);
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4px;
+    font-size: var(--lg-text-ui, 0.8125rem);
+    font-weight: 500;
+  }
+
+  .label {
+    color: var(--lg-fg, #0b0b0c);
+  }
+
+  .value {
+    color: var(--lg-fg-muted, #66666e);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .slider {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: var(--lg-fg-muted, #66666e);
+  }
+
+  .icon {
+    position: relative;
+    z-index: 10;
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  .track {
+    position: relative;
+    flex: 1;
+    border-radius: var(--lg-radius-pill, 9999px);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+
+    &:active {
+      cursor: grabbing;
+    }
+
+    &:has(:focus-visible) {
+      outline: 2px solid var(--lg-ring, #2788f5);
+      outline-offset: 4px;
+    }
+  }
+
+  .canvas {
+    position: absolute;
+    pointer-events: none;
+    max-width: none;
+  }
+
+  .thumb {
+    pointer-events: none;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+}

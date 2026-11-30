@@ -1,0 +1,158 @@
+@use "../../styles/mixins" as mixins;
+
+@layer lg.components {
+  /* ===== macOS 27 内容区无玻璃分段控制器（Segmented Control + 平滑滑动白块） ===== */
+  .root {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    padding: 2px;
+    border-radius: var(--lg-seg-radius, var(--lg-radius-sm));
+    background: var(--lg-well);
+    box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.06);
+    font-family: var(--lg-font-sans);
+  }
+
+  .fullWidth {
+    display: flex;
+    width: 100%;
+
+    .item {
+      flex: 1 1 0;
+    }
+  }
+
+  .pill {
+    --lg-seg-radius: var(--lg-radius-pill);
+    --lg-seg-item-radius: var(--lg-radius-pill);
+  }
+
+  /* 微立体白色选中滑块：由 @ui-sdk/react/tabs 自动测量活动项几何并驱动平滑滑动 */
+  .indicator {
+    position: absolute;
+    top: var(--active-tab-top, 2px);
+    left: 0;
+    z-index: 0;
+    width: var(--active-tab-width, 0px);
+    height: var(--active-tab-height, calc(100% - 4px));
+    border-radius: var(--lg-seg-item-radius, var(--lg-radius-xs));
+    background: var(--lg-surface-elevated, var(--lg-surface));
+    box-shadow:
+      inset 0 0.5px 0 var(--lg-surface-highlight, rgb(255 255 255 / 0.8)),
+      0 1px 3px rgb(0 0 0 / 0.12),
+      0 0.5px 1px rgb(0 0 0 / 0.08);
+    pointer-events: none;
+    transform: translate3d(var(--active-tab-left, 0px), 0, 0);
+    opacity: 0;
+    will-change: transform, width;
+    transition:
+      transform 260ms var(--lg-ease-drawer),
+      width 260ms var(--lg-ease-drawer),
+      opacity 120ms var(--lg-ease-out);
+
+    &[data-visible] {
+      opacity: 1;
+    }
+
+    /* 首帧定位直接就位，避免初次渲染时滑块从最左侧飞入 */
+    &[data-activation-direction="none"] {
+      transition: opacity 120ms var(--lg-ease-out);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  .item {
+    @include mixins.focus-ring;
+
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: var(--lg-seg-h, 26px);
+    padding: 0 var(--lg-seg-px, 11px);
+    border: 0;
+    border-radius: var(--lg-seg-item-radius, var(--lg-radius-xs));
+    background: transparent;
+    color: var(--lg-fg-muted);
+    font-family: inherit;
+    font-size: var(--lg-seg-fs, var(--lg-text-ui));
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      color 160ms var(--lg-ease-out),
+      text-shadow 160ms var(--lg-ease-out);
+
+    svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    /* 未选中项之间的 macOS 经典细竖线分隔 */
+    & + &::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 50%;
+      width: 1px;
+      height: 12px;
+      transform: translateY(-50%);
+      background: var(--lg-border-strong);
+      opacity: 0.7;
+      transition: opacity 140ms var(--lg-ease-out);
+    }
+
+    &:hover:not(:disabled, [data-selected]) {
+      color: var(--lg-fg);
+    }
+
+    &[data-selected],
+    &[aria-selected="true"] {
+      color: var(--lg-fg);
+      /* 用极微弱同色描边模拟半粗字重，避免切字重导致选项宽度 1px 抖动 */
+      text-shadow: 0 0 0.3px currentColor;
+
+      &::before {
+        opacity: 0;
+      }
+    }
+
+    /* 选中项右侧相邻的竖线同样隐去 */
+    &[data-selected] + &::before,
+    &[aria-selected="true"] + &::before {
+      opacity: 0;
+    }
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+  }
+
+  .sm {
+    --lg-seg-h: 22px;
+    --lg-seg-px: 9px;
+    --lg-seg-fs: var(--lg-text-caption);
+  }
+
+  .md {
+    --lg-seg-h: 26px;
+    --lg-seg-px: 12px;
+    --lg-seg-fs: var(--lg-text-ui);
+  }
+
+  .lg {
+    --lg-seg-h: 32px;
+    --lg-seg-px: 15px;
+    --lg-seg-fs: var(--lg-text-body-sm);
+  }
+}

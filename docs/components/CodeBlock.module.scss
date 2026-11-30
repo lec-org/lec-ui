@@ -1,0 +1,120 @@
+.wrapper {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--lg-border);
+  border-radius: 14px;
+  background: var(--lg-surface);
+}
+
+.bare {
+  border: 0;
+  border-radius: 0;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 38px;
+  padding: 0 12px 0 14px;
+  border-bottom: 1px solid var(--lg-border);
+  background: color-mix(in srgb, var(--lg-muted) 60%, var(--lg-surface));
+}
+
+.title {
+  color: var(--lg-fg-muted);
+  font-family: var(--lg-font-mono);
+  font-size: var(--lg-text-caption);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.copyBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 9px;
+  border: 1px solid var(--lg-border);
+  border-radius: 7px;
+  background: var(--lg-surface);
+  color: var(--lg-fg-muted);
+  font-family: var(--lg-font-sans);
+  font-size: var(--lg-text-micro);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    color 140ms var(--lg-ease-out),
+    background-color 140ms var(--lg-ease-out),
+    border-color 140ms var(--lg-ease-out);
+
+  &:hover {
+    color: var(--lg-fg);
+    border-color: var(--lg-border-strong);
+    background: var(--lg-muted);
+  }
+}
+
+.floatingCopy {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+}
+
+.pre {
+  margin: 0;
+  padding: 16px 18px;
+  overflow-x: auto;
+  font-family: var(--lg-font-mono);
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--lg-fg);
+  tab-size: 2;
+}
+
+/* 轻量化语法高亮配色（浅色 / 深色双套高对比） */
+.tokComment {
+  color: #8a8a93;
+  font-style: italic;
+}
+
+.tokKeyword {
+  color: #7c3aed;
+}
+
+.tokString {
+  color: #047857;
+}
+
+.tokTag {
+  color: #0369a1;
+}
+
+.tokNumber {
+  color: #c2410c;
+}
+
+:global([data-theme="dark"]) {
+  .tokComment {
+    color: #6e707a;
+  }
+
+  .tokKeyword {
+    color: #c4b5fd;
+  }
+
+  .tokString {
+    color: #6ee7b7;
+  }
+
+  .tokTag {
+    color: #7dd3fc;
+  }
+
+  .tokNumber {
+    color: #fdba74;
+  }
+}

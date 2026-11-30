@@ -1,0 +1,84 @@
+@layer lg.components {
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+
+    &[data-disabled] {
+      opacity: 0.65;
+    }
+  }
+
+  .label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--lg-fg);
+    font-family: var(--lg-font-sans);
+    font-size: var(--lg-text-ui);
+    font-weight: 500;
+    line-height: 1.4;
+    user-select: none;
+  }
+
+  .requiredMark {
+    color: var(--lg-danger);
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .description {
+    margin: 0;
+    color: var(--lg-fg-muted);
+    font-family: var(--lg-font-sans);
+    font-size: var(--lg-text-caption);
+    line-height: 1.45;
+  }
+
+  .error {
+    margin: 0;
+    color: var(--lg-danger);
+    font-family: var(--lg-font-sans);
+    font-size: var(--lg-text-caption);
+    font-weight: 500;
+    line-height: 1.45;
+  }
+
+  .fieldset {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  .legend {
+    margin: 0 0 2px;
+    padding: 0;
+    color: var(--lg-fg);
+    font-family: var(--lg-font-sans);
+    font-size: var(--lg-text-body-sm);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .group {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+  }
+
+  .horizontal {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+
+    > * {
+      flex: 1 1 200px;
+    }
+  }
+}

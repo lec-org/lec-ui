@@ -1,0 +1,143 @@
+@layer lg.components {
+  /* ===== 标题 ===== */
+  .heading {
+    margin: 0;
+    color: var(--lg-fg);
+    font-family: var(--lg-font-display);
+    font-optical-sizing: auto;
+    font-weight: 600;
+    letter-spacing: var(--lg-tracking-title, -0.02em);
+    line-height: 1.25;
+  }
+
+  .headingDisplay {
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    letter-spacing: var(--lg-tracking-display, -0.03em);
+    line-height: 1.12;
+  }
+
+  .headingTitle {
+    font-size: var(--lg-text-title);
+    letter-spacing: var(--lg-tracking-title, -0.02em);
+  }
+
+  .headingSection {
+    font-size: 1.125rem;
+    font-family: var(--lg-font-sans);
+    letter-spacing: var(--lg-tracking-lead, -0.015em);
+  }
+
+  .headingCard {
+    font-size: var(--lg-text-body);
+    font-family: var(--lg-font-sans);
+    letter-spacing: -0.01em;
+  }
+
+  /* ===== 正文 ===== */
+  .text {
+    margin: 0;
+    color: var(--lg-fg);
+    font-family: var(--lg-font-sans);
+    letter-spacing: var(--lg-tracking-body, 0);
+    line-height: 1.55;
+  }
+
+  .sizeLead {
+    font-size: var(--lg-text-lead);
+    letter-spacing: var(--lg-tracking-lead, -0.015em);
+  }
+
+  .sizeBody {
+    font-size: var(--lg-text-body);
+  }
+
+  .sizeSm {
+    font-size: var(--lg-text-body-sm);
+  }
+
+  .sizeUi {
+    font-size: var(--lg-text-ui);
+  }
+
+  .sizeCaption {
+    font-size: var(--lg-text-caption);
+    letter-spacing: var(--lg-tracking-caption, 0.01em);
+  }
+
+  .sizeMicro {
+    font-size: var(--lg-text-micro);
+    letter-spacing: var(--lg-tracking-micro, 0.02em);
+  }
+
+  .toneMuted {
+    color: var(--lg-fg-muted);
+  }
+
+  .toneFaint {
+    color: var(--lg-fg-faint);
+  }
+
+  .toneBrand {
+    color: var(--lg-brand);
+  }
+
+  .toneSuccess {
+    color: var(--lg-success);
+  }
+
+  .toneWarning {
+    color: var(--lg-warning);
+  }
+
+  .toneDanger {
+    color: var(--lg-danger);
+  }
+
+  .weightMedium {
+    font-weight: 500;
+  }
+
+  .weightSemibold {
+    font-weight: 600;
+  }
+
+  .truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* ===== 行内代码 ===== */
+  .code {
+    display: inline-block;
+    padding: 0.12em 0.42em;
+    border: 1px solid var(--lg-border);
+    border-radius: 6px;
+    background: var(--lg-muted);
+    color: var(--lg-fg);
+    font-family: var(--lg-font-mono);
+    font-size: 0.875em;
+    line-height: 1.4;
+  }
+
+  /* ===== 快捷键键帽 ===== */
+  .kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.5em;
+    height: 1.65em;
+    padding: 0 0.4em;
+    border: 1px solid var(--lg-border-strong);
+    border-radius: 6px;
+    background: var(--lg-surface);
+    box-shadow: inset 0 -1px 0 var(--lg-border-strong);
+    color: var(--lg-fg-muted);
+    font-family: var(--lg-font-mono);
+    font-size: var(--lg-text-caption);
+    font-weight: 500;
+    line-height: 1;
+    vertical-align: middle;
+    user-select: none;
+  }
+}

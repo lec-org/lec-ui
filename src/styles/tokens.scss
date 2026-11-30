@@ -1,0 +1,192 @@
+/**
+ * @lec-space/ui 基础设计 Token（Apple HIG · macOS 基准）
+ *
+ * 设计原则：
+ * 1. 所有视觉 Token 放在 @layer lg.base 中，宿主样式无需 !important 即可自然覆盖。
+ * 2. 界面壳子保持克制的高对比中性灰，深色模式以 L0→L3 明度递增 + 亮发丝边构建空间深度。
+ * 3. 字距与行高随字号反向联动；内置 Display P3 广色域渐进增强与无障碍三件套降级。
+ */
+@layer components, lg.base, lg.components;
+
+@mixin dark-tokens {
+  /* 深色模式 L0→L3 表面明度梯度（Base 退后，Elevated 更亮前进） */
+  --lg-bg: #0b0c0e;
+  --lg-stage: #121318;
+  --lg-muted: #15171c;
+  --lg-surface: #181a20;
+  --lg-surface-elevated: #20232b;
+  --lg-surface-highlight: rgb(255 255 255 / 0.12);
+
+  --lg-fg: #f4f4f6;
+  --lg-fg-muted: #9899a3;
+  --lg-fg-faint: #7d7e88;
+  --lg-border: rgb(255 255 255 / 0.09);
+  --lg-border-strong: rgb(255 255 255 / 0.16);
+
+  --lg-ring: #3b96ff;
+  --lg-success: #4fd6a0;
+  --lg-warning: #f2c27b;
+  --lg-danger: #f58aa6;
+
+  --lg-track: #34363e;
+  --lg-well: rgb(255 255 255 / 0.08);
+  --lg-frost-center: #2a2c33;
+  --lg-frost-edge: #1c1e24;
+
+  --lg-glass-fallback-bg: rgb(32 35 43 / 0.72);
+  --lg-glass-fallback-border: rgb(255 255 255 / 0.16);
+  --lg-glass-card-fallback-bg: rgb(24 26 32 / 0.78);
+  --lg-glass-card-fallback-border: rgb(255 255 255 / 0.22);
+  --lg-glass-card-shadow: 0 18px 40px rgb(0 0 0 / 0.45), 0 28px 60px rgb(0 0 0 / 0.34);
+
+  @supports (color: color(display-p3 1 1 1)) {
+    --lg-brand: color(display-p3 0.23 0.59 1);
+    --lg-ring: color(display-p3 0.26 0.61 1);
+    --lg-success: color(display-p3 0.32 0.85 0.61);
+    --lg-warning: color(display-p3 0.96 0.76 0.45);
+    --lg-danger: color(display-p3 0.97 0.51 0.62);
+  }
+}
+
+@layer lg.base {
+  :where(:root, [data-theme="light"]) {
+    /* 字体系统：英文现代几何无衬线 + 中文苹方/微软雅黑无缝混排 */
+    --lg-font-sans: "Geist", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+      ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --lg-font-display: "Cal Sans", "Geist", "PingFang SC", ui-sans-serif, system-ui, sans-serif;
+    --lg-font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+    /* 语义字阶（对齐 macOS HIG 阶梯，基于 rem 尊重浏览器字号设置） */
+    --lg-text-micro: 0.6875rem;   /* 11px: 微标签、角标、键帽 */
+    --lg-text-caption: 0.75rem;   /* 12px: 说明文字、错误提示、表头 */
+    --lg-text-ui: 0.8125rem;      /* 13px: macOS 紧凑工具栏、侧边栏、表格行 */
+    --lg-text-body-sm: 0.875rem;  /* 14px: 常规按钮、弹窗正文、表单输入 */
+    --lg-text-body: 0.9375rem;    /* 15px: 标准正文与大号控件 */
+    --lg-text-lead: 1.0625rem;    /* 17px: 引导段落、卡片主标题 */
+    --lg-text-title: 1.375rem;    /* 22px: 分区标题 */
+
+    /* 语义字距（大标题负字距聚拢，小字号微正字距防粘连） */
+    --lg-tracking-display: -0.03em;
+    --lg-tracking-title: -0.02em;
+    --lg-tracking-lead: -0.015em;
+    --lg-tracking-body: 0;
+    --lg-tracking-caption: 0.01em;
+    --lg-tracking-micro: 0.02em;
+
+    /* 8px 基准间距阶梯（4px 微距补位） */
+    --lg-space-1: 4px;
+    --lg-space-2: 8px;
+    --lg-space-3: 12px;
+    --lg-space-4: 16px;
+    --lg-space-5: 20px;
+    --lg-space-6: 24px;
+    --lg-space-8: 32px;
+    --lg-space-12: 48px;
+
+    /* 同心圆角阶梯（满足 R_inner = max(4px, R_outer - Padding)） */
+    --lg-radius-xs: 6px;
+    --lg-radius-sm: 8px;
+    --lg-radius-md: 12px;
+    --lg-radius-lg: 20px;
+    --lg-radius-card: 28px;
+    --lg-radius-pill: 9999px;
+
+    /* 缓动曲线与焦点环宽度 */
+    --lg-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --lg-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --lg-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    --lg-ring-width: 2px;
+
+    /* 浅色模式 L0→L3 中性灰舞台与表面色 */
+    --lg-bg: #fbfbfc;
+    --lg-stage: #ececee;
+    --lg-muted: #f3f3f5;
+    --lg-surface: #ffffff;
+    --lg-surface-elevated: #ffffff;
+    --lg-surface-highlight: rgb(255 255 255 / 0.85);
+
+    --lg-fg: #0b0b0c;
+    --lg-fg-muted: #66666e;
+    --lg-fg-faint: #6f6f76;
+    --lg-border: rgb(0 0 0 / 0.08);
+    --lg-border-strong: rgb(0 0 0 / 0.14);
+
+    /* 语义强调色与焦点环（sRGB 基础） */
+    --lg-brand: #3291ff;
+    --lg-ring: #2788f5;
+    --lg-success: #007447;
+    --lg-warning: #995300;
+    --lg-danger: #c62938;
+
+    /* 轨道与微距控件基础色（供 Switch / Slider / Checkbox 共享） */
+    --lg-track: #c6c5c9;
+    --lg-well: rgb(0 0 0 / 0.055);
+    --lg-frost-center: #f9fafc;
+    --lg-frost-edge: #e2e4e9;
+
+    /* 玻璃首帧降级态默认色 */
+    --lg-glass-fallback-bg: rgb(255 255 255 / 0.62);
+    --lg-glass-fallback-border: rgb(0 0 0 / 0.1);
+    --lg-glass-card-fallback-bg: rgb(255 255 255 / 0.7);
+    --lg-glass-card-fallback-border: rgb(255 255 255 / 0.6);
+    --lg-glass-card-shadow: 0 16.5px 36px rgb(0 0 0 / 0.08), 0 26.4px 55.9px rgb(0 0 0 / 0.08);
+    --lg-glass-ink-light: #171717;
+    --lg-glass-ink-dark: #ffffff;
+
+    /* Display P3 广色域渐进增强（macOS Retina / 广色域屏自动启用） */
+    @supports (color: color(display-p3 1 1 1)) {
+      --lg-brand: color(display-p3 0.17 0.56 1);
+      --lg-ring: color(display-p3 0.15 0.53 0.98);
+      --lg-success: color(display-p3 0 0.48 0.28);
+      --lg-warning: color(display-p3 0.64 0.34 0);
+      --lg-danger: color(display-p3 0.82 0.14 0.22);
+    }
+  }
+
+  :where([data-theme="dark"]) {
+    @include dark-tokens;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :where(:root:not([data-theme="light"])) {
+      @include dark-tokens;
+    }
+  }
+
+  /* 无障碍：降低透明度（prefers-reduced-transparency）→ 提升玻璃与浮层不透明度至近实色 */
+  @media (prefers-reduced-transparency: reduce) {
+    :where(:root, [data-theme="light"]) {
+      --lg-glass-fallback-bg: rgb(255 255 255 / 0.96);
+      --lg-glass-fallback-border: rgb(0 0 0 / 0.2);
+      --lg-glass-card-fallback-bg: rgb(255 255 255 / 0.97);
+      --lg-glass-card-fallback-border: rgb(0 0 0 / 0.18);
+    }
+
+    :where([data-theme="dark"]) {
+      --lg-glass-fallback-bg: rgb(28 30 38 / 0.96);
+      --lg-glass-fallback-border: rgb(255 255 255 / 0.26);
+      --lg-glass-card-fallback-bg: rgb(24 26 32 / 0.97);
+      --lg-glass-card-fallback-border: rgb(255 255 255 / 0.26);
+    }
+  }
+
+  /* 无障碍：增强对比度（prefers-contrast: more）→ 加深边界与加粗焦点环 */
+  @media (prefers-contrast: more) {
+    :where(:root, [data-theme="light"]) {
+      --lg-fg-muted: #3f3f46;
+      --lg-fg-faint: #4b4b54;
+      --lg-border: rgb(0 0 0 / 0.24);
+      --lg-border-strong: rgb(0 0 0 / 0.42);
+      --lg-ring-width: 2.5px;
+    }
+
+    :where([data-theme="dark"]) {
+      --lg-fg: #ffffff;
+      --lg-fg-muted: #c8c9d2;
+      --lg-fg-faint: #b2b3be;
+      --lg-border: rgb(255 255 255 / 0.28);
+      --lg-border-strong: rgb(255 255 255 / 0.46);
+      --lg-ring-width: 2.5px;
+    }
+  }
+}

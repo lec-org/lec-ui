@@ -1,0 +1,1305 @@
+# @lec-space/ui 完整组件文档（AI Context）
+
+本文件由 `docs/data/content.ts` 单源自动生成，包含全部架构规范、19 组液态玻璃原子与 17 组内容区无玻璃原语的使用边界与 API 属性表。
+
+---
+
+# 介绍与组件总览
+
+> LEC 平台统一 UI 组件库：19 个单共享 WebGL2 液态玻璃交互原子 + 17 组零 WebGL 内容区基础原语。
+
+`@lec-space/ui` 是面向 macOS 27 / 桌面与 Web 应用的双层设计系统：内部清晰划分为 `@lec-space/ui/glass`（液态玻璃壳层与交互焦点）与 `@lec-space/ui/primitives`（克制清晰的内容区无玻璃原语），零 Tailwind、零 Three.js。
+
+与传统堆砌 CSS `backdrop-filter: blur()` 的伪玻璃方案不同，本库在整页仅维护 **1 个原生 WebGL2 渲染上下文**，所有液态按钮、工具栏、侧边栏、停靠栏、浮层与微距轨道控件共享同一套离屏背景快照与 SDF 折射着色器，在静止时自动停机实现 **0% GPU 消耗**。
+
+- **双层入口架构**：支持按层聚合导入（`@lec-space/ui/glass` / `@lec-space/ui/primitives`）与单组件扁平子路径按需导入（如 `@lec-space/ui/dock`、`@lec-space/ui/segmented-control`）。
+- **单共享原生 WebGL2 引擎**：19 组液态玻璃组件彻底去除 `three` 依赖，共享唯一 WebGL2 Context。
+- **`@ui-sdk/react` 行为内核**：原生 Top Layer 浮层、焦点陷阱、方向键导航、屏幕阅读器 ARIA 与手势物理全由无头内核接管。
+- **`*.module.scss` + `@layer` 样式隔离**：零 Tailwind v4 耦合，按子路径导入自动只加载当前组件 0.3~5.5 kB 的作用域 CSS。
+- **双层原子纪律**：业务复合组件（日程、导入向导、成员选择器等）严格剥离至上层业务包，本库保持纯粹可复用的原子契约。
+
+## 组件全景目录
+
+按层级筛选并点击任意卡片，直接进入对应组件的交互舞台、使用边界与 API 文档。
+
+---
+
+# 安装与按需导入
+
+> 一条命令安装，一次引入全局 Token，支持按层级汇总或单组件子路径精确按需加载。
+
+支持 Tree-shaking 与组件级 CSS 拆分：既支持 `@lec-space/ui/glass` 与 `@lec-space/ui/primitives` 双层聚合入口，也支持单组件子路径最小体积导入。
+
+## 1. 安装依赖
+
+```bash
+pnpm add @lec-space/ui
+```
+
+## 2. 在应用入口引入基础 Token 样式
+
+只需在应用根入口（例如 `main.tsx`）引入一次 `@lec-space/ui/styles`（或 `@lec-space/ui/styles.css`），所有样式均包裹在 `@layer components, lg.base, lg.components` 中，宿主项目的普通样式无需 `!important` 即可自然覆盖。
+
+```tsx
+import "@lec-space/ui/styles";
+import { createRoot } from "react-dom/client";
+import { App } from "./App";
+
+createRoot(document.getElementById("root")!).render(<App />);
+```
+
+## 3. 双层汇总入口与单组件按需导入
+
+按使用场景自由选择导入粒度：需要快速区分两层材质时可直接从 `@lec-space/ui/glass` 与 `@lec-space/ui/primitives` 导入；追求极致首屏体积时推荐使用单组件扁平子路径（JS 产物已自动携带对应组件 CSS，无需手动引入）。
+
+```tsx
+import { GlassButton } from "@lec-space/ui/button";
+import { Dialog, DialogContent, DialogTrigger } from "@lec-space/ui/dialog";
+import { Field, FieldLabel } from "@lec-space/ui/field";
+import { Input } from "@lec-space/ui/input";
+
+export function QuickEdit() {
+  return (
+    <Dialog>
+      <DialogTrigger render={<GlassButton material="tinted">新建项目</GlassButton>} />
+      <DialogContent>
+        <Field>
+          <FieldLabel required>项目名称</FieldLabel>
+          <Input placeholder="输入项目名称…" />
+        </Field>
+      </DialogContent>
+    </Dialog>
+  );
+}
+```
+
+```tsx
+import { GlassToolbar, GlassDock, GlassButton } from "@lec-space/ui/glass";
+import { Button, SegmentedControl, GroupBox, Input } from "@lec-space/ui/primitives";
+```
+
+## 4. 明暗主题与定制 Token
+
+默认跟随系统 `prefers-color-scheme`，也可以在 `<html>` 上显式设置 `data-theme="light"` 或 `data-theme="dark"` 实时切换全站主题。
+
+```scss
+:root {
+  --lg-brand: #2563eb;
+  --lg-ring: #2563eb;
+  --lg-radius-card: 24px;
+}
+```
+
+---
+
+# 设计原则与 AI 指南
+
+> 克制使用玻璃、严守性能红线，并同步生成 llms.txt 供 AI 编程工具准确调用。
+
+液态玻璃之所以显得高级，核心在于“克制”——当整个页面都是透明模糊时，玻璃就失去了焦点对比与光学衬底。
+
+## 双层原子边界
+
+### 适用场景
+- ✅ 使用 `src/glass/*` 渲染导航栏、分段切换器、主动作按钮、悬浮菜单与微距控制器
+- ✅ 使用 `src/primitives/*` 渲染表单输入、弹窗、抽屉、表格、排版正文与提示反馈
+- ✅ 用克制的中性灰舞台（`--lg-bg` / `--lg-surface`）托起彩色内容与玻璃折射
+
+### 避免场景
+- ⛔ 不要把长表单、大表格或整页背景都做成液态玻璃
+- ⛔ 不要在静止背景的 `GlassCard` 上随意开启 `live={true}`
+- ⛔ 不要在原子库内堆砌特定业务领域的复合页面组件
+
+## 光学引擎性能红线
+
+- **单 Context 约束**：整页永远只有 1 个共享 WebGL2 Context，绝不为单个按钮或开关创建独立 Canvas/WebGL 实例。
+- **静止零消耗**：玻璃元素静止时 `requestAnimationFrame` 循环完全停机；仅在拖拽、形变、滚动或显式 `live={true}` 时按需唤醒。
+- **减弱动效兼容**：所有缩放、滑动与骨架动画均响应 `@media (prefers-reduced-motion: reduce)`。
+- **严格体积门禁**：每次 `pnpm build` 自动校验 `size-budget.json`（当前 42 项全部受控）。
+
+## AI 编程工具友好（llms.txt）
+
+本文档站采用单源 TypeScript 数据驱动，构建时自动生成 `/llms.txt`（索引目录）与 `/llms-full.txt`（全量组件 API 与示例代码），可直接喂给 Cursor、Claude Code 或 Antigravity，避免 AI 编造不存在的 Props 或误用 Tailwind 类名。
+
+> 你可以随时点击任意组件页右上角的「复制 Markdown」按钮，将当前组件的完整用法、使用边界与 Props 表一键粘贴到对话上下文中。
+
+---
+
+# 视觉与组件规范（macOS HIG）
+
+> 对标 Apple HIG（macOS）的材质分层、颜色、深色模式、排印、同心圆角、图标、图片与组件状态契约。
+
+这套规范将 Apple 人机界面指南的八大原则与桌面生产力美学转译为本库可直接落地的 CSS Token 与组件工程标准，确保液态玻璃焦点与中性灰内容底座高度和谐。
+
+## 一、Apple 八大原则 → 工程红线
+
+| HIG 原则 | 核心含义 | 本库工程落地红线 |
+| :--- | :--- | :--- |
+| **目标感 Purpose** | 明确不做什么比做什么更重要 | 本库仅沉淀双层纯净原子（15 液态玻璃 + 11 基础原子），严禁混入业务组件 |
+| **能动性 Agency** | 让用户掌控局面、可撤销、无意外 | 破坏性动作优先走 `Toast` 撤销或 `GlassSlideToConfirm` / `Dialog`；异步按钮内置防连点 |
+| **责任感 Responsibility** | 安全、隐私与无障碍包容性 | 全组件响应减弱动效、降低透明度、增强对比度三件套与 WCAG AA（>= 4.5:1） |
+| **熟悉感 Familiarity** | 尊重既有平台习惯与空间一致性 | 遵循 macOS 惯例：`⌘K` 检索、`Esc` 关浮层、方向键游走、视觉一致则行为一致 |
+| **灵活性 Flexibility** | 适配多样视口与键鼠/触控板/触屏 | `@ui-sdk/react` 托管三模态输入，宽屏三栏与窄屏抽屉自然切换 |
+| **简洁 Simplicity** | 突出高频主路径，次级项退居二线 | 仅 10% 焦点交互用液态玻璃；次级操作收进 `GlassDropdownMenu` / `GlassMenu` |
+| **匠心 Craft** | 间距、同心圆角、字距与阻尼经得起逐帧审视 | 同心圆角公式、字号反向联动字距、静止 0% GPU 消耗、32 项体积门禁 |
+| **愉悦感 Delight** | 前七条全部做对后的自然产物 | 液态拉断、原位膨胀、透镜折射均与手势因果绑定，拒绝无意义的常驻晃动 |
+
+## 二、macOS 桌面拓扑与同心圆角
+
+- **三栏空间拓扑**：左侧可折叠 `Sidebar`（220~260px）负责一级集合导航；中央自适应 `Content` 坚持纯净非玻璃底板；右侧可选 `Inspector` / TOC；顶部悬浮 `Toolbar` 遵循「前导导航 · 中央核心切换 · 尾随检索与辅助」三分区，并以 **Scroll Edge 滚动渐隐** 替代生硬割裂线。
+- **指针精度与热区**：macOS 桌面控件保持紧凑精致（`30/36/42px` 基础档、`32/40/48px` 玻璃档），相邻按钮至少保留 `8px` 间距防误触；触控友好场景通过透明内边距扩展热区至 `>= 44×44px`。
+- **8px 基准节奏（4px 微距补位）**：统一使用 `--lg-space-1`（4px）至 `--lg-space-12`（48px）控制内边距与模块留白。
+- **同心圆角公式（Concentric Corners）**：嵌套圆角必须满足 `R_inner = max(4px, R_outer - Padding)`。例如 `Dialog` 外圆角 `20px` + `12px` 内距 → 内部控件圆角 `8px`；`GlassCard` `28px` + `16px` 内距 → 内部子卡 `12px`。
+
+## 三、材质分层规范（Liquid Glass vs Solid）
+
+> 核心铁律：Liquid Glass 属于悬浮于内容之上的功能交互层（Functional Layer），绝不能用于长正文背景或复杂数据表格，也禁止把两层浅色半透明玻璃直接堆叠。
+
+| 材质层级 | 本库对应组件 / 参数 | 适用场景 | 严禁场景 |
+| :--- | :--- | :--- | :--- |
+| **Regular 标准磨砂** | `GlassCard`（默认 `blur:5, tint:0.7`）、`GlassButton(clear)`、`GlassTabs`、`GlassSelect` | 悬浮工具栏、主操作按钮、选项卡、气泡浮层、关键摘要卡 | 长文阅读底板、大表单、多列表格 |
+| **Clear 通透折射** | `GlassCard(blur:2, tint:0.35)`、`GlassSlider(restFrost:0)` | 悬浮在高饱和图片、彩色画布或视频之上的控制层 | 密集纯文字背景（可读性会崩塌） |
+| **Tinted 有色着霜** | `GlassButton(tinted)`、`GlassActionButton(tinted)`、`GlassBadge` | 页面唯一主 CTA、高优先级状态徽标 | 同屏超过 3 个高饱和染色玻璃按钮 |
+| **Transient 瞬态玻璃** | `GlassSwitch`、`GlassSlider`、`GlassCheckbox` | 嵌于设置面板，静止克制、按住交互瞬间膨胀为折射透镜 | 静止时大面积高模糊抢夺阅读注意力 |
+| **Solid 纯净表面** | `src/primitives/*`（零 WebGL） | 表单输入、模态 Dialog、抽屉 Drawer、表格 Table、Tooltip、Toast | 滥用 `backdrop-filter` 制造脏灰模糊 |
+
+## 四、颜色、Display P3 与深色模式层级
+
+深色模式绝不是把白底直接反成死黑 `#000000`，而是通过 **L0 → L3 表面明度逐级抬升** + **顶部 1px 亮高光发丝边**（`--lg-surface-highlight`）来表达空间层次；同时在支持广色域的 macOS Retina 屏幕上通过 `@supports (color: color(display-p3 1 1 1))` 自动启用 Display P3 增强。
+
+| 表面层级 | 浅色 Light | 深色 Dark（明度递增） | 对应 Token |
+| :--- | :--- | :--- | :--- |
+| **L0 底层画布** | `#fbfbfc` | `#0b0c0e`（深沉退后，非纯黑） | `--lg-bg` |
+| **L1 舞台 / 凹槽** | `#ececee` / `#f3f3f5` | `#121318` / `#15171c` | `--lg-stage` / `--lg-muted` |
+| **L2 抬升内容面** | `#ffffff` | `#181a20`（明显高于 L0） | `--lg-surface` |
+| **L3 顶层浮层** | `#ffffff` + 柔阴影 | `#20232b` + 顶部 `rgb(255 255 255 / 0.12)` 高光边 | `--lg-surface-elevated` |
+
+## 五、字体排印规范（macOS 语义字阶）
+
+遵循 Apple 光学排印铁律：**字距（Tracking）与行高（Leading）随字号反向联动**——大标题紧字距紧行高，正文舒适行高零字距，11~12px 微小字号加微正字距防粘连；所有数值、进度、指标卡与表格数字列必须开启 `font-variant-numeric: tabular-nums`。
+
+| 语义层级 | Web Token / 尺寸 | 行高 | 字距 Tracking | 典型场景 |
+| :--- | :--- | :--- | :--- | :--- |
+| **Display** | `clamp(1.75rem, 3vw, 2.5rem)` | `1.12` | `--lg-tracking-display` (`-0.03em`) | 主标题、Hero 指标 |
+| **Title** | `--lg-text-title` (`22px`) | `1.25` | `--lg-tracking-title` (`-0.02em`) | 分区标题、文档 H1 |
+| **Lead** | `--lg-text-lead` (`17px`) | `1.35` | `--lg-tracking-lead` (`-0.015em`) | 引导段落、卡片主标题 |
+| **Body** | `--lg-text-body` (`15px`) | `1.55` | `--lg-tracking-body` (`0`) | 长正文、大号控件 |
+| **Body Sm** | `--lg-text-body-sm` (`14px`) | `1.50` | `0` | 常规按钮、弹窗正文、输入框 |
+| **UI** | `--lg-text-ui` (`13px`) | `1.45` | `0` | macOS 侧边栏、工具栏、表格行 |
+| **Caption** | `--lg-text-caption` (`12px`) | `1.45` | `--lg-tracking-caption` (`+0.01em`) | 字段说明、错误提示、表头 |
+| **Micro** | `--lg-text-micro` (`11px`) | `1.35` | `--lg-tracking-micro` (`+0.02em`) | 角标、快捷键键帽 |
+
+## 六、图标、图片与组件状态契约
+
+- **图标**：统一 SVG 矢量与 `stroke="currentColor"`；尺寸阶梯 `14px (sm) / 16px (md) / 18px (lg) / 20px (xl)`；装饰性图标必加 `aria-hidden="true"`，纯图标按钮必配 `aria-label` 与 `Tooltip`。
+- **图片**：照片提供 `@2x` Retina 资源（WebP/AVIF），容器声明明确宽高或 `aspect-ratio` 杜绝 CLS；头像统一使用 `Avatar` 防止破图闪烁；暗色模式下审视白底图片刺眼度。
+- **统一状态机（`@ui-sdk` 标准）**：所有组件统一使用 `data-open`、`data-pending`、`data-disabled`、`data-invalid`、`data-highlighted`、`data-starting-style`、`data-ending-style`、`data-glass-tone`，严禁混用 `data-state`；异步按钮在内部展示旋转小圈，禁止把系统鼠标改成 `cursor: wait`。
+
+---
+
+# 动画与物理规范（Fluid Motion）
+
+> 基于 Apple Fluid Interfaces 的零延迟响应、全程可打断、物理弹簧参数、橡胶筋边界与无障碍降级规范。
+
+优秀的界面动画不是“播放一段预设的补间视频”，而是“用户与物理对象之间的实时对话”。本规范定义了全库 CSS 轻量过渡与 WebGL2 流体物理的统一参数基准。
+
+## 一、流体交互五大铁律
+
+- **1. 零延迟响应（Instant Response）**：交互反馈必须在 `pointerdown` 瞬间触发（`0ms` 延迟），严禁等到 `click` 抬起才给视觉反馈；拖拽控件必须 1:1 跟随指针并保留抓取偏移量（grab offset）。
+- **2. 全程可打断（Interruptibility）**：任何动画进行中都可以被再次点击、反向拖回或按 `Esc` 立即接管，且必须从当前屏幕实时值（presentation value）无缝起步并继承速度，绝不锁死输入。
+- **3. 空间一致性（Spatial Consistency）**：从右侧滑入的 `Drawer` 必须向右滑出；所有浮层以触发器作为 `transform-origin` 原点展开，建立清晰因果空间关系。
+- **4. 软边界橡胶筋（Rubber-Banding）**：拖出边界时施加渐进阻力而非生硬卡死，让用户感到「响应正常，但已经到头了」。
+- **5. 仅动画合成层属性**：CSS 动效优先仅操作 `transform / translate / scale / opacity`；WebGL 液态引擎由 `requestAnimationFrame` 与显示器刷新率同步，静止时自动停机零消耗。
+
+## 二、标准缓动曲线与弹簧参数表
+
+| 动效层级 | 曲线 / 弹簧参数 | 推荐时长 / Response | 典型应用场景 |
+| :--- | :--- | :--- | :--- |
+| **瞬时微反馈** | `--lg-ease-out` (`cubic-bezier(0.23, 1, 0.32, 1)`) | `100ms ~ 150ms` | 非玻璃按钮按压 `scale(0.97)`、输入框边框与焦点环 |
+| **轻量浮层进出** | `--lg-ease-out` | 进 `150~180ms` / 出 `120~150ms` | `Tooltip` 缩放渐显、`Dialog` 轻升渐现（退场略快于进场） |
+| **大面板与堆栈** | `--lg-ease-drawer` (`cubic-bezier(0.32, 0.72, 0, 1)`) | `260ms ~ 360ms` | `Drawer` 边缘滑入、`Toast` 堆栈折叠与展开 |
+| **默认临界弹簧** | `damping: 1.0`, `response: 0.3~0.4s`（无回弹） | 物理自然收敛 | 常规面板位移、`GlassTabs` 透镜滑行、无甩动初速度的过渡 |
+| **手势惯性弹簧** | `damping: 0.8`, `response: 0.3~0.4s`（轻度回弹） | 物理自然收敛 | **仅限带初速度的手势释放**：`GlassButton` 拖拽松手、`GlassSwitch` 甩动、`Drawer` 甩动吸附 |
+| **WebGL 液态物理** | SDF 液桥融合 + 速度拉伸 + `pulse` 果冻脉动 | 60/120Hz 实时驱动 | `GlassSelect`(拉断)、`GlassPopover`(膨胀)、`GlassMenu`(倾倒)、`GlassActionButton`(液滴融合) |
+
+## 三、手势速度投射与橡胶筋公式
+
+在抽屉甩动吸附、滑块边界拖拉等物理手势中，采用 Apple 官方 *Designing Fluid Interfaces* 指数衰减投射与橡胶筋阻尼公式，而非僵硬的位移阈值判定：
+
+```tsx
+/**
+ * Apple 动量投射公式：根据释放速度预测最终停靠落点，再选择最近吸附点。
+ * decelerationRate: 0.998（常规滚动手感）或 0.99（利落吸附手感）
+ */
+export function projectMomentum(velocityPxPerSec: number, decelerationRate = 0.998): number {
+  return ((velocityPxPerSec / 1000) * decelerationRate) / (1 - decelerationRate);
+}
+
+/**
+ * Apple 橡胶筋软边界公式：拖出边界越远，跟随阻尼越大，避免生硬卡死。
+ */
+export function rubberband(overshoot: number, dimension: number, constant = 0.55): number {
+  return (overshoot * dimension * constant) / (dimension + constant * Math.abs(overshoot));
+}
+```
+
+## 四、无障碍降级三件套（强制内建）
+
+> 减弱动态效果不等于“去掉所有状态反馈”，而是把可能诱发前庭眩晕的位移、缩放与回弹替换为柔和的纯透明度交叉渐隐。
+
+| 系统偏好设置 | CSS 媒体查询 | 本库强制降级行为（已内建至 tokens.scss / glass.scss） |
+| :--- | :--- | :--- |
+| **减弱动态效果** | `@media (prefers-reduced-motion: reduce)` | 停用位移/缩放/回弹/骨架扫描/跑马灯循环，保留 `120~180ms` 纯 `opacity` 交叉渐隐 |
+| **降低透明度** | `@media (prefers-reduced-transparency: reduce)` | 玻璃与半透明顶栏不透明度提升至 `>= 0.96` 近实色，关闭模糊并强化 `1px` 边界 |
+| **增强对比度** | `@media (prefers-contrast: more)` | 加深文字与边框对比度、焦点环自动加粗至 `2.5px`、为玻璃宿主补足清晰外框 |
+
+---
+
+# Button 按钮 (`GlassButton`)
+
+> 按下时产生橡胶筋形变与近距液桥融合的透明/有色玻璃按钮。
+
+- 子路径导入：`@lec-space/ui/button`
+- 交互隐喻：按压
+
+基于 `@ui-sdk/react/button` 与共享 WebGL2 引擎打造。支持透明折射与高饱和有色玻璃双材质、拖拽形变、相邻按钮液桥融合，以及返回 Promise 时的内置异步加载态。
+
+### 适用场景
+- ✅ 页面或浮层中最核心的主操作按钮（如提交、发起、确认）
+- ✅ 悬浮于图片、色彩块或画布之上的工具操作入口
+- ✅ 需要自带异步防连点 loading 反馈的动作按钮
+
+### 避免场景
+- ⛔ 高密度表格行内重复出现的几十个次级操作按钮（请使用普通无玻璃按钮）
+- ⛔ 需要液滴融合 → 旋转 → 对勾三段式确认反馈的强确认动作（请使用 `GlassActionButton`）
+
+```tsx
+import { GlassButton } from "@lec-space/ui/button";
+```
+
+## 材质与异步态
+
+通过 `material="tinted"` 配合 CSS 变量 `--lg-button-bg` / `--lg-button-fg` 即可渲染高饱和有色玻璃；`onClick` 返回 `Promise` 时自动进入 `data-pending` 并阻止重复触发。
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `material` | `"clear" \| "tinted"` | `"clear"` | 玻璃材质：`clear` 透明折射自动反色，`tinted` 有色高饱和玻璃。 |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | 按钮尺寸档位（高度分别为 36px / 44px / 52px）。 |
+| `icon` | `ReactNode` | — | 图标节点，配合 `iconPosition` 控制在文案前或后展示。 |
+| `iconPosition` | `"start" \| "end"` | `"end"` | 图标放置位置。 |
+| `tint` | `number` | `0.72` | 有色模式下的着霜浓度（0~1）。 |
+| `onClick` | `(e: MouseEvent) => void \| Promise<unknown>` | — | 点击回调；返回 Promise 时自动呈现加载旋转态并防止重复点击。 |
+
+---
+
+# ActionButton 动作按钮 (`GlassActionButton`)
+
+> 末端箭头液滴在点击时融回主体，依次演绎加载与成功对勾。
+
+- 子路径导入：`@lec-space/ui/action-button`
+- 交互隐喻：融合
+
+专为需要明确过程反馈的异步关键动作设计。点击后分离的箭头小液滴通过 WebGL 融合回主胶囊，依次切换加载旋转、对勾脉动与自动复位。
+
+### 适用场景
+- ✅ 发布版本、部署上线、保存配置等需要清晰状态反馈的异步提交动作
+- ✅ 希望在不跳转页面的情况下完成“点击 → 执行中 → 已完成”闭环反馈
+
+### 避免场景
+- ⛔ 普通的同步路由跳转或切换按钮（请使用 `GlassButton`）
+- ⛔ 高危不可逆操作需要防误触拖拽确认时（请使用 `GlassSlideToConfirm`）
+
+```tsx
+import { GlassActionButton } from "@lec-space/ui/action-button";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `onAction` | `() => void \| Promise<unknown>` | — | 点击触发的异步动作；Promise resolve 后进入成功态，reject 时回退空闲态。 |
+| `pendingLabel` | `ReactNode` | `"处理中"` | 异步进行中显示的提示文案。 |
+| `successLabel` | `ReactNode` | `"已完成"` | 执行成功后显示的提示文案。 |
+| `resetAfter` | `number` | — | 成功态持续毫秒数；设置后自动复位回初始态，不传则停留在成功态。 |
+| `material` | `"clear" \| "tinted"` | `"clear"` | 玻璃材质风格。 |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | 控件高度规格。 |
+
+---
+
+# ButtonGroup 按钮组 (`GlassButtonGroup`)
+
+> 将一组关联操作收束进同一块液态玻璃胶囊，支持水平与垂直排列。
+
+- 子路径导入：`@lec-space/ui/button-group`
+- 交互隐喻：共享
+
+多个相关动作共享一块连续的玻璃折射本体，内置微距分割线，并可与 `GlassDropdownMenuTrigger` 或 `GlassMenuTrigger` 无缝组合实现拆分菜单按钮。
+
+### 适用场景
+- ✅ 工具栏中 2~4 个高频强关联动作（例如 归档 / 分享 / 更多）
+- ✅ 需要共享同一块玻璃轮廓、避免多个独立按钮视觉碎片化
+
+### 避免场景
+- ⛔ 表达单选视图切换状态（请使用 `GlassTabs`）
+- ⛔ 超过 5 个动作的长工具条（应将低频项折叠进 `GlassDropdownMenu`）
+
+```tsx
+import { GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator } from "@lec-space/ui/button-group";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | 按钮组排列方向。 |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | 组内所有按钮项共享的尺寸规格。 |
+| `material` | `"clear" \| "tinted"` | `"clear"` | 整块玻璃胶囊的材质类型。 |
+
+---
+
+# Tabs 选项卡 (`GlassTabs`)
+
+> 选中态以一枚透明折射光学透镜在轨道上物理滑行。
+
+- 子路径导入：`@lec-space/ui/tabs`
+- 交互隐喻：游走
+
+基于 `@ui-sdk/react/tabs` 实现完整键盘方向键与 ARIA 语义；切换选项时透明透镜沿轨道弹簧滑行并实时放大折射经过的文字。
+
+### 适用场景
+- ✅ 时间维度、主题切换、视图模式等 2~5 项互斥分段切换
+- ✅ 需要高频点击且期望具备鲜明物理质感的顶栏控制器
+
+### 避免场景
+- ⛔ 选项超过 6 个或文本过长（请使用 `GlassSelect`）
+- ⛔ 跨页面级主导航栏（建议使用标准语义链接与侧边栏）
+
+```tsx
+import { GlassTabs } from "@lec-space/ui/tabs";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `options` | `GlassTabOption<T>[]` | — | 选项数组，每项包含 `value`、`label`、可选 `icon` 与 `disabled`。 |
+| `value` | `T` | — | 受控当前选中值。 |
+| `defaultValue` | `T` | — | 非受控初始选中值。 |
+| `onValueChange` | `(value: T) => void` | — | 选中值变化回调。 |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | 分段轨道尺寸。 |
+
+---
+
+# Card 卡片 (`GlassCard`)
+
+> 默认静止零消耗的磨砂玻璃容器，支持开启 live 模式实时折射移动背景。
+
+- 子路径导入：`@lec-space/ui/card`
+- 交互隐喻：承载
+
+默认 `live={false}` 在首帧完成离屏快照与着色器渲染后即完全停机（0% 静止 GPU 消耗）；当卡片背后存在流动色块或视频时，可开启 `live` 实时追踪折射。
+
+### 适用场景
+- ✅ 仪表盘关键指标卡、悬浮摘要卡、视觉展示区的核心容器
+- ✅ 置于彩色插画或动态背景之上的半透明信息承载面
+
+### 避免场景
+- ⛔ 长篇正文阅读容器或大表单页面（请使用纯净 `--lg-surface` 容器）
+- ⛔ 不要在静止背景上盲目开启 `live={true}`，保持默认即可兼顾质感与续航
+
+```tsx
+import { GlassCard } from "@lec-space/ui/card";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `live` | `boolean` | `false` | 是否持续采样动态背景；静态背景保持 `false` 可实现静止零消耗。 |
+| `blur` | `number` | `5` | 径向磨砂模糊半径（px），值越小折射越通透。 |
+| `tint` | `number` | `0.7` | 着霜遮盖浓度（0~1），平衡通透度与文字可读性。 |
+| `radius` | `number` | `28` | 卡片圆角半径（px），同步传递给 WebGL2 SDF 圆角矩形。 |
+
+---
+
+# Badge 徽标 (`GlassBadge`)
+
+> 高饱和着霜液态胶囊徽标，支持文字流经透镜与自定义色调。
+
+- 子路径导入：`@lec-space/ui/badge`
+- 交互隐喻：流动
+
+适合用于版本号、状态标签、焦点角标。可通过 CSS 变量 `--lg-badge-bg` 与 `tint` 灵活控制颜色与通透度。
+
+### 适用场景
+- ✅ 页面标题旁的版本徽章（如 v2 Beta、Zero Three）
+- ✅ 需要从复杂背景中脱颖而出的高亮状态标识
+
+### 避免场景
+- ⛔ 表格内数百行密集状态列（大量 WebGL 节点会分散焦点，请用纯 CSS 标签）
+
+```tsx
+import { GlassBadge } from "@lec-space/ui/badge";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `children` | `string` | — | 在玻璃曲面下连续循环流动的短文案（如 `"v2 Beta"`）。 |
+| `tint` | `number` | `0.82` | 背景染色与着霜不透明度（0~1）。 |
+| `speed` | `number` | `0.4` | 静止时每秒文案循环流速（悬停父容器时自然加速）。 |
+| `dotColor` | `string` | — | 循环文案之间的分隔圆点颜色，默认继承文字色。 |
+| `className` | `string` | — | 自定义样式类，可通过 `--lg-badge-bg` 覆盖品牌染色。 |
+
+---
+
+# Select 选择器 (`GlassSelect`)
+
+> 选项面板从触发按钮拉出一段液态颈部，展开后弹性拉断独立悬浮。
+
+- 子路径导入：`@lec-space/ui/select`
+- 交互隐喻：拉断
+
+采用 `GOOEY` 液态物理，底层定位、焦点循环、首字母检索与原生 Top Layer 全部由 `@ui-sdk/react/select` 驱动。
+
+### 适用场景
+- ✅ 工作空间角色、排序维度、模型切换等单选下拉场景
+- ✅ 需要完整键盘导航与屏幕阅读器兼容的玻璃风选择器
+
+### 避免场景
+- ⛔ 仅 2~3 个高频切换项且希望一眼可见（请使用 `GlassTabs`）
+- ⛔ 上百条远程异步检索数据（请使用 `GlassSearch`）
+
+```tsx
+import { GlassSelect } from "@lec-space/ui/select";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `options` | `GlassSelectOption[]` | — | 选项列表，支持 `value`、`label`、`disabled`。 |
+| `value` | `string \| null` | — | 受控选中值。 |
+| `onValueChange` | `(value: string \| null) => void` | — | 选项变更回调。 |
+| `label` | `string` | — | 无障碍名称与占位标签。 |
+| `placeholder` | `string` | `"请选择"` | 未选中时的占位文案。 |
+
+---
+
+# Popover 气泡框 (`GlassPopover`)
+
+> 触发按钮原位膨胀变形为轻量气泡面板，关闭时文案回流收拢。
+
+- 子路径导入：`@lec-space/ui/popover`
+- 交互隐喻：膨胀
+
+采用 `MORPH` 原位变形物理，适合承载提醒设置、快捷确认、轻表单等紧凑交互面板。
+
+### 适用场景
+- ✅ 与触发按钮强绑定的快捷设置、二次确认或轻说明浮层
+- ✅ 希望视觉焦点连续衔接而非突兀弹出的微交互面板
+
+### 避免场景
+- ⛔ 大段表单编辑或阻断式模态流程（请使用无玻璃 `Dialog`）
+- ⛔ 纯只读简短文字提示（请使用无玻璃 `Tooltip`）
+
+```tsx
+import { GlassPopover, GlassPopoverTrigger, GlassPopoverContent, GlassPopoverTitle, GlassPopoverDescription, GlassPopoverClose } from "@lec-space/ui/popover";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `open / defaultOpen` | `boolean` | — | 受控或非受控展开状态。 |
+| `onOpenChange` | `(open: boolean) => void` | — | 展开/收起状态变更回调。 |
+| `side` | `"top" \| "bottom" \| "left" \| "right"` | `"bottom"` | （Content）相对于触发器的展开方位。 |
+| `align` | `"start" \| "center" \| "end"` | `"center"` | （Content）对齐方式。 |
+
+---
+
+# DropdownMenu 下拉菜单 (`GlassDropdownMenu`)
+
+> 从单个按钮或整条 GlassButtonGroup 末端液态拉出操作列表。
+
+- 子路径导入：`@lec-space/ui/dropdown-menu`
+- 交互隐喻：展开
+
+与 `GlassButtonGroup` 深度联动：传入 `asChild` 即可让菜单从整条按钮组的玻璃本体平滑伸展，支持分割线与危险操作高亮。
+
+### 适用场景
+- ✅ 按钮组末端的“更多操作”下拉列表
+- ✅ 单层扁平动作集合（复制、导出、归档、删除）
+
+### 避免场景
+- ⛔ 需要勾选框、单选组、多级子菜单或快捷键列（请使用 `GlassMenu`）
+
+```tsx
+import { GlassDropdownMenu, GlassDropdownMenuTrigger, GlassDropdownMenuContent, GlassDropdownMenuItem, GlassDropdownMenuSeparator } from "@lec-space/ui/dropdown-menu";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `asChild` | `boolean` | `false` | （Trigger）将触发行为合并到子元素（如 `GlassButtonGroupItem`）。 |
+| `align` | `"start" \| "center" \| "end"` | `"start"` | （Content）面板相对触发器的对齐边。 |
+| `destructive` | `boolean` | `false` | （Item）标记为破坏性危险操作样式。 |
+| `onSelect` | `() => void` | — | （Item）菜单项被点击或回车激活时触发。 |
+
+---
+
+# Menu 结构化菜单 (`GlassMenu`)
+
+> 完整桌面级结构化玻璃菜单：分组、复选、单选、子菜单与快捷键。
+
+- 子路径导入：`@lec-space/ui/menu`
+- 交互隐喻：倾倒
+
+采用 `GROW` 倾倒展开物理，支持分组标题、多选 CheckboxItem、单选 RadioGroup、多级悬浮 SubMenu 以及右侧快捷键提示。
+
+### 适用场景
+- ✅ 桌面级上下文菜单、视图配置菜单（排序/置顶/移动子目录/快捷键）
+- ✅ 同时包含动作项与状态切换项的复合菜单
+
+### 避免场景
+- ⛔ 仅 3~4 个纯点击动作的轻量下拉（使用 `GlassDropdownMenu` 更简洁）
+
+```tsx
+import { GlassMenu, GlassMenuTrigger, GlassMenuContent, GlassMenuGroup, GlassMenuLabel, GlassMenuItem, GlassMenuCheckboxItem, GlassMenuRadioGroup, GlassMenuRadioItem, GlassMenuSub, GlassMenuSubTrigger, GlassMenuSubContent, GlassMenuShortcut, GlassMenuSeparator } from "@lec-space/ui/menu";
+```
+
+## 核心子组件
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `GlassMenuCheckboxItem` | `{ checked, onCheckedChange }` | — | 带勾选状态的菜单项，点击切换布尔开关。 |
+| `GlassMenuRadioGroup` | `{ value, onValueChange }` | — | 管理组内互斥单选 `GlassMenuRadioItem`。 |
+| `GlassMenuSub` | `SubTrigger + SubContent` | — | 级联子菜单，悬浮或右方向键展开。 |
+| `GlassMenuShortcut` | `children: ReactNode` | — | 右侧对齐的等宽快捷键提示标签（如 `⌘S`）。 |
+
+---
+
+# Search 液滴搜索 (`GlassSearch`)
+
+> 聚焦空置后末端萌芽分出数据源液滴，键入即时弹性展开多层检索结果。
+
+- 子路径导入：`@lec-space/ui/search`
+- 交互隐喻：萌芽
+
+支持同时接入本地静态列表与异步远程搜索（自动携带 `AbortSignal` 取消竞态请求），聚焦空置片刻后端点自动萌芽分出切换图层液滴。
+
+### 适用场景
+- ✅ 工作台全局搜索、跨类型（应用/文档/成员）统一检索入口
+- ✅ 需要带异步防竞态与分类图层切换的焦点搜索体验
+
+### 避免场景
+- ⛔ 普通表单字段中的文本录入（请使用基础原子 `Input` / `InputGroup`）
+
+```tsx
+import { GlassSearch } from "@lec-space/ui/search";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `layers` | `GlassSearchLayer[]` | — | 数据源图层列表，每层支持静态 `items` 或异步 `search(query, signal)`。 |
+| `layersAfter` | `number` | `1200` | 聚焦且输入为空后多少毫秒触发末端图层液滴萌芽。 |
+| `onAction` | `(item, layer) => void` | — | 用户点击或回车选中某条搜索结果时触发。 |
+| `placeholder` | `string` | — | 搜索框占位文案。 |
+
+---
+
+# SlideToConfirm 滑动确认 (`GlassSlideToConfirm`)
+
+> 将液态玻璃滑块拖拽至轨道末端，以防误触的方式执行关键异步动作。
+
+- 子路径导入：`@lec-space/ui/slide-to-confirm`
+- 交互隐喻：拖拽
+
+未达终点松手自动弹簧回弹；抵达终点后进入异步执行加载态与成功对勾态，可配置 `resetAfter` 自动复位。
+
+### 适用场景
+- ✅ 生产环境发布、资金转账、清空实例等高风险防误触确认场景
+- ✅ 替代繁琐的二次输入确认弹窗，用物理手势建立操作仪式感
+
+### 避免场景
+- ⛔ 高频日常操作（反复滑动会带来操作疲劳，请使用 `GlassButton`）
+
+```tsx
+import { GlassSlideToConfirm } from "@lec-space/ui/slide-to-confirm";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `onConfirm` | `() => void \| Promise<unknown>` | — | 滑至末端后触发的确认回调，支持异步 Promise。 |
+| `pendingLabel` | `ReactNode` | `"确认中"` | 异步执行期间的轨道文案。 |
+| `successLabel` | `ReactNode` | `"已确认"` | 确认成功后的轨道文案。 |
+| `resetAfter` | `number` | — | 成功态自动复位的延迟毫秒数。 |
+
+---
+
+# Switch 开关 (`GlassSwitch`)
+
+> 按住并横向拖动旋钮时膨胀为透明折射透镜，零 three 原生 WebGL2 绘制。
+
+- 子路径导入：`@lec-space/ui/switch`
+- 交互隐喻：翻转
+
+已彻底移除原参考库中的 Three.js 依赖，与全页其余液态组件共用唯一原生 WebGL2 引擎。支持点击切换与按住旋钮横向拖拽物理跟随。
+
+### 适用场景
+- ✅ 即时生效的布尔偏好设置（推送通知、深色联动、功能实验开关）
+
+### 避免场景
+- ⛔ 需要随整张表单统一点击“提交”才生效的多选协议（请使用 `GlassCheckbox`）
+
+```tsx
+import { GlassSwitch } from "@lec-space/ui/switch";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `checked / defaultChecked` | `boolean` | — | 受控或非受控开关状态。 |
+| `onCheckedChange` | `(checked: boolean) => void` | — | 开关状态变化回调。 |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | 开关轨道与旋钮尺寸档位。 |
+| `color` | `string` | `"#3291ff"` | 开启态轨道强调色（支持任意 CSS 颜色值）。 |
+| `label / description` | `ReactNode` | — | 自带的关联标题与辅助说明。 |
+
+---
+
+# Slider 滑块 (`GlassSlider`)
+
+> 按住拖动手柄时切换为通透宽幅光学透镜并随拖动速度弹性拉伸。
+
+- 子路径导入：`@lec-space/ui/slider`
+- 交互隐喻：滑动
+
+与全页共用唯一原生 WebGL2 上下文（零 `three`），支持键盘方向键精细步进、首尾图标以及可自定义的静止磨砂浓度 `restFrost`。
+
+### 适用场景
+- ✅ 音量、亮度、透明度、缩放倍率等连续数值微调场景
+
+### 避免场景
+- ⛔ 需要精确键入多位数字的业务参数（请结合 `Input type="number"`）
+
+```tsx
+import { GlassSlider } from "@lec-space/ui/slider";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `value / defaultValue` | `number` | — | 受控或非受控当前数值。 |
+| `min / max / step` | `number` | `0 / 100 / 1` | 数值范围与步进精度。 |
+| `onValueChange` | `(value: number) => void` | — | 数值实时变更回调。 |
+| `restFrost` | `number` | `1` | 静止态手柄磨砂度（`0` 为静止即通透透镜，`1` 为默认磨砂）。 |
+| `color` | `string` | `"#3291ff"` | 已填充进度轨的强调色。 |
+| `startIcon / endIcon` | `ReactNode` | — | 轨道首尾辅助图标。 |
+
+---
+
+# Checkbox 复选框 (`GlassCheckbox`)
+
+> 覆有一层微距透明玻璃帽的复选框，勾选时对勾描边在玻璃下平滑展开。
+
+- 子路径导入：`@lec-space/ui/checkbox`
+- 交互隐喻：勾选
+
+零 `three` 原生 WebGL2 实现，支持圆角方形与圆形玻璃帽两种形态、三档尺寸以及自定义品牌选中色。
+
+### 适用场景
+- ✅ 表单同意条款、多选配置项、偏好清单勾选
+
+### 避免场景
+- ⛔ 切换后立即生效的系统级开关（请使用 `GlassSwitch`）
+
+```tsx
+import { GlassCheckbox } from "@lec-space/ui/checkbox";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `checked / defaultChecked` | `boolean` | — | 受控或非受控勾选状态。 |
+| `onCheckedChange` | `(checked: boolean) => void` | — | 勾选状态变化回调。 |
+| `shape` | `"square" \| "circle"` | `"square"` | 玻璃帽轮廓形态。 |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | 复选框尺寸规格。 |
+| `color` | `string` | `"#3291ff"` | 勾选态底色。 |
+
+---
+
+# Toolbar 悬浮工具栏 (`GlassToolbar`)
+
+> 对标 macOS 27 Toolbar：三分区布局 + 无描边工具按钮 + Scroll Edge 滚动边缘渐隐。
+
+- 子路径导入：`@lec-space/ui/toolbar`
+- 交互隐喻：悬浮
+
+Apple HIG Liquid Glass 的核心功能壳层。浮于主内容画布之上，支持前导/中央/尾随三分区、内联标题以及柔和/锐利两种 Scroll Edge 边缘效果。
+
+### 适用场景
+- ✅ 应用顶栏导航与工具控制条（文档标题 + 视图切换 + 搜索/检查器）
+- ✅ 画布底部或表格批量选中时的悬浮操作条
+
+### 避免场景
+- ⛔ 不要把长表单字段塞进工具栏；保持每个分区 1~3 个高频动作
+
+```tsx
+import { GlassToolbar, GlassToolbarSection, GlassToolbarTitle, GlassToolbarButton, GlassToolbarSeparator } from "@lec-space/ui/toolbar";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `variant` | `"floating" \| "attached"` | `"floating"` | `floating` 为独立药丸悬浮条，`attached` 为吸附式圆角条。 |
+| `scrollEdge` | `"none" \| "soft" \| "hard"` | `"none"` | macOS Scroll Edge 滚动边缘渐隐或 1px 锐利分割。 |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | 工具栏高度档位（42px / 52px / 60px）。 |
+| `live` | `boolean` | `false` | 背后存在实时滚动或动态画布时开启。 |
+
+---
+
+# Sidebar 悬浮侧边栏 (`GlassSidebar`)
+
+> 对标 macOS 27 Sidebars - Composed：圆角独立悬浮玻璃侧栏、分组折叠与窄栏模式。
+
+- 子路径导入：`@lec-space/ui/sidebar`
+- 交互隐喻：导航
+
+遵循同心圆角法则（外框 22px - 内距 10px = 导航项 12px），支持分组可折叠标题、计数徽标、选中胶囊高亮以及 64px 仅图标折叠态。
+
+### 适用场景
+- ✅ macOS 风格工作台、文档站、邮箱/网盘/项目空间的一级集合导航
+
+### 避免场景
+- ⛔ 深层 4~5 级以上的超长树形文件目录（请配合无玻璃 `OutlineView` 使用）
+
+```tsx
+import { GlassSidebar, GlassSidebarHeader, GlassSidebarContent, GlassSidebarGroup, GlassSidebarItem, GlassSidebarFooter } from "@lec-space/ui/sidebar";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `collapsed` | `boolean` | `false` | 是否折叠为 64px 仅图标窄栏。 |
+| `width` | `number \| string` | `248` | 展开态宽度。 |
+| `collapsible` | `boolean` | `false` | （GlassSidebarGroup）允许点击分组标题折叠/展开。 |
+| `active / badge` | `boolean / ReactNode` | — | （GlassSidebarItem）当前选中高亮态与右侧数字徽标。 |
+
+---
+
+# Dock 悬浮停靠栏 (`GlassDock`)
+
+> 对标 macOS 27 Dock：共享 WebGL2 玻璃底座 + 指针余弦近距波纹放大 + 运行状态点。
+
+- 子路径导入：`@lec-space/ui/dock`
+- 交互隐喻：停靠
+
+适合多应用工作台底部快捷切换栏或画布工具停靠栏；指针划过时触发平滑余弦放大波纹，悬停弹出名称气泡，支持 `prefers-reduced-motion` 自动降级。
+
+### 适用场景
+- ✅ 多子应用工作台底部全局切换栏、创意画布快捷工具停靠栏
+
+### 避免场景
+- ⛔ 需要同时展示大量文字标签的常规后台菜单（请使用 `GlassSidebar`）
+
+```tsx
+import { GlassDock, GlassDockItem, GlassDockSeparator } from "@lec-space/ui/dock";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | 停靠栏水平或垂直排列方向。 |
+| `magnification` | `number` | `1.52` | 指针靠近时的最大图标放大倍率（设为 `1` 关闭放大）。 |
+| `distance` | `number` | `148` | 近距波纹影响半径（px，覆盖左右约 2.5~3 个图标）。 |
+| `active / badge` | `boolean / ReactNode` | — | （GlassDockItem）底部运行指示点与右上角未读角标。 |
+
+---
+
+# GlassToast 液态通知 (`GlassToastRegion`)
+
+> 对标 macOS 27 Liquid Glass - Notification：液态玻璃质感堆栈通知，与无玻璃 toast() 共用同一命令式 API。
+
+- 子路径导入：`@lec-space/ui/glass-toast`
+- 交互隐喻：浮现
+
+独立拆在 `./glass-toast` 子路径下，保证基础 `ToastRegion` 零 WebGL 负担；默认采用 `side="top" align="center"` 顶部居中布局，天然避开 Electron 窗口左上 macOS 红绿灯与右上 Windows 窗口控制按钮，同时支持 6 方位自由切换。
+
+```tsx
+import { GlassToastRegion, toast } from "@lec-space/ui/glass-toast";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `side / align` | `"top" \| "bottom" / "start" \| "center" \| "end"` | `"top" / "center"` | 通知堆栈在视口的 6 方位停靠位置；Electron 桌面端推荐默认顶部居中。 |
+| `blur / tint` | `number / number` | `5 / 0.76` | 玻璃通知的径向模糊半径与着霜不透明度。 |
+
+---
+
+# Input / Textarea 输入框 (`Input`)
+
+> 纯净高对比单行/多行文本输入原子，支持前后缀组合、一键清空与自适应增高。
+
+- 子路径导入：`@lec-space/ui/input`
+
+封装 `@ui-sdk/react/input` 与 `@ui-sdk/react/textarea`，自动响应外层 `<Field>` 的 `invalid`、`disabled` 与无障碍标注。包含 `InputGroup`、`InputAddon`、`InputClear` 与 `Textarea`。
+
+### 适用场景
+- ✅ 一切表单录入、配置编辑、多行备注等高频文本输入场景
+- ✅ 需要带协议前缀、图标装饰或一键清空按钮的组合输入
+
+### 避免场景
+- ⛔ 跨图层全局命令式搜索框（请使用液态玻璃 `GlassSearch`）
+
+```tsx
+import { Input, InputGroup, InputAddon, InputClear, Textarea } from "@lec-space/ui/input";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | 输入框高度与字号档位（30px / 36px / 42px）。 |
+| `value / defaultValue` | `string` | — | 受控或非受控文本值。 |
+| `onValueChange` | `(value: string) => void` | — | 值变化回调（比原生 onChange 更简洁）。 |
+| `invalid` | `boolean` | `false` | 显式标记错误校验态，自动呈现红色描边与焦点环。 |
+| `autoResize` | `boolean` | `false` | （Textarea）根据输入行数自动撑高。 |
+
+---
+
+# Field 表单字段 (`Field`)
+
+> 自动串联 Label、Control、Description 与 Error 的无障碍表单容器。
+
+- 子路径导入：`@lec-space/ui/field`
+
+基于 `@ui-sdk/react/field`，自动生成 `htmlFor`、`aria-describedby` 与校验错误展示逻辑；附带原生 `<fieldset>` 分组（`FieldSet` / `FieldLegend`）与排布容器 `FieldGroup`。
+
+### 适用场景
+- ✅ 所有包含标签、辅助说明或校验错误提示的表单字段
+- ✅ 需要整组联动禁用控件时使用 `FieldSet disabled`
+
+### 避免场景
+- ⛔ 无需标签与校验反馈的孤立工具栏搜索输入
+
+```tsx
+import { Field, FieldLabel, FieldDescription, FieldError, FieldSet, FieldLegend, FieldGroup } from "@lec-space/ui/field";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `invalid` | `boolean` | — | （Field）标记当前字段校验失败并触发 `FieldError` 展示。 |
+| `disabled` | `boolean` | — | （Field / FieldSet）联动禁用内部输入控件。 |
+| `required` | `boolean` | `false` | （FieldLabel）在标签右侧展示红色必填星号。 |
+| `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | （FieldGroup）组内多个字段的排列方向。 |
+
+---
+
+# Dialog 对话框 (`Dialog`)
+
+> 基于浏览器原生 Top Layer 的纯净模态对话框，支持异步关闭动作。
+
+- 子路径导入：`@lec-space/ui/dialog`
+
+采用纯净高对比表面保障长表单与决策文案零干扰阅读。内建焦点陷阱、Esc 关闭、嵌套缩放及 `DialogClose action` 异步等待保护。
+
+### 适用场景
+- ✅ 需要打断当前任务并聚焦完成的表单编辑、配置创建、风险确认
+- ✅ 可通过 `DialogTrigger render={<GlassButton />}` 与液态玻璃触发器无缝搭配
+
+### 避免场景
+- ⛔ 与触发按钮位置强绑定的轻提示（请使用 `GlassPopover`）
+- ⛔ 单向非阻断状态反馈（请使用 `Toast`）
+
+```tsx
+import { Dialog, DialogTrigger, DialogBackdrop, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from "@lec-space/ui/dialog";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `open / defaultOpen` | `boolean` | — | （Dialog）受控或非受控开启状态。 |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | （DialogContent）对话框最大宽度档位（22rem / 28rem / 36rem）。 |
+| `variant` | `"secondary" \| "primary" \| "ghost" \| "icon"` | `"secondary"` | （DialogClose）关闭按钮外观风格。 |
+| `action` | `() => void \| Promise<unknown>` | — | （DialogClose）关闭前执行的动作；返回 Promise 时保持窗口开启直至完成。 |
+
+---
+
+# Drawer 抽屉 (`Drawer`)
+
+> 四方向边缘滑入抽屉，支持物理跟手拖拽关闭与防露底过冲衬底。
+
+- 子路径导入：`@lec-space/ui/drawer`
+
+基于 `@ui-sdk/react/drawer`，支持 `bottom` / `top` / `left` / `right` 四个方向、顶部药丸抓手 `DrawerHandle` 与 `snapPoints` 吸附档位。
+
+### 适用场景
+- ✅ 侧边详情面板、移动端底部操作表、文档站移动端侧边目录
+- ✅ 需要不完全遮挡上下文的边缘滑入工作面板
+
+### 避免场景
+- ⛔ 需要强聚焦居中决策的确认弹窗（请使用 `Dialog`）
+
+```tsx
+import { Drawer, DrawerTrigger, DrawerBackdrop, DrawerContent, DrawerHandle, DrawerHeader, DrawerTitle, DrawerDescription, DrawerFooter, DrawerClose } from "@lec-space/ui/drawer";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `side` | `"bottom" \| "top" \| "left" \| "right"` | `"bottom"` | （Drawer）抽屉滑入的屏幕边缘方向。 |
+| `snapPoints` | `SnapPoint[]` | — | （Drawer）可选的拖拽吸附高度点列表。 |
+| `modal` | `boolean` | `true` | （Drawer）是否为模态抽屉。 |
+| `DrawerHandle` | `PartProps<'button'>` | — | 空子元素时默认渲染顶部药丸抓手，支持键盘步进切换吸附点。 |
+
+---
+
+# Tooltip 文字提示 (`Tooltip`)
+
+> 零 WebGL 开销的轻量高对比提示气泡，内置平台自适应快捷键标签。
+
+- 子路径导入：`@lec-space/ui/tooltip`
+
+基于 `@ui-sdk/react/tooltip` 实现视口碰撞自动翻转与连续悬浮瞬时切换（`data-instant`），支持反色高对比与浅底描边两种风格。
+
+### 适用场景
+- ✅ 纯图标按钮的名称说明与快捷键提示（如 `⌘K` / `Ctrl+K`）
+- ✅ 补充简短只读名词解释
+
+### 避免场景
+- ⛔ 内部包含按钮、链接或表单等交互元素（请使用 `GlassPopover`）
+
+```tsx
+import { Tooltip, TooltipTrigger, TooltipContent, TooltipShortcut } from "@lec-space/ui/tooltip";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `tone` | `"contrast" \| "surface"` | `"contrast"` | （TooltipContent）高对比反色或浅底描边样式。 |
+| `side` | `"top" \| "bottom" \| "left" \| "right"` | `"top"` | （TooltipContent）优先展示方位，空间不足自动翻转。 |
+| `sideOffset` | `number` | `6` | （TooltipContent）与触发元素的间距（px）。 |
+| `shortcut` | `string` | — | （TooltipShortcut）快捷键字符串，例如 `Mod+K`，自动按系统格式化。 |
+
+---
+
+# Toast 轻提示 (`ToastRegion`)
+
+> 命令式堆栈轻提示系统：悬浮自动展开、支持手势滑动关闭与 Promise 态。
+
+- 子路径导入：`@lec-space/ui/toast`
+
+在应用根节点挂载一次 `<ToastRegion />` 即可在任意位置调用 `toast()`、`toast.success()`、`toast.warning()`、`toast.error()` 与 `toast.promise()`。
+
+### 适用场景
+- ✅ 保存成功、复制完成、网络异常、异步任务完成等非阻断全局通知
+- ✅ 需要附带单步“撤销（Undo）”动作的轻量反馈
+
+### 避免场景
+- ⛔ 必须由用户阅读并明确确认的阻断性风险提示（请使用 `Dialog`）
+
+```tsx
+import { ToastRegion, toast } from "@lec-space/ui/toast";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `side` | `"top" \| "bottom"` | `"bottom"` | （ToastRegion）堆栈停靠在视口顶部或底部。 |
+| `align` | `"start" \| "center" \| "end"` | `"end"` | （ToastRegion）水平停靠位置；Electron 桌面端推荐使用 `side="top" align="center"` 避开左右窗口控制按钮。 |
+| `toast.success / warning / error / info` | `(title, options?) => id` | — | 按语义类型触发带内置图标的轻提示，支持 `description` 与 `action`。 |
+| `toast.promise` | `(promise, { loading, success, error })` | — | 自动追踪异步 Promise 生命周期并原地平滑切换文案与状态图标。 |
+
+---
+
+# Avatar 头像 (`Avatar`)
+
+> 支持图片加载防闪烁与首字母兜底占位的基础头像原子。
+
+- 子路径导入：`@lec-space/ui/avatar`
+
+基于 `@ui-sdk/react/avatar`，图片在完全加载就绪前保持隐藏并自动展示 `fallback`，同时支持快捷属性写法与子组件组合写法。
+
+### 适用场景
+- ✅ 用户账号头像、协作者列表、评论作者标识
+
+### 避免场景
+- ⛔ 展示大幅封面图或商品海报（请使用原生 `<img>` 与明确宽高比）
+
+```tsx
+import { Avatar, AvatarImage, AvatarFallback } from "@lec-space/ui/avatar";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `size` | `"sm" \| "md" \| "lg" \| "xl"` | `"md"` | 尺寸规格（28px / 36px / 44px / 56px）。 |
+| `shape` | `"circle" \| "rounded"` | `"circle"` | 圆形或圆角矩形轮廓。 |
+| `src / alt` | `string` | — | 快捷图片地址与替代文本。 |
+| `fallback` | `ReactNode` | — | 无图片或加载失败时显示的兜底内容（如姓名缩写）。 |
+
+---
+
+# Separator 分割线 (`Separator`)
+
+> 极简 1px 发丝分割线（291 B），支持水平与纵向语义分隔。
+
+- 子路径导入：`@lec-space/ui/separator`
+
+基于 `@ui-sdk/react/separator`，使用统一设计 Token `--lg-border` 绘制，支持无障碍 `decorative` 标记。
+
+```tsx
+import { Separator } from "@lec-space/ui/separator";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | 分割线方向。 |
+| `decorative` | `boolean` | `false` | 设为 `true` 时对屏幕阅读器隐藏，仅作视觉装饰。 |
+
+---
+
+# Progress / Spinner / Skeleton (`Progress`)
+
+> 覆盖确定进度、不确定扫描、环形加载与骨架屏占位的一体化加载原子组。
+
+- 子路径导入：`@lec-space/ui/progress`
+
+全部动效均遵循 `prefers-reduced-motion: reduce` 无障碍规范，`Progress` 基于 `@ui-sdk/react/progress` 自动维护 `aria-valuenow`。
+
+### 适用场景
+- ✅ 文件上传、构建部署进度（`Progress`）
+- ✅ 按钮或局部区域加载中（`Spinner`）
+- ✅ 首屏异步卡片与列表结构占位（`Skeleton`）
+
+### 避免场景
+- ⛔ 需要用户手动拖动调节的数值控件（请使用 `GlassSlider`）
+
+```tsx
+import { Progress, ProgressLabel, ProgressValue, ProgressTrack, ProgressIndicator, Spinner, Skeleton } from "@lec-space/ui/progress";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `value` | `number \| null` | — | （Progress）当前进度值；传 `null` 自动进入不确定扫描态。 |
+| `tone` | `"default" \| "brand" \| "success" \| "warning" \| "danger"` | `"default"` | （Progress）语义强调色。 |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | （Spinner）加载环直径（14px / 18px / 24px）。 |
+| `shape / width / height` | `"rect" \| "text" \| "circle"` | `"rect"` | （Skeleton）骨架块形状与快捷尺寸。 |
+
+---
+
+# Typography 排版 (`Heading`)
+
+> 严格对齐 tokens.scss 语义字阶的 Heading、Text、Code 与 Kbd 排版原子。
+
+- 子路径导入：`@lec-space/ui/typography`
+
+内置中英文混排无衬线与等宽字体栈，所有字号与颜色层级均满足 WCAG >= 4.5:1 对比度要求。
+
+```tsx
+import { Heading, Text, Code, Kbd } from "@lec-space/ui/typography";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `Heading.as / size` | `"h1"~"h4" / "display" \| "title" \| "section" \| "card"` | `"h2" / "title"` | 将语义标签与视觉字阶解耦，保证合理的标题大纲层级。 |
+| `Text.size` | `"lead" \| "body" \| "sm" \| "ui" \| "caption" \| "micro"` | `"sm"` | 正文语义字号。 |
+| `Text.tone` | `"default" \| "muted" \| "faint" \| "brand" \| "success" \| "warning" \| "danger"` | `"default"` | 文本语义色彩。 |
+| `Code / Kbd` | `原生 code / kbd 属性` | — | 分别渲染行内等宽代码徽章与带微立体底边的快捷键键帽。 |
+
+---
+
+# Table 表格 (`Table`)
+
+> 零业务逻辑的语义化基础表格，支持横向溢出保护与紧凑密度模式。
+
+- 子路径导入：`@lec-space/ui/table`
+
+你当前浏览的整站 API 属性表就是由它渲染的。保持零排序/分页/业务请求耦合，复杂业务 DataTable 将沉淀于独立业务组件包。
+
+### 适用场景
+- ✅ 文档 API 属性表、参数对照表、轻量结构化清单
+- ✅ 作为上层业务 DataTable 组件的纯渲染视图底座
+
+### 避免场景
+- ⛔ 不要往原子 Table 内塞入业务分页器、远程查询或特定业务列渲染逻辑
+
+```tsx
+import { Table, TableHeader, TableBody, TableFooter, TableRow, TableHead, TableCell, TableCaption } from "@lec-space/ui/table";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `compact` | `boolean` | `false` | 开启紧凑单元格内边距（7px 10px），适合高密度参数对照。 |
+| `wrapperClassName` | `string` | — | 外层带圆角边框与横向滚动容器的附加类名。 |
+
+---
+
+# Button 基础按钮 (`Button`)
+
+> 对标 macOS 27 内容区标准无玻璃推按钮：微立体描边、系统强调蓝与内置异步加载小圈。
+
+- 子路径导入：`@lec-space/ui/plain-button`
+
+基于 `@ui-sdk/react/button`，提供 `default` / `primary` / `secondary` / `destructive` / `ghost` 五种变体及 `26 / 32 / 38px` 桌面紧凑尺寸，与 `Input`、`Stepper` 严丝合缝水平齐平。
+
+### 适用场景
+- ✅ 表单内部提交/取消、表格行内操作、弹窗按钮与高密度设置页控件
+
+### 避免场景
+- ⛔ 悬浮于彩色画布或页面核心焦点入口的液态主按钮（请使用 `GlassButton`）
+
+```tsx
+import { Button } from "@lec-space/ui/plain-button";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `variant` | `"default" \| "primary" \| "secondary" \| "destructive" \| "ghost"` | `"default"` | 按钮视觉风格。 |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | macOS 桌面高度档位（26px / 32px / 38px）。 |
+| `shape` | `"rounded" \| "pill"` | `"rounded"` | 同心圆角或药丸形态。 |
+| `onClick` | `() => void \| Promise<unknown>` | — | 返回 Promise 时自动防连点并在按钮内展示加载旋转小圈。 |
+
+---
+
+# RadioGroup 单选组 (`RadioGroup`)
+
+> 对标 macOS 27 Toggles - Radio Buttons：蓝色实心圆点选中态与完整方向键循环导航。
+
+- 子路径导入：`@lec-space/ui/radio`
+
+封装 `@ui-sdk/react/radio`，自动参与原生表单提交与外层 `<Field>` 禁用联动，支持垂直与水平两种排布。
+
+```tsx
+import { RadioGroup, RadioItem } from "@lec-space/ui/radio";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `value / defaultValue` | `T` | — | （RadioGroup）受控或非受控当前选中值。 |
+| `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | （RadioGroup）单选项排列方向。 |
+| `label / description` | `ReactNode` | — | （RadioItem）单选项标题与辅助说明。 |
+
+---
+
+# SegmentedControl 分段器 (`SegmentedControl`)
+
+> 对标 macOS 27 内容区无玻璃 Segmented Control：凹槽底板、细竖线分隔与微立体白色滑块。
+
+- 子路径导入：`@lec-space/ui/segmented-control`
+
+相比悬浮导航用的 `GlassTabs`，本组件专为表单、设置面板与检查器内容区设计，零 WebGL、紧凑高效。
+
+```tsx
+import { SegmentedControl } from "@lec-space/ui/segmented-control";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `options` | `SegmentedOption<T>[]` | — | 分段选项数组，支持 `value`、`label`、`icon`、`disabled`。 |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | 紧凑高度档位（22px / 26px / 32px 项高）。 |
+| `shape / fullWidth` | `"rounded" \| "pill" / boolean` | `"rounded" / false` | 圆角风格与是否等宽撑满容器。 |
+
+---
+
+# Stepper 数值步进器 (`Stepper`)
+
+> 完整覆盖 macOS 27 三种 Stepper 形态（内嵌 Inside / 外置 Outside / 独立 Standalone）。
+
+- 子路径导入：`@lec-space/ui/stepper`
+
+基于 `@ui-sdk/react/number-input`，支持上下键精细步进、按住连发、Shift 大步长与 `tabular-nums` 等宽数字。
+
+```tsx
+import { Stepper } from "@lec-space/ui/stepper";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `variant` | `"inside" \| "outside" \| "standalone"` | `"inside"` | 对齐 macOS 27 套件的三种步进器外观结构。 |
+| `value / defaultValue` | `number \| null` | — | 受控或非受控当前数值。 |
+| `min / max / step` | `number` | — | 数值边界与步进增量，支持 `largeStep`（Shift 步进）。 |
+
+---
+
+# GroupBox / FormRow 设置盒 (`GroupBox`)
+
+> macOS 27 系统设置标志性圆角分组盒与左右对齐设置行，自动绘制内缩发丝分割线。
+
+- 子路径导入：`@lec-space/ui/group-box`
+
+告别单调的上下堆叠表单，在桌面设置页与检查器中以极高信息密度优雅排布开关、步进器、分段器与按钮。
+
+```tsx
+import { GroupBox, FormRow } from "@lec-space/ui/group-box";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `title / description` | `ReactNode` | — | （GroupBox）分组容器上方标题与说明。 |
+| `label / description` | `ReactNode` | — | （FormRow）左侧设置项名称与副文案；`children` 自动靠右对齐。 |
+
+---
+
+# Alert 确认警告框 (`Alert`)
+
+> 对标 macOS 27 居中紧凑确认弹窗：48px 图标位 + 居中标题文案 + 竖向/并排确认动作。
+
+- 子路径导入：`@lec-space/ui/alert`
+
+基于 `@ui-sdk/react/alert-dialog`：点击遮罩不会误关闭，强制用户明确做出选择，并支持异步 `action` Promise 防连点。
+
+```tsx
+import { Alert, AlertTrigger, AlertBackdrop, AlertContent, AlertIcon, AlertTitle, AlertDescription, AlertActions, AlertAction } from "@lec-space/ui/alert";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `tone` | `"default" \| "warning" \| "danger"` | `"default"` | （AlertIcon）顶部 48px 图标槽位语义色。 |
+| `layout` | `"stacked" \| "row"` | `"stacked"` | （AlertActions）macOS 经典竖向满宽按钮或左右并排（Side-by-side）。 |
+| `variant / action` | `"secondary" \| "primary" \| "destructive" / () => Promise` | — | （AlertAction）按钮风格与关闭前异步动作。 |
+
+---

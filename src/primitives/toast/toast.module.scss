@@ -1,0 +1,299 @@
+@use "../../styles/mixins" as mixins;
+
+@layer lg.components {
+  .region {
+    --lg-toast-dir: -1;
+    --lg-toast-gap: 10px;
+
+    position: fixed;
+    inset: auto;
+    box-sizing: border-box;
+    width: 356px;
+    max-width: calc(100vw - 2rem);
+    height: var(--toast-front-height, auto);
+    margin: 16px;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+    background: transparent;
+    color: var(--lg-fg);
+    font-family: var(--lg-font-sans);
+    outline: none;
+
+    > ol {
+      position: relative;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      width: 100%;
+      height: 100%;
+    }
+
+    &[data-side="top"] {
+      --lg-toast-dir: 1;
+      top: env(safe-area-inset-top, 0px);
+      bottom: auto;
+    }
+
+    &[data-side="bottom"] {
+      bottom: calc(var(--keyboard-inset, 0px) + env(safe-area-inset-bottom, 0px));
+      top: auto;
+    }
+
+    &[data-align="start"] {
+      left: env(safe-area-inset-left, 0px);
+      right: auto;
+    }
+
+    &[data-align="end"] {
+      right: env(safe-area-inset-right, 0px);
+      left: auto;
+    }
+
+    &[data-align="center"] {
+      left: 50%;
+      right: auto;
+      translate: -50% 0;
+      margin-inline: 0;
+    }
+
+    &[data-expanded] {
+      height: calc(
+        var(--toast-stack-height) + (var(--toast-count) - 1) * var(--lg-toast-gap)
+      );
+    }
+  }
+
+  .toast {
+    --y: calc(var(--lg-toast-dir) * var(--toast-index) * var(--lg-toast-gap));
+
+    position: absolute;
+    inset-inline: 0;
+    z-index: calc(100 - var(--toast-index));
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    box-sizing: border-box;
+    overflow: hidden;
+    padding: 13px 14px;
+    border: 1px solid var(--lg-border-strong);
+    border-radius: var(--lg-radius-md);
+    background: var(--lg-surface-elevated, var(--lg-surface));
+    box-shadow:
+      inset 0 1px 0 var(--lg-surface-highlight, transparent),
+      0 14px 36px rgb(0 0 0 / 0.14),
+      0 2px 8px rgb(0 0 0 / 0.06);
+    color: var(--lg-fg);
+    height: var(--toast-height);
+    font-size: var(--lg-text-body-sm);
+    outline-offset: 2px;
+    translate: calc(var(--toast-swipe-x, 0px) + var(--exit-x, 0px))
+      calc(
+        var(--y) + var(--toast-swipe-y, 0px) + var(--exit-y, 0px) * var(--slide, 1)
+      );
+    scale: calc(1 - var(--toast-index) * 0.05);
+    transition-property: translate, scale, opacity, height, box-shadow;
+    transition-duration: 360ms;
+    transition-timing-function: var(--lg-ease-out);
+    user-select: none;
+
+    /* 收起堆叠时遮挡后排卡片内容，仅保留层级叠影 */
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: inherit;
+      opacity: 0;
+      pointer-events: none;
+      transition: inherit;
+    }
+
+    [data-side="bottom"] & {
+      bottom: 0;
+    }
+
+    [data-side="top"] & {
+      top: 0;
+    }
+
+    &:not([data-front], [data-expanded]) {
+      height: var(--toast-front-height);
+
+      &::before {
+        opacity: 1;
+      }
+    }
+
+    &[data-expanded] {
+      --y: calc(
+        var(--lg-toast-dir) *
+          (var(--toast-offset) + var(--toast-index) * var(--lg-toast-gap))
+      );
+      scale: 1;
+      transition-duration: 200ms;
+    }
+
+    &[data-starting-style] {
+      transition: none;
+
+      &:not([data-front]) {
+        opacity: 0;
+      }
+
+      &[data-front] {
+        --y: calc(var(--lg-toast-dir) * -100%);
+      }
+    }
+
+    &[data-ending-style] {
+      opacity: 0;
+      transition-duration: 200ms;
+
+      @media (prefers-reduced-motion: no-preference) {
+        --exit-y: calc(var(--lg-toast-dir) * -100%);
+
+        &[data-swipe-direction="left"] {
+          --exit-x: -100%;
+        }
+
+        &[data-swipe-direction="right"] {
+          --exit-x: 100%;
+        }
+      }
+
+      &:not([data-front], [data-expanded]) {
+        --exit-y: 0px;
+      }
+    }
+
+    &:is([data-swipe-direction="left"], [data-swipe-direction="right"]) {
+      --slide: 0;
+    }
+
+    &[data-swiping] {
+      transition: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition-property: opacity;
+    }
+  }
+
+  .icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 20px;
+    color: var(--lg-fg-muted);
+  }
+
+  .toast[data-type="success"] .icon {
+    color: var(--lg-success);
+  }
+
+  .toast[data-type="info"] .icon {
+    color: var(--lg-brand);
+  }
+
+  .toast[data-type="warning"] .icon {
+    color: var(--lg-warning);
+  }
+
+  .toast[data-type="error"] .icon {
+    color: var(--lg-danger);
+  }
+
+  .spinner {
+    animation: lg-toast-spin 800ms linear infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  .body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .title {
+    margin: 0;
+    color: var(--lg-fg);
+    font-size: var(--lg-text-body-sm);
+    font-weight: 600;
+    line-height: 20px;
+  }
+
+  .description {
+    margin: 0;
+    color: var(--lg-fg-muted);
+    font-size: var(--lg-text-ui);
+    line-height: 1.45;
+  }
+
+  .actions {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .action {
+    @include mixins.focus-ring;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 28px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--lg-fg);
+    color: var(--lg-bg);
+    font-family: var(--lg-font-sans);
+    font-size: var(--lg-text-caption);
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover {
+      opacity: 0.9;
+    }
+  }
+
+  .close {
+    @include mixins.focus-ring;
+
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--lg-radius-pill);
+    background: transparent;
+    color: var(--lg-fg-muted);
+    cursor: pointer;
+    transition:
+      background-color 140ms var(--lg-ease-out),
+      color 140ms var(--lg-ease-out);
+
+    &:hover {
+      background: var(--lg-well);
+      color: var(--lg-fg);
+    }
+  }
+}
+
+@keyframes lg-toast-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

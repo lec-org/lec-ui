@@ -1,0 +1,246 @@
+@use "../../styles/mixins" as mixins;
+
+@layer lg.components {
+  /* ===== 悬浮液态 Dock 停靠栏（1:1 对标 macOS 27 原生 Dock 物理与几何） ===== */
+  .root {
+    position: relative;
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 10px;
+    padding: 9px 14px 13px;
+    color: var(--lg-fg, #0b0b0c);
+    font-family: var(--lg-font-sans);
+
+    /* 激活态隐形桥接区：覆盖图标向上破框区域与两端伸展区，跨图标间隙滑动绝不误触 pointerleave */
+    &[data-active]::before {
+      content: "";
+      position: absolute;
+      inset: calc(var(--lg-dock-overhang, 28px) * -1) -40px 0;
+      z-index: 0;
+    }
+  }
+
+  /* 独立玻璃托盘层：高度锁定不变，仅沿主轴纯 GPU scaleX/scaleY 对称舒展 */
+  .tray {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border: 1px solid var(--lg-glass-fallback-border, rgb(0 0 0 / 0.1));
+    border-radius: 22px;
+    background-color: var(--lg-glass-fallback-bg, rgb(255 255 255 / 0.65));
+    box-shadow:
+      0 18px 44px rgb(0 0 0 / 0.14),
+      0 2px 8px rgb(0 0 0 / 0.06);
+    -webkit-backdrop-filter: blur(20px) saturate(175%);
+    backdrop-filter: blur(20px) saturate(175%);
+    pointer-events: none;
+    transform-origin: center;
+    will-change: transform;
+  }
+
+  .vertical {
+    flex-direction: column;
+    align-items: center;
+    padding: 14px 13px 14px 15px;
+
+    &[data-active]::before {
+      inset: -40px calc(var(--lg-dock-overhang, 28px) * -0.5);
+    }
+  }
+
+  /* 图标槽位：仅做水平/垂直平移（不缩放），保证指示点与气泡标签尺寸恒定 */
+  .slot {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: var(--lg-dock-base, 44px);
+    height: var(--lg-dock-base, 44px);
+    will-change: transform;
+
+    &:hover,
+    &:focus-within {
+      z-index: 4;
+    }
+
+    &:hover .tooltip,
+    &:focus-within .tooltip {
+      opacity: 1;
+    }
+  }
+
+  .vertical .slot {
+    align-items: center;
+  }
+
+  /* 图标本体：以 bottom center 为锚点向上冲出托盘顶边 */
+  .item {
+    @include mixins.focus-ring;
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 13px;
+    background: color-mix(in srgb, var(--lg-surface) 92%, transparent);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.6),
+      0 4px 12px rgb(0 0 0 / 0.13);
+    color: var(--lg-fg);
+    cursor: pointer;
+    transform-origin: center bottom;
+    will-change: transform;
+    transition: filter 90ms var(--lg-ease-out);
+
+    svg {
+      width: 48%;
+      height: 48%;
+      pointer-events: none;
+    }
+
+    &:active {
+      filter: brightness(0.86);
+    }
+  }
+
+  .vertical .item {
+    transform-origin: center;
+  }
+
+  /* 原生 macOS 浅色磨砂药丸气泡 + 底部指向尖角，独立于图标缩放、始终悬于放大顶边之上 */
+  .tooltip {
+    pointer-events: none;
+    position: absolute;
+    bottom: calc(100% + 12px);
+    left: 50%;
+    transform: translate3d(-50%, calc(var(--lg-dock-grow, 0px) * -1), 0);
+    padding: 4px 11px;
+    border: 1px solid rgb(0 0 0 / 0.08);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.9);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    backdrop-filter: blur(16px) saturate(160%);
+    color: #1d1d1f;
+    font-size: var(--lg-text-caption);
+    font-weight: 500;
+    line-height: 1.35;
+    white-space: nowrap;
+    opacity: 0;
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.14);
+    transition: opacity 110ms var(--lg-ease-out);
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      width: 8px;
+      height: 8px;
+      background: inherit;
+      border-right: 1px solid rgb(0 0 0 / 0.08);
+      border-bottom: 1px solid rgb(0 0 0 / 0.08);
+      transform: translate(-50%, -4.5px) rotate(45deg);
+    }
+  }
+
+  .vertical .tooltip {
+    top: 50%;
+    bottom: auto;
+    left: calc(100% + 14px);
+    transform: translate3d(calc(var(--lg-dock-grow, 0px) * 0.5), -50%, 0);
+
+    &::after {
+      top: 50%;
+      left: 0;
+      border-right: 0;
+      border-bottom: 0;
+      border-left: 1px solid rgb(0 0 0 / 0.08);
+      border-top: 1px solid rgb(0 0 0 / 0.08);
+      transform: translate(-4.5px, -50%) rotate(-45deg);
+    }
+  }
+
+  /* 底部运行状态指示小圆点：钉在托盘底缘内侧，仅跟水平 X、绝不放大、绝不上浮 */
+  .activeDot {
+    pointer-events: none;
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    width: 4px;
+    height: 4px;
+    border-radius: 999px;
+    background: currentColor;
+    transform: translateX(-50%);
+    opacity: 0.78;
+  }
+
+  .vertical .activeDot {
+    top: 50%;
+    bottom: auto;
+    left: -9px;
+    transform: translateY(-50%);
+  }
+
+  /* 角标未读红点 */
+  .badge {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--lg-danger);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 16px;
+    text-align: center;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.2);
+  }
+
+  .separator {
+    position: relative;
+    z-index: 1;
+    width: 1px;
+    height: 32px;
+    margin-inline: 2px;
+    margin-bottom: 6px;
+    background: currentColor;
+    opacity: 0.2;
+    will-change: transform;
+  }
+
+  .vertical .separator {
+    width: 28px;
+    height: 1px;
+    margin: 2px 0;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .tooltip {
+      border-color: rgb(255 255 255 / 0.16);
+      background: rgb(42 42 46 / 0.9);
+      color: #f5f5f7;
+
+      &::after {
+        border-color: rgb(255 255 255 / 0.16);
+      }
+    }
+  }
+
+  [data-theme="dark"] .tooltip {
+    border-color: rgb(255 255 255 / 0.16);
+    background: rgb(42 42 46 / 0.9);
+    color: #f5f5f7;
+
+    &::after {
+      border-color: rgb(255 255 255 / 0.16);
+    }
+  }
+}
