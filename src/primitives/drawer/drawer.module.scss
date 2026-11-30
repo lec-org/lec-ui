@@ -35,6 +35,11 @@
     color: var(--lg-fg);
     font-family: var(--lg-font-sans);
     outline: none;
+    transition: scale 260ms var(--lg-ease-drawer);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
 
     /* 拖拽过冲时的延展衬底，避免抽屉边缘露出背景缝隙 */
     &::after {
@@ -139,8 +144,10 @@
       border-radius: var(--lg-radius-pill);
     }
 
-    &:hover:empty {
-      background-color: color-mix(in srgb, var(--lg-fg) 30%, transparent);
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:empty {
+        background-color: color-mix(in srgb, var(--lg-fg) 30%, transparent);
+      }
     }
   }
 
@@ -199,8 +206,10 @@
     cursor: pointer;
     user-select: none;
 
-    &:hover:not(:disabled) {
-      background: var(--lg-muted);
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled) {
+        background: var(--lg-muted);
+      }
     }
 
     &:disabled {
@@ -214,8 +223,10 @@
     background: var(--lg-fg);
     color: var(--lg-bg);
 
-    &:hover:not(:disabled) {
-      background: color-mix(in srgb, var(--lg-fg) 88%, var(--lg-bg));
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled) {
+        background: color-mix(in srgb, var(--lg-fg) 88%, var(--lg-bg));
+      }
     }
   }
 
@@ -231,9 +242,11 @@
     background: transparent;
     color: var(--lg-fg-muted);
 
-    &:hover:not(:disabled) {
-      background: var(--lg-well);
-      color: var(--lg-fg);
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled) {
+        background: var(--lg-well);
+        color: var(--lg-fg);
+      }
     }
   }
 

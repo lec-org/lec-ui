@@ -163,7 +163,7 @@ const sizes: Record<GlassSlideSize, { host: string; thumb: string; fill: string;
   xl: { host: styles.hostXl, thumb: styles.thumbXl, fill: styles.fillXl, label: styles.labelXl, copy: styles.copyXl },
 }
 
-const svg = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeLinecap: 'round', strokeLinejoin: 'round' } as const
+const svg = { 'aria-hidden': true, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeLinecap: 'round', strokeLinejoin: 'round' } as const
 // The thumb's mark is one stroke of three points: a chevron at 0, a check at 1.
 const CHEVRON = [9.5, 5.5, 16, 12, 9.5, 18.5]
 const CHECK = [4.5, 12.75, 10.5, 18.75, 19.5, 5.25]

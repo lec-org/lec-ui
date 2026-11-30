@@ -946,15 +946,15 @@ export const GLASS_PAGES: DocPage[] = [
           },
           {
             name: "shape",
-            type: '"square" | "circle"',
-            default: '"square"',
+            type: '"rounded" | "circle"',
+            default: '"rounded"',
             description: "玻璃帽轮廓形态。",
           },
           {
             name: "size",
             type: '"sm" | "md" | "lg"',
             default: '"md"',
-            description: "复选框尺寸规格。",
+            description: "复选框尺寸规格（16px / 18px / 22px）。",
           },
           {
             name: "color",
@@ -1192,6 +1192,133 @@ export const GLASS_PAGES: DocPage[] = [
             type: "number / number",
             default: "5 / 0.76",
             description: "玻璃通知的径向模糊半径与着霜不透明度。",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "glass-combobox",
+    group: "glass",
+    title: "GlassCombobox 液态搜索选择",
+    exportName: "GlassCombobox",
+    subpath: "glass-combobox",
+    verb: "浮选",
+    tag: "macOS 27",
+    signature:
+      "共享 WebGL2 液态拉伸引擎（Stretch）：搜索胶囊拉出液态脖颈、扯断回弹并逐项交错浮现选项。",
+    description:
+      "结合 `@ui-sdk/react/combobox` 行为内核与同源于 `GlassSelect` 的 WebGL2 `GlassPopup` 物理拉伸引擎，支持中文输入法无打断键入、`<mark>` 命中高亮、逐项波纹入场与落点光学压感高光。",
+    hero: { id: "glass-combobox-basic", backdrop: "orbs" },
+    blocks: [
+      {
+        type: "when",
+        use: [
+          "悬浮工具栏、画布顶部或多彩舞台上的可搜索选择器（成员指派、应用跳转、集群切换）",
+        ],
+        avoid: [
+          "密集纯白表单页里的常规搜索下拉（优先使用零 WebGL 的 `Combobox`）",
+        ],
+      },
+      {
+        type: "install",
+        subpath: "glass-combobox",
+        imports: ["GlassCombobox"],
+      },
+      { type: "h", id: "props", text: "API 属性" },
+      {
+        type: "props",
+        rows: [
+          {
+            name: "options",
+            type: "GlassComboboxOption[]",
+            description: "可搜索选项列表，支持 `value`、`label`、`description`、`icon`、`disabled`。",
+          },
+          {
+            name: "value / defaultValue / onValueChange",
+            type: "string | null / (v: string | null) => void",
+            description: "受控或非受控选中值。",
+          },
+          {
+            name: "size",
+            type: '"sm" | "md"',
+            default: '"md"',
+            description: "液态搜索胶囊高度（38px / 46px）。",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "glass-mention",
+    group: "glass",
+    title: "GlassMention 液态提及",
+    exportName: "GlassMention",
+    subpath: "glass-mention",
+    verb: "点名",
+    tag: "macOS 27",
+    signature:
+      "共享 WebGL2 液态玻璃 `@提及` 胶囊（GlassMention / GlassMentionGroup）与玻璃光标跟随富输入框（GlassMentionInput）。",
+    description:
+      "交互式 `GlassMention` 胶囊原生享有悬停水滴微膨、按压光学高光与橡胶筋弹性拖拽；`GlassMentionInput` 则以真实 WebGL2 径向磨砂玻璃承载输入底座与 `@`/`#` 光标弹层，适合悬浮于多彩舞台、封面海报或玻璃看板之上的协作交互。",
+    hero: { id: "glass-mention-input", backdrop: "orbs" },
+    blocks: [
+      {
+        type: "when",
+        use: [
+          "悬浮于多彩画布、封面头图、视频/工坊舞台或玻璃工作台上的成员署名与快捷 `@` 评论栏",
+          "需要同时支持透明折射（`clear`）与有色玻璃（`tinted`）的强调型成员胶囊",
+        ],
+        avoid: [
+          "单屏大量密集渲染几十上百个成员胶囊的列表/表格（优先使用零 WebGL 的 `Mention` / `MentionInput`）",
+        ],
+      },
+      {
+        type: "install",
+        subpath: "glass-mention",
+        imports: ["GlassMention", "GlassMentionGroup", "GlassMentionInput", "toText"],
+      },
+      { type: "h", id: "pills", text: "液态玻璃胶囊与多人折叠（GlassMention / GlassMentionGroup）" },
+      {
+        type: "p",
+        text: "悬停或按住拖曳下方胶囊，体验透明折射（`clear`）与有色玻璃（`tinted`）的水滴微膨、橡胶筋拉伸与背景自动反色；`+2` 溢出胶囊同样由 WebGL2 玻璃层渲染。",
+      },
+      {
+        type: "demo",
+        id: "glass-mention-pills",
+        backdrop: "orbs",
+      },
+      { type: "h", id: "props", text: "API 属性" },
+      {
+        type: "props",
+        rows: [
+          {
+            name: "name / avatar / self",
+            type: "string / string / boolean",
+            default: "self: false",
+            description: "（GlassMention）展示名称、2px 同心圆头像与是否提及自己（`self=true` 默认切换为品牌蓝有色液态玻璃）。",
+          },
+          {
+            name: "material / tone / prefix / size",
+            type: '"clear" | "tinted" / MentionTone / string / "sm" | "md"',
+            default: 'prefix: "" / size: "md"',
+            description: "（GlassMention）透明折射或有色玻璃材质、语义色调、可选前缀与尺寸。",
+          },
+          {
+            name: "pull / onClick",
+            type: "boolean / MouseEventHandler",
+            description: "（GlassMention）传入 `onClick` 自动启用水滴膨大与按住橡胶筋拖拽物理。",
+          },
+          {
+            name: "options / triggers",
+            type: "MentionOption[] / MentionTriggerConfig[]",
+            description: "（GlassMentionInput）单触发 `@` 或多触发 `@` / `#` 候选配置。",
+          },
+          {
+            name: "blur / tint",
+            type: "number / number",
+            default: "5 / 0.7",
+            description: "（GlassMentionInput）输入底座与光标玻璃弹层的磨砂模糊半径与着霜浓度。",
           },
         ],
       },

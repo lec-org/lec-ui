@@ -32,6 +32,17 @@ import {
 } from "../../src/glass/button-group";
 import { GlassCard } from "../../src/glass/card";
 import { GlassCheckbox } from "../../src/glass/checkbox";
+import { GlassCombobox } from "../../src/glass/combobox";
+import {
+  GlassMention,
+  GlassMentionGroup,
+  GlassMentionInput,
+  createTriggerMenuController,
+  toText,
+  type MentionGroupItem,
+  type MentionOption,
+} from "../../src/glass/mention";
+import type { TokenInputValue } from "../../src/primitives/mention";
 import {
   GlassDock,
   GlassDockItem,
@@ -90,6 +101,7 @@ import {
   GlassToolbarSeparator,
   GlassToolbarTitle,
 } from "../../src/glass/toolbar";
+import { Avatar } from "../../src/primitives/avatar";
 import { SegmentedControl } from "../../src/primitives/segmented-control";
 import { toast } from "../../src/primitives/toast";
 import styles from "./demos.module.scss";
@@ -210,7 +222,8 @@ function GlassTabsBasicDemo() {
 function GlassCardBasicDemo() {
   return (
     <div className={styles.cardGrid}>
-      <GlassCard className={styles.demoCard}>
+      {/* 刻意显式关闭容器 live 继承，用于直观对比静态零消耗 vs live 实时折射 */}
+      <GlassCard data-glass-live="false" className={styles.demoCard}>
         <span className={styles.eyebrow}>Frosted · Static</span>
         <div className={styles.metric}>0% Idle</div>
         <p className={styles.cardText}>
@@ -499,24 +512,28 @@ function GlassSliderBasicDemo() {
 
 function GlassCheckboxBasicDemo() {
   const [remember, setRemember] = useState(true);
-  const [agree, setAgree] = useState(false);
+  const [agree, setAgree] = useState(true);
   return (
     <div className={styles.panel}>
       <GlassCheckbox
         checked={remember}
         onCheckedChange={setRemember}
         label="记住当前设备"
-        description="默认圆角方形微距玻璃帽"
+        description="默认圆角方形微距玻璃帽（md）"
       />
       <GlassCheckbox
         checked={agree}
         onCheckedChange={setAgree}
         shape="circle"
-        size="lg"
         color="#ea580c"
         label="阅读并同意组件库规范"
-        description="圆形玻璃帽 + 橙色强调态"
+        description="圆形玻璃帽 + 橙色强调态（md）"
       />
+      <div className={styles.row} style={{ marginTop: 4 }}>
+        <GlassCheckbox defaultChecked size="sm" label="小号 sm" />
+        <GlassCheckbox defaultChecked size="md" label="默认 md" />
+        <GlassCheckbox defaultChecked size="lg" shape="circle" label="大号 lg" />
+      </div>
     </div>
   );
 }
@@ -526,7 +543,7 @@ function GlassToolbarBasicDemo() {
   const [mode, setMode] = useState<"design" | "code">("design");
   return (
     <div className={styles.wideCol}>
-      <GlassToolbar scrollEdge="soft">
+      <GlassToolbar live>
         <GlassToolbarSection align="start">
           <GlassToolbarButton
             iconOnly
@@ -568,7 +585,7 @@ function GlassSidebarBasicDemo() {
   const [active, setActive] = useState("inbox");
   const [collapsed, setCollapsed] = useState(false);
   return (
-    <GlassSidebar collapsed={collapsed} width={236}>
+    <GlassSidebar live collapsed={collapsed} width={236}>
       <GlassSidebarHeader>
         {!collapsed && (
           <strong style={{ fontSize: 13, letterSpacing: "-0.01em" }}>
@@ -626,7 +643,7 @@ function GlassSidebarBasicDemo() {
 function GlassDockBasicDemo() {
   const [activeApp, setActiveApp] = useState("finder");
   return (
-    <GlassDock aria-label="快捷应用停靠栏">
+    <GlassDock live aria-label="快捷应用停靠栏">
       <GlassDockItem
         label="浏览"
         icon={<Compass />}
@@ -716,6 +733,163 @@ function GlassToastBasicDemo() {
         </GlassButton>
       </div>
       <GlassToastRegion toaster={glassDemoToaster} side={side} align={align} />
+    </div>
+  );
+}
+
+const GLASS_COMBOBOX_OPTIONS = [
+  {
+    value: "tangxin",
+    label: "唐欣",
+    description: "@tangxin.llec · 2026 级",
+    icon: <Avatar size="sm" fallback="唐" />,
+  },
+  {
+    value: "lizijia",
+    label: "李子佳",
+    description: "@lizijia.lzj123 · 2026 级",
+    icon: <Avatar size="sm" fallback="李" />,
+  },
+  {
+    value: "linjiazheng",
+    label: "林佳政",
+    description: "@linjiazheng.theo · 2025 级",
+    icon: <Avatar size="sm" fallback="林" />,
+  },
+  {
+    value: "wangshuo",
+    label: "王硕",
+    description: "@wangshuo.cddy · 工作室队长",
+    icon: <Avatar size="sm" fallback="王" />,
+  },
+  {
+    value: "zhaoyikang",
+    label: "赵亦康",
+    description: "@zhaoyikang.patri · 2025 级",
+    icon: <Avatar size="sm" fallback="赵" />,
+  },
+];
+
+function GlassComboboxBasicDemo() {
+  const [member, setMember] = useState<string | null>("tangxin");
+  return (
+    <GlassCombobox
+      options={GLASS_COMBOBOX_OPTIONS}
+      value={member}
+      onValueChange={setMember}
+      placeholder="搜索工作室成员…"
+      emptyText="没有匹配的成员"
+    />
+  );
+}
+
+const GLASS_MENTION_MEMBERS: MentionOption[] = [
+  { id: "tangxin", name: "唐欣", self: true, description: "@tangxin.llec · 2026 级", roleLabel: "前端", keywords: ["tx", "tangxin"] },
+  { id: "lizijia", name: "李子佳", description: "@lizijia.lzj123 · 2026 级", roleLabel: "全栈", keywords: ["lzj", "lizijia"] },
+  { id: "linjiazheng", name: "林佳政", description: "@linjiazheng.theo · 2025 级", roleLabel: "工坊作者", keywords: ["ljz", "theo"] },
+  { id: "wangshuo", name: "王硕", description: "@wangshuo.cddy · 2025 级", roleLabel: "队长", keywords: ["ws", "cddy"] },
+];
+
+const GLASS_MENTION_APPS: MentionOption[] = [
+  { id: "orbit", name: "Orbit 伴程", description: "工作室桌面工作台", roleLabel: "桌面端", tone: "success" },
+  { id: "lecdoc", name: "LecDoc 云文档", description: "团队知识库与实时协同", roleLabel: "应用", tone: "success" },
+  { id: "lec-ui", name: "@lec-space/ui", description: "Liquid Glass 统一组件库", roleLabel: "组件库", tone: "brand" },
+];
+
+const GLASS_MENTION_GROUP_ITEMS: MentionGroupItem[] = [
+  { id: "tangxin", name: "唐欣", self: true },
+  { id: "linjiazheng", name: "林佳政" },
+  { id: "wangshuo", name: "王硕" },
+  { id: "lizijia", name: "李子佳" },
+  { id: "zhaoyikang", name: "赵亦康" },
+];
+
+function GlassMentionInputDemo() {
+  const [menuController] = useState(createTriggerMenuController);
+  const [val, setVal] = useState<TokenInputValue>([
+    {
+      type: "mention",
+      value: "tangxin",
+      label: "唐欣",
+      data: { name: "唐欣", self: true, tone: "accent", prefix: "" },
+    },
+    " ",
+    {
+      type: "mention",
+      value: "linjiazheng",
+      label: "林佳政",
+      data: { name: "林佳政", tone: "accent", prefix: "" },
+    },
+    " 你好，键入 @ 提及成员或 # 引用应用：",
+  ]);
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 12, width: "100%", maxWidth: 460 }}>
+      <GlassMentionInput
+        value={val}
+        onValueChange={(next) => setVal(next)}
+        menuController={menuController}
+        triggers={[
+          {
+            char: "@",
+            type: "mention",
+            heading: "提及工作室成员",
+            options: GLASS_MENTION_MEMBERS,
+            tone: "accent",
+          },
+          {
+            char: "#",
+            type: "app",
+            heading: "引用产品与组件",
+            options: GLASS_MENTION_APPS,
+            tone: "success",
+          },
+        ]}
+        onSubmit={(submitted) => {
+          toast.success(`已发送：${toText(submitted)}`);
+        }}
+      />
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+        <GlassButton
+          size="sm"
+          onClick={() => void menuController.open({ trigger: "@" })}
+        >
+          唤起 @ 成员
+        </GlassButton>
+        <GlassButton
+          size="sm"
+          onClick={() => void menuController.open({ trigger: "#" })}
+        >
+          唤起 # 应用
+        </GlassButton>
+      </div>
+    </div>
+  );
+}
+
+function GlassMentionPillsDemo() {
+  const [expanded, setExpanded] = useState(false);
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 14, alignItems: "flex-start" }}>
+      <p style={{ margin: 0, fontSize: 15, lineHeight: 1.9, color: "var(--lg-fg)" }}>
+        <GlassMention
+          name="唐欣"
+          self
+          onClick={() => toast.info("点击了自己的液态提及胶囊")}
+        />{" "}
+        <GlassMention
+          name="林佳政"
+          onClick={() => toast.info("打开 林佳政 成员名片")}
+        />{" "}
+        你好，悬停或按住拖动胶囊感受同心液态物理。
+      </p>
+      <GlassMentionGroup
+        items={GLASS_MENTION_GROUP_ITEMS}
+        maxVisible={expanded ? undefined : 3}
+        onSelect={(item) => toast.info(`查看 ${item.name}`)}
+        onOverflowClick={() => setExpanded(true)}
+      />
     </div>
   );
 }
@@ -1168,6 +1342,75 @@ export function Example() {
         弹出液态通知
       </button>
       <GlassToastRegion side="top" align="center" />
+    </>
+  );
+}`,
+  },
+  "glass-combobox-basic": {
+    Component: GlassComboboxBasicDemo,
+    source: `import { useState } from "react";
+import { GlassCombobox } from "@lec-space/ui/glass-combobox";
+import { Avatar } from "@lec-space/ui/avatar";
+
+const MEMBERS = [
+  { value: "tangxin", label: "唐欣", description: "@tangxin.llec · 2026 级", icon: <Avatar size="sm" fallback="唐" /> },
+  { value: "lizijia", label: "李子佳", description: "@lizijia.lzj123 · 2026 级", icon: <Avatar size="sm" fallback="李" /> },
+  { value: "wangshuo", label: "王硕", description: "@wangshuo.cddy · 工作室队长", icon: <Avatar size="sm" fallback="王" /> },
+];
+
+export function Example() {
+  const [member, setMember] = useState<string | null>("tangxin");
+  return (
+    <GlassCombobox
+      options={MEMBERS}
+      value={member}
+      onValueChange={setMember}
+      placeholder="搜索工作室成员…"
+    />
+  );
+}`,
+  },
+  "glass-mention-input": {
+    Component: GlassMentionInputDemo,
+    source: `import { useState } from "react";
+import { GlassMentionInput, toText } from "@lec-space/ui/glass-mention";
+import type { TokenInputValue } from "@lec-space/ui/mention";
+
+const MEMBERS = [
+  { id: "tangxin", name: "唐欣", description: "@tangxin.llec", roleLabel: "前端" },
+  { id: "linjiazheng", name: "林佳政", description: "@linjiazheng.theo", roleLabel: "作者" },
+];
+
+export function Example() {
+  const [value, setValue] = useState<TokenInputValue>([]);
+  return (
+    <GlassMentionInput
+      value={value}
+      onValueChange={(next) => setValue(next)}
+      options={MEMBERS}
+      onSubmit={(submitted) => console.log(toText(submitted))}
+    />
+  );
+}`,
+  },
+  "glass-mention-pills": {
+    Component: GlassMentionPillsDemo,
+    source: `import { GlassMention, GlassMentionGroup } from "@lec-space/ui/glass-mention";
+
+export function Example() {
+  return (
+    <>
+      <GlassMention name="林佳政" roleLabel="作者" onClick={() => {}} />
+      <GlassMention name="唐欣" material="tinted" tone="brand" onClick={() => {}} />
+      <GlassMentionGroup
+        maxVisible={3}
+        items={[
+          { id: "1", name: "林佳政", roleLabel: "作者" },
+          { id: "2", name: "唐欣", tone: "success" },
+          { id: "3", name: "王硕", tone: "warning" },
+          { id: "4", name: "李子佳" },
+        ]}
+      />
     </>
   );
 }`,

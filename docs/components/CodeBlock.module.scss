@@ -16,8 +16,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  height: 38px;
-  padding: 0 12px 0 14px;
+  height: 40px;
+  padding: 0 10px 0 14px;
   border-bottom: 1px solid var(--lg-border);
   background: color-mix(in srgb, var(--lg-muted) 60%, var(--lg-surface));
 }
@@ -29,32 +29,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.copyBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 26px;
-  padding: 0 9px;
-  border: 1px solid var(--lg-border);
-  border-radius: 7px;
-  background: var(--lg-surface);
-  color: var(--lg-fg-muted);
-  font-family: var(--lg-font-sans);
-  font-size: var(--lg-text-micro);
-  font-weight: 500;
-  cursor: pointer;
-  transition:
-    color 140ms var(--lg-ease-out),
-    background-color 140ms var(--lg-ease-out),
-    border-color 140ms var(--lg-ease-out);
-
-  &:hover {
-    color: var(--lg-fg);
-    border-color: var(--lg-border-strong);
-    background: var(--lg-muted);
-  }
 }
 
 .floatingCopy {

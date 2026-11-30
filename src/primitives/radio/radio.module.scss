@@ -1,7 +1,7 @@
 @use "../../styles/mixins" as mixins;
 
 @layer lg.components {
-  /* ===== macOS 27 原生单选组（Toggles - Radio Buttons） ===== */
+  /* ===== macOS 27 原生单选组（Toggles - Radio Buttons · 按压缩紧 + 白点微弹簧弹入） ===== */
   .group {
     display: flex;
     flex-direction: column;
@@ -26,6 +26,12 @@
       opacity: 0.45;
       cursor: not-allowed;
     }
+
+    &:active:not(:has([disabled], [data-disabled])) .radio {
+      scale: 0.9;
+      transition-duration: 85ms;
+      transition-timing-function: var(--lg-ease-out);
+    }
   }
 
   .radio {
@@ -46,12 +52,15 @@
     box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.05);
     cursor: inherit;
     transition:
-      background-color 140ms var(--lg-ease-out),
-      border-color 140ms var(--lg-ease-out),
-      box-shadow 140ms var(--lg-ease-out);
+      background-color 150ms var(--lg-ease-out),
+      border-color 150ms var(--lg-ease-out),
+      box-shadow 160ms var(--lg-ease-out),
+      scale 220ms var(--lg-ease-spring);
 
-    &:hover:not(:disabled, [data-disabled]) {
-      border-color: color-mix(in srgb, var(--lg-fg) 32%, transparent);
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled, [data-disabled]) {
+        border-color: color-mix(in srgb, var(--lg-fg) 32%, transparent);
+      }
     }
 
     &[data-checked],
@@ -62,6 +71,13 @@
         inset 0 0.5px 0 rgb(255 255 255 / 0.35),
         0 1px 2px color-mix(in srgb, var(--lg-brand) 30%, transparent);
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition:
+        background-color 120ms linear,
+        border-color 120ms linear;
+      scale: 1 !important;
+    }
   }
 
   .indicator {
@@ -71,6 +87,19 @@
     border-radius: var(--lg-radius-pill);
     background: #ffffff;
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.18);
+    transition:
+      opacity 150ms var(--lg-ease-out),
+      scale 220ms var(--lg-ease-spring);
+
+    @starting-style {
+      opacity: 0;
+      scale: 0.35;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: opacity 100ms linear;
+      scale: 1 !important;
+    }
   }
 
   .textCol {

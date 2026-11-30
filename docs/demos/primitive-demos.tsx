@@ -1,5 +1,6 @@
-import { Globe, Info, Trash2, Zap } from "lucide-react";
+import { Globe, Info, Plus, Trash2, Trophy, Zap } from "lucide-react";
 import { useState } from "react";
+import { GlassCard } from "../../src/glass/card";
 import { GlassSwitch } from "../../src/glass/switch";
 import {
   Alert,
@@ -14,6 +15,25 @@ import {
 } from "../../src/primitives/alert";
 import { Avatar } from "../../src/primitives/avatar";
 import { Button } from "../../src/primitives/button";
+import { Callout } from "../../src/primitives/callout";
+import {
+  Card,
+  CardContent,
+  CardFooter,
+} from "../../src/primitives/card";
+import {
+  Combobox,
+  ComboboxClear,
+  ComboboxContent,
+  ComboboxControl,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxItemIndicator,
+  ComboboxItemText,
+  ComboboxList,
+  ComboboxTrigger,
+} from "../../src/primitives/combobox";
 import {
   Dialog,
   DialogBackdrop,
@@ -37,6 +57,7 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "../../src/primitives/drawer";
+import { Empty } from "../../src/primitives/empty";
 import {
   Field,
   FieldDescription,
@@ -55,6 +76,17 @@ import {
   Textarea,
 } from "../../src/primitives/input";
 import {
+  Mention,
+  MentionGroup,
+  MentionInput,
+  createTriggerMenuController,
+  toText,
+  type MentionGroupItem,
+  type MentionOption,
+  type TokenInputValue,
+} from "../../src/primitives/mention";
+import { Pagination } from "../../src/primitives/pagination";
+import {
   CircularProgress,
   Progress,
   ProgressIndicator,
@@ -67,6 +99,7 @@ import {
 import { RadioGroup, RadioItem } from "../../src/primitives/radio";
 import { SegmentedControl } from "../../src/primitives/segmented-control";
 import { Separator } from "../../src/primitives/separator";
+import { Statistic } from "../../src/primitives/statistic";
 import { Stepper } from "../../src/primitives/stepper";
 import {
   Table,
@@ -77,6 +110,7 @@ import {
   TableHeader,
   TableRow,
 } from "../../src/primitives/table";
+import { Tag, TagGroup } from "../../src/primitives/tag";
 import { toast } from "../../src/primitives/toast";
 import {
   Tooltip,
@@ -572,6 +606,461 @@ function PrimitiveAlertBasicDemo() {
   );
 }
 
+function PrimitiveCardBasicDemo() {
+  return (
+    <div className={styles.cardGrid}>
+      <Card
+        title="LecDoc 云文档"
+        description="团队知识库与多人实时协同文档"
+        action={<Tag tone="success" size="sm">已内嵌</Tag>}
+        interactive
+        onClick={() => toast.info("打开 LecDoc 云文档")}
+      >
+        <Text tone="muted" size="sm">
+          支持项目方案沉淀、学习路线与团队规范协作。
+        </Text>
+      </Card>
+      <Card variant="elevated" padding="md">
+        <CardContent>
+          <Statistic
+            label="本周考核进度"
+            value="28.5"
+            suffix="小时"
+            trend="up"
+            trendLabel="+14%"
+            description="目标 38 小时 · 剩余 9.5 小时"
+          >
+            <Progress value={75}>
+              <ProgressTrack>
+                <ProgressIndicator />
+              </ProgressTrack>
+            </Progress>
+          </Statistic>
+        </CardContent>
+        <CardFooter>
+          <Text tone="muted" size="sm">2026-W49</Text>
+          <Button size="sm" variant="ghost">查看明细</Button>
+        </CardFooter>
+      </Card>
+    </div>
+  );
+}
+
+const ENGINE_FILTERS = ["全部引擎", "Web", "Cocos", "Unity", "Godot"] as const;
+
+function PrimitiveTagBasicDemo() {
+  const [engine, setEngine] = useState<string>("全部引擎");
+  const [tags, setTags] = useState(["全勤之星", "云函数", "官方文档"]);
+  return (
+    <div className={styles.col}>
+      <TagGroup>
+        <Tag tone="success">在岗 10 人</Tag>
+        <Tag tone="brand">小游戏</Tag>
+        <Tag tone="purple">SR 保底</Tag>
+        <Tag tone="warning">待审批</Tag>
+        <Tag tone="danger" variant="outline">高风险</Tag>
+        <Tag tone="brand" variant="solid">当前应用</Tag>
+      </TagGroup>
+      <TagGroup>
+        {ENGINE_FILTERS.map((item) => (
+          <Tag
+            key={item}
+            selected={engine === item}
+            onPress={() => setEngine(item)}
+          >
+            {item}
+          </Tag>
+        ))}
+      </TagGroup>
+      <TagGroup>
+        {tags.map((item) => (
+          <Tag
+            key={item}
+            tone="neutral"
+            onRemove={() => setTags((prev) => prev.filter((t) => t !== item))}
+          >
+            {item}
+          </Tag>
+        ))}
+        {tags.length < 3 && (
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => setTags(["全勤之星", "云函数", "官方文档"])}
+          >
+            重置标签
+          </Button>
+        )}
+      </TagGroup>
+    </div>
+  );
+}
+
+function PrimitiveCalloutBasicDemo() {
+  const [showWarn, setShowWarn] = useState(true);
+  return (
+    <div className={styles.col}>
+      <Callout tone="info" title="已接入单共享 WebGL2 光学引擎">
+        内容区表单与提示条保持零 WebGL 渲染，确保低功耗与高可读性。
+      </Callout>
+      {showWarn ? (
+        <Callout
+          tone="warning"
+          title="未检测到工作室周边 Wi-Fi 环境指纹"
+          action={
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => toast.info("正在重新扫描环境信号…")}
+            >
+              重新扫描
+            </Button>
+          }
+          onClose={() => setShowWarn(false)}
+        >
+          请确认已连接校园网并在工作室范围内再发起签到。
+        </Callout>
+      ) : (
+        <Button size="sm" onClick={() => setShowWarn(true)}>
+          重新显示告警横幅
+        </Button>
+      )}
+      <Callout tone="danger" title="当前账号无权管理排班">
+        仅工作室队长与管理员可修改值日生轮换表。
+      </Callout>
+    </div>
+  );
+}
+
+function PrimitiveEmptyBasicDemo() {
+  return (
+    <div className={styles.col}>
+      <Card padding="sm">
+        <Empty
+          size="sm"
+          title="今日暂无排课或日程"
+          description="可在日程课表页一键导入教务课表或手动新建待办。"
+          action={
+            <Button
+              size="sm"
+              variant="primary"
+              onClick={() => toast.success("打开新建日程弹窗")}
+            >
+              <Plus size={14} />
+              添加一条日程
+            </Button>
+          }
+        />
+      </Card>
+    </div>
+  );
+}
+
+const MEMBERS = [
+  { id: "tangxin", name: "唐欣", meta: "@tangxin.llec · 2026 级" },
+  { id: "lizijia", name: "李子佳", meta: "@lizijia.lzj123 · 2026 级" },
+  { id: "linjiazheng", name: "林佳政", meta: "@linjiazheng.theo · 2025 级" },
+  { id: "zhaoyikang", name: "赵亦康", meta: "@zhaoyikang.patri · 2025 级" },
+  { id: "wangshuo", name: "王硕", meta: "@wangshuo.cddy · 2025 级" },
+];
+
+function PrimitiveComboboxBasicDemo() {
+  const [selected, setSelected] = useState<string | null>("tangxin");
+  return (
+    <div className={styles.col} style={{ maxWidth: 320 }}>
+      <Combobox
+        value={selected}
+        onValueChange={(next) => setSelected(next)}
+      >
+        <ComboboxControl>
+          <ComboboxInput placeholder="搜索成员姓名或 Handle…" />
+          <ComboboxClear />
+          <ComboboxTrigger />
+        </ComboboxControl>
+        <ComboboxContent>
+          <ComboboxList>
+            {MEMBERS.map((m) => (
+              <ComboboxItem key={m.id} value={m.id} label={m.name}>
+                <Avatar size="sm" fallback={m.name.slice(0, 1)} />
+                <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
+                  <ComboboxItemText>{m.name}</ComboboxItemText>
+                  <span style={{ fontSize: 11, opacity: 0.6 }}>{m.meta}</span>
+                </div>
+                <ComboboxItemIndicator />
+              </ComboboxItem>
+            ))}
+          </ComboboxList>
+          <ComboboxEmpty>没有匹配的工作室成员</ComboboxEmpty>
+        </ComboboxContent>
+      </Combobox>
+    </div>
+  );
+}
+
+function PrimitiveStatisticBasicDemo() {
+  const [coins, setCoins] = useState(97);
+  const delta = coins - 85;
+  return (
+    <div className={styles.col}>
+      <div className={styles.cardGrid}>
+        <Card padding="md">
+          <Statistic
+            label={
+              <>
+                <Trophy size={14} /> 可用乐币
+              </>
+            }
+            value={coins}
+            suffix="分"
+            trend={delta > 0 ? "up" : delta < 0 ? "down" : "flat"}
+            trendLabel={delta >= 0 ? `+${delta}` : `${delta}`}
+            description="点击下方按钮感受数值平滑滚动"
+            size="lg"
+          />
+        </Card>
+        <Card padding="md">
+          <Statistic
+            label="本周专注时长"
+            value="09:19:42"
+            trend="up"
+            trendLabel="排名 #1"
+            description="目标 38 小时 0 分"
+          />
+        </Card>
+      </div>
+      <div className={styles.row}>
+        <Button size="sm" onClick={() => setCoins((c) => c + 12)}>
+          +12 乐币
+        </Button>
+        <Button size="sm" variant="secondary" onClick={() => setCoins((c) => Math.max(0, c - 18))}>
+          -18 乐币
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function PrimitiveStatisticGlassDemo() {
+  return (
+    <div className={styles.cardGrid}>
+      <GlassCard live className={styles.demoCard}>
+        <Statistic
+          label={
+            <>
+              <Trophy size={14} /> 可用乐币
+            </>
+          }
+          value="97"
+          suffix="分"
+          trend="up"
+          trendLabel="+12"
+          description="本周累计获取 24 · 已消费 0"
+          size="lg"
+        />
+      </GlassCard>
+      <GlassCard live className={styles.demoCard}>
+        <Statistic
+          label="本周专注时长"
+          value="09:19:42"
+          trend="up"
+          trendLabel="排名 #1"
+          description="目标 38 小时 0 分"
+        />
+      </GlassCard>
+    </div>
+  );
+}
+
+function PrimitivePaginationBasicDemo() {
+  const [page, setPage] = useState(3);
+  return (
+    <div className={styles.col} style={{ alignItems: "center" }}>
+      <Pagination
+        page={page}
+        total={120}
+        pageSize={10}
+        onPageChange={(next) => setPage(next)}
+      />
+      <Text tone="muted" size="sm">
+        当前第 {page} 页 / 共 12 页（总计 120 条记录）
+      </Text>
+    </div>
+  );
+}
+
+const MENTION_MEMBERS: MentionOption[] = [
+  { id: "tangxin", name: "唐欣", self: true, description: "@tangxin.llec · 2026 级", roleLabel: "前端", keywords: ["tx", "tangxin"] },
+  { id: "lizijia", name: "李子佳", description: "@lizijia.lzj123 · 2026 级", roleLabel: "全栈", keywords: ["lzj", "lizijia"] },
+  { id: "linjiazheng", name: "林佳政", description: "@linjiazheng.theo · 2025 级", roleLabel: "工坊作者", keywords: ["ljz", "theo"] },
+  { id: "wangshuo", name: "王硕", description: "@wangshuo.cddy · 2025 级", roleLabel: "队长", keywords: ["ws", "cddy"] },
+  { id: "zhaoyikang", name: "赵亦康", description: "@zhaoyikang.patri · 2025 级", roleLabel: "客户端", keywords: ["zyk", "patri"] },
+];
+
+const MENTION_APPS: MentionOption[] = [
+  { id: "orbit", name: "Orbit 伴程", description: "工作室桌面工作台", roleLabel: "桌面端", tone: "success" },
+  { id: "lecdoc", name: "LecDoc 云文档", description: "团队知识库与实时协同", roleLabel: "应用", tone: "success" },
+  { id: "lecoj", name: "LecOJ 在线判题", description: "算法题库与竞赛平台", roleLabel: "应用", tone: "warning" },
+  { id: "lec-ui", name: "@lec-space/ui", description: "Liquid Glass 统一组件库", roleLabel: "组件库", tone: "brand" },
+];
+
+const MENTION_GROUP_DEMO: MentionGroupItem[] = [
+  { id: "tangxin", name: "唐欣", self: true },
+  { id: "linjiazheng", name: "林佳政" },
+  { id: "wangshuo", name: "王硕" },
+  { id: "lizijia", name: "李子佳" },
+  { id: "zhaoyikang", name: "赵亦康" },
+  { id: "liangzhaokai", name: "梁朝凯" },
+];
+
+function PrimitiveMentionInputDemo() {
+  const [menuController] = useState(createTriggerMenuController);
+  const [val, setVal] = useState<TokenInputValue>([
+    {
+      type: "mention",
+      value: "tangxin",
+      label: "唐欣",
+      data: { name: "唐欣", self: true, tone: "accent", prefix: "" },
+    },
+    " ",
+    {
+      type: "mention",
+      value: "linjiazheng",
+      label: "林佳政",
+      data: { name: "林佳政", tone: "accent", prefix: "" },
+    },
+    " 你好，请帮忙验收 ",
+    {
+      type: "app",
+      value: "orbit",
+      label: "Orbit 伴程",
+      data: { name: "Orbit 伴程", tone: "success", prefix: "#" },
+    },
+    " 新版本，键入 @ 或 # 试试：",
+  ]);
+
+  return (
+    <div className={styles.col} style={{ width: "100%", maxWidth: 480 }}>
+      <MentionInput
+        value={val}
+        onValueChange={(next) => setVal(next)}
+        menuController={menuController}
+        placeholder="输入内容，键入 @ 提及成员，键入 # 引用应用…"
+        triggers={[
+          {
+            char: "@",
+            type: "mention",
+            heading: "提及工作室成员",
+            options: MENTION_MEMBERS,
+            tone: "accent",
+          },
+          {
+            char: "#",
+            type: "app",
+            heading: "引用产品与组件",
+            options: MENTION_APPS,
+            tone: "success",
+          },
+        ]}
+        onSubmit={(submitted) => {
+          toast.success(`已提交：${toText(submitted)}`);
+        }}
+      />
+      <div className={styles.row} style={{ justifyContent: "space-between", flexWrap: "wrap" }}>
+        <div className={styles.row}>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => void menuController.open({ trigger: "@" })}
+          >
+            唤起 @ 成员
+          </Button>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => void menuController.open({ trigger: "#" })}
+          >
+            唤起 # 应用
+          </Button>
+        </div>
+        <Text tone="muted" size="sm">
+          退格键可先选中再原子删除胶囊
+        </Text>
+      </div>
+      <div
+        style={{
+          padding: "8px 10px",
+          borderRadius: 8,
+          background: "var(--lg-well)",
+          fontSize: 12,
+          fontFamily: "var(--lg-font-mono)",
+          color: "var(--lg-fg-muted)",
+          wordBreak: "break-all",
+        }}
+      >
+        {toText(val) || "（空内容）"}
+      </div>
+    </div>
+  );
+}
+
+function PrimitiveMentionPillsDemo() {
+  const [expanded, setExpanded] = useState(false);
+  const [reviewers, setReviewers] = useState(["林佳政", "唐欣", "王硕"]);
+
+  return (
+    <div className={styles.col}>
+      <p style={{ margin: 0, fontSize: 15, lineHeight: 1.85, color: "var(--lg-fg)" }}>
+        <Mention
+          name="唐欣"
+          self
+          onClick={() => toast.info("点击了自己的提及胶囊")}
+        />{" "}
+        <Mention
+          name="林佳政"
+          onClick={() => toast.info("打开 林佳政 的工作室名片")}
+        />{" "}
+        你好，今晚 8 点前同步一下{" "}
+        <Mention
+          name="Orbit 伴程"
+          prefix="#"
+          tone="brand"
+          onClick={() => toast.info("打开 #Orbit 伴程")}
+        />{" "}
+        的验收清单。
+      </p>
+
+      <MentionGroup
+        items={MENTION_GROUP_DEMO}
+        maxVisible={expanded ? undefined : 4}
+        onSelect={(item) => toast.info(`查看 ${item.name}`)}
+        onOverflowClick={() => setExpanded(true)}
+      />
+
+      <div className={styles.row} style={{ flexWrap: "wrap" }}>
+        {reviewers.map((name) => (
+          <Mention
+            key={name}
+            name={name}
+            size="sm"
+            onRemove={() =>
+              setReviewers((prev) => prev.filter((item) => item !== name))
+            }
+          />
+        ))}
+        {reviewers.length < 3 && (
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => setReviewers(["林佳政", "唐欣", "王硕"])}
+          >
+            恢复审阅人
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export const PRIMITIVE_DEMOS: Record<string, DemoEntry> = {
   "primitive-input-basic": {
     Component: PrimitiveInputBasicDemo,
@@ -932,6 +1421,205 @@ export function Example() {
         </AlertActions>
       </AlertContent>
     </Alert>
+  );
+}`,
+  },
+  "primitive-card-basic": {
+    Component: PrimitiveCardBasicDemo,
+    source: `import { Card } from "@lec-space/ui/plain-card";
+import { Tag } from "@lec-space/ui/tag";
+
+export function Example() {
+  return (
+    <Card
+      title="LecDoc 云文档"
+      description="团队知识库与多人实时协同文档"
+      action={<Tag tone="success" size="sm">已内嵌</Tag>}
+      interactive
+    >
+      支持项目方案沉淀、学习路线与团队规范协作。
+    </Card>
+  );
+}`,
+  },
+  "primitive-tag-basic": {
+    Component: PrimitiveTagBasicDemo,
+    source: `import { useState } from "react";
+import { Tag, TagGroup } from "@lec-space/ui/tag";
+
+export function Example() {
+  const [engine, setEngine] = useState("全部引擎");
+  return (
+    <TagGroup>
+      <Tag tone="success">在岗 10 人</Tag>
+      <Tag tone="brand" selected={engine === "Web"} onPress={() => setEngine("Web")}>
+        Web
+      </Tag>
+    </TagGroup>
+  );
+}`,
+  },
+  "primitive-callout-basic": {
+    Component: PrimitiveCalloutBasicDemo,
+    source: `import { Callout } from "@lec-space/ui/callout";
+import { Button } from "@lec-space/ui/plain-button";
+
+export function Example() {
+  return (
+    <Callout
+      tone="warning"
+      title="未检测到工作室周边 Wi-Fi 环境指纹"
+      action={<Button size="sm">重新扫描</Button>}
+    >
+      请确认已连接校园网并在工作室范围内再发起签到。
+    </Callout>
+  );
+}`,
+  },
+  "primitive-empty-basic": {
+    Component: PrimitiveEmptyBasicDemo,
+    source: `import { Empty } from "@lec-space/ui/empty";
+import { Button } from "@lec-space/ui/plain-button";
+
+export function Example() {
+  return (
+    <Empty
+      size="sm"
+      title="今日暂无排课或日程"
+      description="可在日程课表页一键导入教务课表或手动新建待办。"
+      action={<Button size="sm" variant="primary">添加一条日程</Button>}
+    />
+  );
+}`,
+  },
+  "primitive-combobox-basic": {
+    Component: PrimitiveComboboxBasicDemo,
+    source: `import {
+  Combobox,
+  ComboboxClear,
+  ComboboxContent,
+  ComboboxControl,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxItemIndicator,
+  ComboboxItemText,
+  ComboboxList,
+  ComboboxTrigger,
+} from "@lec-space/ui/combobox";
+
+export function Example() {
+  return (
+    <Combobox defaultValue="tangxin">
+      <ComboboxControl>
+        <ComboboxInput placeholder="搜索成员姓名…" />
+        <ComboboxClear />
+        <ComboboxTrigger />
+      </ComboboxControl>
+      <ComboboxContent>
+        <ComboboxList>
+          <ComboboxItem value="tangxin" label="唐欣">
+            <ComboboxItemText>唐欣</ComboboxItemText>
+            <ComboboxItemIndicator />
+          </ComboboxItem>
+        </ComboboxList>
+        <ComboboxEmpty>没有匹配的工作室成员</ComboboxEmpty>
+      </ComboboxContent>
+    </Combobox>
+  );
+}`,
+  },
+  "primitive-statistic-basic": {
+    Component: PrimitiveStatisticBasicDemo,
+    source: `import { Statistic } from "@lec-space/ui/statistic";
+
+export function Example() {
+  return (
+    <Statistic
+      label="可用乐币"
+      value="97"
+      suffix="分"
+      trend="up"
+      trendLabel="+12"
+      description="本周累计获取 24 · 已消费 0"
+    />
+  );
+}`,
+  },
+  "primitive-statistic-glass": {
+    Component: PrimitiveStatisticGlassDemo,
+    source: `import { GlassCard } from "@lec-space/ui/card";
+import { Statistic } from "@lec-space/ui/statistic";
+
+export function Example() {
+  return (
+    <GlassCard style={{ padding: 20 }}>
+      <Statistic
+        label="可用乐币"
+        value="97"
+        suffix="分"
+        trend="up"
+        trendLabel="+12"
+        description="本周累计获取 24 · 已消费 0"
+        size="lg"
+      />
+    </GlassCard>
+  );
+}`,
+  },
+  "primitive-pagination-basic": {
+    Component: PrimitivePaginationBasicDemo,
+    source: `import { useState } from "react";
+import { Pagination } from "@lec-space/ui/pagination";
+
+export function Example() {
+  const [page, setPage] = useState(3);
+  return <Pagination page={page} total={120} pageSize={10} onPageChange={setPage} />;
+}`,
+  },
+  "primitive-mention-input": {
+    Component: PrimitiveMentionInputDemo,
+    source: `import { useState } from "react";
+import { MentionInput, toText, type TokenInputValue } from "@lec-space/ui/mention";
+
+const MEMBERS = [
+  { id: "tangxin", name: "唐欣", description: "@tangxin.llec", roleLabel: "前端" },
+  { id: "linjiazheng", name: "林佳政", description: "@linjiazheng.theo", roleLabel: "作者" },
+  { id: "wangshuo", name: "王硕", description: "@wangshuo.cddy", roleLabel: "队长" },
+];
+
+export function Example() {
+  const [value, setValue] = useState<TokenInputValue>([]);
+  return (
+    <MentionInput
+      value={value}
+      onValueChange={(next) => setValue(next)}
+      options={MEMBERS}
+      placeholder="输入内容，键入 @ 提及成员…"
+      onSubmit={(submitted) => console.log(toText(submitted))}
+    />
+  );
+}`,
+  },
+  "primitive-mention-pills": {
+    Component: PrimitiveMentionPillsDemo,
+    source: `import { Mention, MentionGroup } from "@lec-space/ui/mention";
+
+export function Example() {
+  return (
+    <>
+      <Mention name="林佳政" roleLabel="负责人" onClick={() => {}} />
+      <MentionGroup
+        maxVisible={4}
+        items={[
+          { id: "1", name: "林佳政", roleLabel: "作者" },
+          { id: "2", name: "唐欣", tone: "success" },
+          { id: "3", name: "王硕", tone: "warning" },
+          { id: "4", name: "李子佳" },
+          { id: "5", name: "赵亦康", tone: "neutral" },
+        ]}
+      />
+    </>
   );
 }`,
   },

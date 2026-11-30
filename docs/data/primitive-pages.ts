@@ -922,4 +922,436 @@ export const PRIMITIVE_PAGES: DocPage[] = [
       },
     ],
   },
+  {
+    slug: "plain-card",
+    group: "primitives",
+    title: "Card 内容卡片",
+    exportName: "Card",
+    subpath: "plain-card",
+    tag: "常用原语",
+    signature:
+      "内容区无玻璃卡片原语：默认 / 浮起 / 浅灰三档表面，支持快捷头部与可点击微抬反馈。",
+    description:
+      "严格遵循 Apple HIG 分层原则：看板指标卡、应用导航卡、工坊卡片与设置管理模块使用本组件承载信息，将 `GlassCard` 留给浮层焦点。",
+    hero: { id: "primitive-card-basic", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "when",
+        use: [
+          "工作台 Bento 看板卡片、应用导航卡、工坊卡片、设置面板分组卡片",
+        ],
+        avoid: [
+          "需要浮在彩色壁纸/画布之上折射背后内容的悬浮面板（请使用 `GlassCard`）",
+        ],
+      },
+      {
+        type: "install",
+        subpath: "plain-card",
+        imports: [
+          "Card",
+          "CardHeader",
+          "CardTitle",
+          "CardDescription",
+          "CardAction",
+          "CardContent",
+          "CardFooter",
+        ],
+      },
+      { type: "h", id: "props", text: "API 属性" },
+      {
+        type: "props",
+        rows: [
+          {
+            name: "variant",
+            type: '"default" | "elevated" | "muted"',
+            default: '"default"',
+            description: "卡片表面层级：标准白/L1 卡、浮起阴影卡或浅灰内嵌卡。",
+          },
+          {
+            name: "padding",
+            type: '"none" | "sm" | "md" | "lg"',
+            default: '"md"',
+            description: "卡片内边距档位（0 / 12 / 16 / 20px）。",
+          },
+          {
+            name: "interactive",
+            type: "boolean",
+            default: "false",
+            description: "开启可点击悬停微抬与描边高亮反馈。",
+          },
+          {
+            name: "title / description / action",
+            type: "ReactNode",
+            description: "快捷头部插槽，传入即自动渲染标准 `CardHeader` 与 `CardContent`。",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "tag",
+    group: "primitives",
+    title: "Tag 标签与筛选胶囊",
+    exportName: "Tag",
+    subpath: "tag",
+    tag: "常用原语",
+    signature:
+      "零 WebGL 语义状态胶囊与可点选 Filter Chips：6 种语义色、3 种形态与可关闭/筛选模式。",
+    description:
+      "适用于状态标识（如 `在岗 10 人`、`小游戏`、`已内嵌`）与列表二级筛选条（如 `全部年级`、`Web`、`Godot`），搭配 `TagGroup` 自动流式换行。",
+    hero: { id: "primitive-tag-basic", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "install",
+        subpath: "tag",
+        imports: ["Tag", "TagGroup"],
+      },
+      { type: "h", id: "props", text: "API 属性" },
+      {
+        type: "props",
+        rows: [
+          {
+            name: "tone",
+            type: '"neutral" | "brand" | "success" | "warning" | "danger" | "purple"',
+            default: '"neutral"',
+            description: "语义色调。",
+          },
+          {
+            name: "variant",
+            type: '"soft" | "outline" | "solid"',
+            default: '"soft"',
+            description: "柔底、细描边或实色强调形态。",
+          },
+          {
+            name: "size",
+            type: '"sm" | "md" | "lg"',
+            default: '"md"',
+            description: "胶囊高度（20px / 24px / 28px）。",
+          },
+          {
+            name: "selected / onPress",
+            type: "boolean / MouseEventHandler",
+            description: "传入 `onPress` 自动切换为可键盘聚焦的筛选胶囊（Filter Chip）。",
+          },
+          {
+            name: "onRemove",
+            type: "() => void",
+            description: "传入后展示移除小叉按钮。",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "callout",
+    group: "primitives",
+    title: "Callout 页内提示横幅",
+    exportName: "Callout",
+    subpath: "callout",
+    tag: "常用原语",
+    signature:
+      "页内常驻状态反馈条（替代旧版内联 Message）：5 种语义色、默认状态图标、操作槽与可关闭。",
+    description:
+      "用于表单报错、权限不足说明、环境校验提示与风险警示等需要持久停留在内容区的状态反馈；临时飘浮通知请用 `Toast` / `GlassToastRegion`。",
+    hero: { id: "primitive-callout-basic", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "install",
+        subpath: "callout",
+        imports: ["Callout"],
+      },
+      { type: "h", id: "props", text: "API 属性" },
+      {
+        type: "props",
+        rows: [
+          {
+            name: "tone",
+            type: '"info" | "success" | "warning" | "danger" | "neutral"',
+            default: '"info"',
+            description: "提示语义色与默认内置图标。",
+          },
+          {
+            name: "title",
+            type: "ReactNode",
+            description: "加粗主标题（短提示可直接仅传 `children`）。",
+          },
+          {
+            name: "action / onClose",
+            type: "ReactNode / () => void",
+            description: "右侧尾随操作插槽与可选关闭按钮。",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "empty",
+    group: "primitives",
+    title: "Empty 空状态",
+    exportName: "Empty",
+    subpath: "empty",
+    tag: "常用原语",
+    signature:
+      "轻量空数据占位原语：图标 + 标题 + 引导文案 + 行动按钮，支持卡片紧凑与整页三档密度。",
+    description:
+      "统一全平台所有空列表、未导入数据、搜索无结果与初始化引导的视觉占位。",
+    hero: { id: "primitive-empty-basic", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "install",
+        subpath: "empty",
+        imports: ["Empty"],
+      },
+      { type: "h", id: "props", text: "API 属性" },
+      {
+        type: "props",
+        rows: [
+          {
+            name: "title / description",
+            type: "ReactNode",
+            description: "空态主标题与补充说明。",
+          },
+          {
+            name: "icon",
+            type: "ReactNode | null",
+            description: "自定义图标；不传显示默认收件箱图标，传 `null` 隐藏。",
+          },
+          {
+            name: "size",
+            type: '"sm" | "md" | "lg"',
+            default: '"md"',
+            description: "紧凑卡片态、常规态或整页大留白态。",
+          },
+          {
+            name: "action",
+            type: "ReactNode",
+            description: "底部主引导按钮槽位。",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "combobox",
+    group: "primitives",
+    title: "Combobox 可搜索选择",
+    exportName: "Combobox",
+    subpath: "combobox",
+    tag: "常用原语",
+    signature:
+      "基于 @ui-sdk/react/combobox：即时输入过滤、匹配字 <mark> 高亮、键盘导航、清空与多选 Chips。",
+    description:
+      "替代手写搜索下拉框（如成员选择器、课程/集群选择器）：内置 Top-Layer 定位、方向键循环导航、无匹配空态与完整 ARIA 语义。",
+    hero: { id: "primitive-combobox-basic", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "install",
+        subpath: "combobox",
+        imports: [
+          "Combobox",
+          "ComboboxControl",
+          "ComboboxInput",
+          "ComboboxClear",
+          "ComboboxTrigger",
+          "ComboboxContent",
+          "ComboboxList",
+          "ComboboxItem",
+          "ComboboxItemText",
+          "ComboboxItemIndicator",
+          "ComboboxEmpty",
+        ],
+      },
+      { type: "h", id: "props", text: "API 属性" },
+      {
+        type: "props",
+        rows: [
+          {
+            name: "value / defaultValue / onValueChange",
+            type: "T | T[] | null",
+            description: "受控或非受控选中值（开启 `multiple` 时为数组）。",
+          },
+          {
+            name: "query / onQueryChange",
+            type: "string / (q: string) => void",
+            description: "搜索关键词受控接口（默认由内核自动按选项文本过滤）。",
+          },
+          {
+            name: "size",
+            type: '"sm" | "md" | "lg"',
+            default: '"md"',
+            description: "（ComboboxControl）对齐桌面输入规范的 26px / 32px / 38px 高度。",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "statistic",
+    group: "primitives",
+    title: "Statistic 指标数值",
+    exportName: "Statistic",
+    subpath: "statistic",
+    tag: "常用原语",
+    signature:
+      "看板核心数字展示原语：tabular-nums 等宽排印、前后缀单位、涨跌趋势胶囊与进度条插槽。",
+    description:
+      "面向工作台看板、积分余额、专注计时与目标完成率，所有数字强制等宽避免实时跳动。",
+    hero: { id: "primitive-statistic-basic", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "install",
+        subpath: "statistic",
+        imports: ["Statistic"],
+      },
+      { type: "h", id: "glass-combo", text: "搭配 GlassCard 组成液态玻璃指标卡" },
+      {
+        type: "p",
+        text: "`Statistic` 本身是无底色排印原语：放进 `Card` 就是白底看板卡，放进 `GlassCard` 立刻成为悬浮液态玻璃指标卡，无需维护两套重复组件。",
+      },
+      {
+        type: "demo",
+        id: "primitive-statistic-glass",
+        backdrop: "orbs",
+      },
+      { type: "h", id: "props", text: "API 属性" },
+      {
+        type: "props",
+        rows: [
+          {
+            name: "label / value",
+            type: "ReactNode",
+            description: "指标名称与核心数值。",
+          },
+          {
+            name: "prefix / suffix",
+            type: "ReactNode",
+            description: "前缀符号（如 ¥）与后缀单位（如 分 / 小时）。",
+          },
+          {
+            name: "trend / trendLabel",
+            type: '"up" | "down" | "flat" / ReactNode',
+            description: "涨跌趋势方向与胶囊文案。",
+          },
+          {
+            name: "size",
+            type: '"sm" | "md" | "lg"',
+            default: '"md"',
+            description: "数值字号阶梯。",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "pagination",
+    group: "primitives",
+    title: "Pagination 分页器",
+    exportName: "Pagination",
+    subpath: "pagination",
+    tag: "常用原语",
+    signature:
+      "基于 @ui-sdk/react/pagination：固定槽位长度防跳动、省略号折叠、链接/按钮双模式。",
+    description:
+      "一行传入 `total` 与 `pageSize`（或 `pageCount`）即可开箱使用，也支持通过子部件自由定制翻页布局，适用于博客、题库与发布历史列表。",
+    hero: { id: "primitive-pagination-basic", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "install",
+        subpath: "pagination",
+        imports: ["Pagination"],
+      },
+      { type: "h", id: "props", text: "API 属性" },
+      {
+        type: "props",
+        rows: [
+          {
+            name: "page / defaultPage / onPageChange",
+            type: "number / (page: number) => void",
+            default: "1",
+            description: "当前页码（从 1 起）与翻页回调。",
+          },
+          {
+            name: "pageCount / total & pageSize",
+            type: "number",
+            description: "总页数，或传入总条数与每页条数自动换算。",
+          },
+          {
+            name: "size / showEdges",
+            type: '"sm" | "md" / boolean',
+            default: '"md" / false',
+            description: "按钮尺寸与是否展示首页/末页快捷按钮。",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "mention",
+    group: "primitives",
+    title: "Mention 提及与 @ 输入",
+    exportName: "Mention",
+    subpath: "mention",
+    tag: "常用原语",
+    signature:
+      "涵盖 `@提及` 语义胶囊（Mention / MentionGroup）与 `@` / `#` 触发的原子富文本输入框（MentionInput）。",
+    description:
+      "既支持完整平替旧版 `@lec-space/liquidglass` 的行内成员胶囊与多人 `+N` 折叠列表，又内置基于 `@ui-sdk/react/token-input` + `trigger-menu` 的光标跟随提及编辑器，支持中文无空格触发、原子退格删除与 `[@姓名](mention:id)` 编解码。",
+    hero: { id: "primitive-mention-input", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "install",
+        subpath: "mention",
+        imports: ["Mention", "MentionGroup", "MentionInput", "toText"],
+      },
+      { type: "h", id: "pills", text: "展示胶囊与多人折叠列表（Mention / MentionGroup）" },
+      {
+        type: "p",
+        text: "适用于工坊作者署名、更新日志提交者、通知中心关联成员与小组值日列表；传入 `onClick` 自动变为可聚焦交互胶囊（悬停轻浮 + 头像微放 + 按压缩放），同时兼容 `small`/`regular` 旧版尺寸名实现零成本迁移。",
+      },
+      {
+        type: "demo",
+        id: "primitive-mention-pills",
+        backdrop: "neutral",
+      },
+      { type: "h", id: "props", text: "API 属性" },
+      {
+        type: "props",
+        rows: [
+          {
+            name: "name / avatar / self",
+            type: "string / string / boolean",
+            default: "self: false",
+            description: "（Mention）展示名称、同心圆头像（自动首字兜底）与是否提及自己（`self=true` 呈实色强调蓝+纯白字）。",
+          },
+          {
+            name: "prefix / size / tone",
+            type: 'string / "sm" | "md" / MentionTone',
+            default: '"" / "md" / "accent"',
+            description: "（Mention）默认不显示冗余 `@` 前缀（引用频道/文档可传 `#`），尺寸兼容 `small`/`regular`。",
+          },
+          {
+            name: "items / maxVisible / onSelect",
+            type: "MentionGroupItem[] / number / (item) => void",
+            description: "（MentionGroup）多人胶囊列表、超量折叠为 `+N` 与点击回调。",
+          },
+          {
+            name: "options / triggers",
+            type: "MentionOption[] / MentionTriggerConfig[]",
+            description: "（MentionInput）单触发 `@` 候选项，或多触发符配置（如 `@` 成员 + `#` 应用/文档）。",
+          },
+          {
+            name: "value / defaultValue / onValueChange",
+            type: "TokenInputValue",
+            description: "（MentionInput）富文本片段与原子 Token 数组，配合 `toText` / `fromText` 与后端互转。",
+          },
+          {
+            name: "tokenDeletion / submitShortcut",
+            type: '"select" | "whole" | "revert" / "mod+enter" | "enter"',
+            default: '"select" / "mod+enter"',
+            description: "（MentionInput）退格删除胶囊策略与快捷键提交方式（中文输入法合成安全）。",
+          },
+        ],
+      },
+    ],
+  },
 ];

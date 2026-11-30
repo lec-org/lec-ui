@@ -90,8 +90,10 @@
 
     @include mixins.focus-ring;
 
-    &:hover {
-      background-color: color-mix(in srgb, currentColor 15%, transparent);
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background-color: color-mix(in srgb, currentColor 15%, transparent);
+      }
     }
 
     svg {

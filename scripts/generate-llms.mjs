@@ -27,7 +27,7 @@ try {
   const indexLines = [
     "# @lec-space/ui",
     "",
-    "> LEC 平台统一 UI 组件库（Apple HIG · macOS 27）：19 组单共享原生 WebGL2 液态玻璃交互原子（`/glass`）+ 17 组零 WebGL 内容区无玻璃原语（`/primitives`），零 Tailwind，零 Three.js。",
+    "> LEC 平台统一 UI 组件库（Apple HIG · macOS 27）：21 组单共享原生 WebGL2 液态玻璃交互原子（`/glass`）+ 25 组零 WebGL 内容区无玻璃原语（`/primitives`），零 Tailwind，零 Three.js。",
     "",
     "- 样式引入：`import \"@lec-space/ui/styles\";`",
     "- 按层导入：`import { GlassDock } from \"@lec-space/ui/glass\";` / `import { SegmentedControl } from \"@lec-space/ui/primitives\";`",
@@ -54,7 +54,7 @@ try {
   const fullLines = [
     "# @lec-space/ui 完整组件文档（AI Context）",
     "",
-    "本文件由 `docs/data/content.ts` 单源自动生成，包含全部架构规范、19 组液态玻璃原子与 17 组内容区无玻璃原语的使用边界与 API 属性表。",
+    "本文件由 `docs/data/content.ts` 单源自动生成，包含全部架构规范、21 组液态玻璃原子与 25 组内容区无玻璃原语的使用边界与 API 属性表。",
     "",
     "---",
     "",

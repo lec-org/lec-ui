@@ -1,6 +1,6 @@
 {
   "name": "@lec-space/ui",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "LEC 平台统一 UI 组件库（Apple HIG · macOS 27）：WebGL2 Liquid Glass 液态玻璃壳层 + 零 WebGL 内容区无玻璃原语",
   "type": "module",
   "license": "MIT",
@@ -36,6 +36,8 @@
     "./sidebar": "./src/glass/sidebar/index.ts",
     "./dock": "./src/glass/dock/index.ts",
     "./glass-toast": "./src/glass/toast/index.ts",
+    "./glass-combobox": "./src/glass/combobox/index.ts",
+    "./glass-mention": "./src/glass/mention/index.ts",
     "./input": "./src/primitives/input/index.ts",
     "./field": "./src/primitives/field/index.ts",
     "./dialog": "./src/primitives/dialog/index.ts",
@@ -52,7 +54,15 @@
     "./segmented-control": "./src/primitives/segmented-control/index.ts",
     "./stepper": "./src/primitives/stepper/index.ts",
     "./group-box": "./src/primitives/group-box/index.ts",
-    "./alert": "./src/primitives/alert/index.ts"
+    "./alert": "./src/primitives/alert/index.ts",
+    "./plain-card": "./src/primitives/card/index.ts",
+    "./tag": "./src/primitives/tag/index.ts",
+    "./callout": "./src/primitives/callout/index.ts",
+    "./empty": "./src/primitives/empty/index.ts",
+    "./combobox": "./src/primitives/combobox/index.ts",
+    "./statistic": "./src/primitives/statistic/index.ts",
+    "./pagination": "./src/primitives/pagination/index.ts",
+    "./mention": "./src/primitives/mention/index.ts"
   },
   "publishConfig": {
     "access": "public",
@@ -152,6 +162,14 @@
         "types": "./dist/types/glass/toast/index.d.ts",
         "import": "./dist/glass/toast/index.js"
       },
+      "./glass-combobox": {
+        "types": "./dist/types/glass/combobox/index.d.ts",
+        "import": "./dist/glass/combobox/index.js"
+      },
+      "./glass-mention": {
+        "types": "./dist/types/glass/mention/index.d.ts",
+        "import": "./dist/glass/mention/index.js"
+      },
       "./input": {
         "types": "./dist/types/primitives/input/index.d.ts",
         "import": "./dist/primitives/input/index.js"
@@ -219,6 +237,38 @@
       "./alert": {
         "types": "./dist/types/primitives/alert/index.d.ts",
         "import": "./dist/primitives/alert/index.js"
+      },
+      "./plain-card": {
+        "types": "./dist/types/primitives/card/index.d.ts",
+        "import": "./dist/primitives/card/index.js"
+      },
+      "./tag": {
+        "types": "./dist/types/primitives/tag/index.d.ts",
+        "import": "./dist/primitives/tag/index.js"
+      },
+      "./callout": {
+        "types": "./dist/types/primitives/callout/index.d.ts",
+        "import": "./dist/primitives/callout/index.js"
+      },
+      "./empty": {
+        "types": "./dist/types/primitives/empty/index.d.ts",
+        "import": "./dist/primitives/empty/index.js"
+      },
+      "./combobox": {
+        "types": "./dist/types/primitives/combobox/index.d.ts",
+        "import": "./dist/primitives/combobox/index.js"
+      },
+      "./statistic": {
+        "types": "./dist/types/primitives/statistic/index.d.ts",
+        "import": "./dist/primitives/statistic/index.js"
+      },
+      "./pagination": {
+        "types": "./dist/types/primitives/pagination/index.d.ts",
+        "import": "./dist/primitives/pagination/index.js"
+      },
+      "./mention": {
+        "types": "./dist/types/primitives/mention/index.d.ts",
+        "import": "./dist/primitives/mention/index.js"
       }
     }
   },

@@ -1,0 +1,278 @@
+@use "../../styles/mixins" as mixins;
+
+@layer lg.components {
+  /* ===== 轻量语义标签与筛选胶囊原语（Tag / Filter Chip，按压回弹 + 平滑进退场） ===== */
+  .tag {
+    --lg-tag-bg: var(--lg-well);
+    --lg-tag-fg: var(--lg-fg);
+    --lg-tag-bd: transparent;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    box-sizing: border-box;
+    height: var(--lg-tag-h, 24px);
+    padding: 0 var(--lg-tag-px, 9px);
+    border: 1px solid var(--lg-tag-bd);
+    border-radius: var(--lg-radius-pill);
+    background: var(--lg-tag-bg);
+    color: var(--lg-tag-fg);
+    font-family: var(--lg-font-sans);
+    font-size: var(--lg-tag-fs, var(--lg-text-caption));
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    vertical-align: middle;
+    transition:
+      background-color 160ms var(--lg-ease-out),
+      border-color 160ms var(--lg-ease-out),
+      color 160ms var(--lg-ease-out),
+      box-shadow 180ms var(--lg-ease-drawer),
+      opacity 150ms var(--lg-ease-out),
+      scale 140ms var(--lg-ease-drawer),
+      transform 160ms var(--lg-ease-out);
+
+    @starting-style {
+      opacity: 0;
+      scale: 0.92;
+    }
+
+    &[data-leaving] {
+      opacity: 0;
+      scale: 0.84;
+      pointer-events: none;
+    }
+
+    svg {
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      @starting-style {
+        scale: 1;
+      }
+
+      &[data-leaving] {
+        scale: 1;
+      }
+    }
+  }
+
+  .sm {
+    --lg-tag-h: 20px;
+    --lg-tag-px: 7px;
+    --lg-tag-fs: var(--lg-text-micro);
+  }
+
+  .md {
+    --lg-tag-h: 24px;
+    --lg-tag-px: 9px;
+    --lg-tag-fs: var(--lg-text-caption);
+  }
+
+  .lg {
+    --lg-tag-h: 28px;
+    --lg-tag-px: 12px;
+    --lg-tag-fs: var(--lg-text-ui);
+  }
+
+  /* 语义色板（soft 默认形态） */
+  .neutral {
+    --lg-tag-bg: var(--lg-well);
+    --lg-tag-fg: var(--lg-fg-muted);
+    --lg-tag-bd: transparent;
+  }
+
+  .brand {
+    --lg-tag-bg: color-mix(in srgb, var(--lg-brand) 12%, transparent);
+    --lg-tag-fg: var(--lg-brand);
+    --lg-tag-bd: color-mix(in srgb, var(--lg-brand) 22%, transparent);
+  }
+
+  .success {
+    --lg-tag-bg: color-mix(in srgb, var(--lg-success) 12%, transparent);
+    --lg-tag-fg: var(--lg-success);
+    --lg-tag-bd: color-mix(in srgb, var(--lg-success) 24%, transparent);
+  }
+
+  .warning {
+    --lg-tag-bg: color-mix(in srgb, var(--lg-warning) 13%, transparent);
+    --lg-tag-fg: var(--lg-warning);
+    --lg-tag-bd: color-mix(in srgb, var(--lg-warning) 26%, transparent);
+  }
+
+  .danger {
+    --lg-tag-bg: color-mix(in srgb, var(--lg-danger) 12%, transparent);
+    --lg-tag-fg: var(--lg-danger);
+    --lg-tag-bd: color-mix(in srgb, var(--lg-danger) 24%, transparent);
+  }
+
+  .purple {
+    --lg-tag-bg: color-mix(in srgb, #7c3aed 12%, transparent);
+    --lg-tag-fg: #7c3aed;
+    --lg-tag-bd: color-mix(in srgb, #7c3aed 24%, transparent);
+  }
+
+  .outline {
+    --lg-tag-bg: transparent;
+    --lg-tag-bd: var(--lg-border-strong);
+
+    &.brand {
+      --lg-tag-bd: color-mix(in srgb, var(--lg-brand) 42%, transparent);
+    }
+
+    &.success {
+      --lg-tag-bd: color-mix(in srgb, var(--lg-success) 42%, transparent);
+    }
+
+    &.warning {
+      --lg-tag-bd: color-mix(in srgb, var(--lg-warning) 42%, transparent);
+    }
+
+    &.danger {
+      --lg-tag-bd: color-mix(in srgb, var(--lg-danger) 42%, transparent);
+    }
+
+    &.purple {
+      --lg-tag-bd: color-mix(in srgb, #7c3aed 42%, transparent);
+    }
+  }
+
+  .solid {
+    --lg-tag-bd: transparent;
+    --lg-tag-fg: #ffffff;
+
+    &.neutral {
+      --lg-tag-bg: var(--lg-fg);
+      --lg-tag-fg: var(--lg-bg);
+    }
+
+    &.brand {
+      --lg-tag-bg: var(--lg-brand);
+    }
+
+    &.success {
+      --lg-tag-bg: var(--lg-success);
+    }
+
+    &.warning {
+      --lg-tag-bg: var(--lg-warning);
+    }
+
+    &.danger {
+      --lg-tag-bg: var(--lg-danger);
+    }
+
+    &.purple {
+      --lg-tag-bg: #7c3aed;
+    }
+  }
+
+  /* 筛选胶囊交互态（Filter Chip：即时按压缩放 + 精细指针浮起 + 选中微立体深度） */
+  .interactive {
+    @include mixins.focus-ring;
+
+    cursor: pointer;
+    user-select: none;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled, [data-selected]) {
+        background: color-mix(in srgb, var(--lg-fg) 9%, transparent);
+        color: var(--lg-fg);
+        transform: translateY(-0.5px);
+      }
+
+      &:hover:not(:disabled)[data-selected] {
+        transform: translateY(-0.5px);
+      }
+    }
+
+    &:active:not(:disabled) {
+      scale: 0.94;
+      transform: translateY(0);
+      transition-duration: 95ms;
+    }
+
+    &[data-selected] {
+      --lg-tag-bg: color-mix(in srgb, var(--lg-brand) 14%, var(--lg-surface));
+      --lg-tag-fg: var(--lg-brand);
+      --lg-tag-bd: color-mix(in srgb, var(--lg-brand) 38%, transparent);
+      font-weight: 600;
+      box-shadow:
+        inset 0 0.5px 0 rgb(255 255 255 / 0.55),
+        0 1px 3px color-mix(in srgb, var(--lg-brand) 16%, transparent);
+    }
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &:hover:not(:disabled),
+      &:active:not(:disabled) {
+        scale: 1;
+        transform: none;
+      }
+    }
+  }
+
+  .remove {
+    @include mixins.focus-ring;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    margin-right: -3px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    opacity: 0.65;
+    cursor: pointer;
+    transition:
+      background-color 120ms var(--lg-ease-out),
+      opacity 120ms var(--lg-ease-out),
+      scale 100ms var(--lg-ease-out);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        opacity: 1;
+        background: color-mix(in srgb, currentColor 14%, transparent);
+      }
+    }
+
+    &:active {
+      scale: 0.84;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &:active {
+        scale: 1;
+      }
+    }
+  }
+
+  .group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .purple:not(.solid) {
+      --lg-tag-fg: #a78bfa;
+    }
+  }
+
+  [data-theme="dark"] .purple:not(.solid) {
+    --lg-tag-fg: #a78bfa;
+  }
+}

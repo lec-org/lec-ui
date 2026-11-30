@@ -92,10 +92,13 @@
       height: 16px;
       flex-shrink: 0;
     }
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
   }
 
   .content[data-glass-tone="dark"] .item[data-destructive] {
-    color: #f87171;
+    color: color-mix(in srgb, var(--lg-danger, #c62938) 68%, #ffffff);
   }
 
   .separator {

@@ -28,8 +28,10 @@
       border-bottom: 1px solid var(--lg-border);
     }
 
-    .row:hover {
-      background: color-mix(in srgb, var(--lg-well) 70%, transparent);
+    @media (hover: hover) and (pointer: fine) {
+      .row:hover {
+        background: color-mix(in srgb, var(--lg-well) 70%, transparent);
+      }
     }
   }
 
@@ -41,6 +43,10 @@
 
   .row {
     transition: background-color 120ms var(--lg-ease-out);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
   }
 
   .head {

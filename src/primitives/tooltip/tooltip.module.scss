@@ -22,11 +22,23 @@
     transform-origin: var(--transform-origin, center);
     transition:
       opacity 140ms var(--lg-ease-out),
-      scale 140ms var(--lg-ease-out);
+      transform 170ms var(--lg-ease-drawer);
 
     &:is([data-starting-style], [data-ending-style]) {
       opacity: 0;
-      scale: 0.92;
+      transform: translateY(4px) scale(0.94);
+    }
+
+    &[data-side="bottom"]:is([data-starting-style], [data-ending-style]) {
+      transform: translateY(-4px) scale(0.94);
+    }
+
+    &[data-side="left"]:is([data-starting-style], [data-ending-style]) {
+      transform: translateX(4px) scale(0.94);
+    }
+
+    &[data-side="right"]:is([data-starting-style], [data-ending-style]) {
+      transform: translateX(-4px) scale(0.94);
     }
 
     &[data-instant] {
@@ -34,11 +46,8 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      transition: opacity 120ms ease-out;
-
-      &:is([data-starting-style], [data-ending-style]) {
-        scale: none;
-      }
+      transition: opacity 110ms linear;
+      transform: none !important;
     }
   }
 

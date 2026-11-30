@@ -9,7 +9,7 @@ const START_PAGES: DocPage[] = [
     group: "start",
     title: "介绍与组件总览",
     signature:
-      "LEC 平台统一 UI 组件库：19 个单共享 WebGL2 液态玻璃交互原子 + 17 组零 WebGL 内容区基础原语。",
+      "LEC 平台统一 UI 组件库：21 个单共享 WebGL2 液态玻璃交互原子 + 25 组零 WebGL 内容区基础原语。",
     description:
       "`@lec-space/ui` 是面向 macOS 27 / 桌面与 Web 应用的双层设计系统：内部清晰划分为 `@lec-space/ui/glass`（液态玻璃壳层与交互焦点）与 `@lec-space/ui/primitives`（克制清晰的内容区无玻璃原语），零 Tailwind、零 Three.js。",
     blocks: [
@@ -21,7 +21,7 @@ const START_PAGES: DocPage[] = [
         type: "list",
         items: [
           "**双层入口架构**：支持按层聚合导入（`@lec-space/ui/glass` / `@lec-space/ui/primitives`）与单组件扁平子路径按需导入（如 `@lec-space/ui/dock`、`@lec-space/ui/segmented-control`）。",
-          "**单共享原生 WebGL2 引擎**：19 组液态玻璃组件彻底去除 `three` 依赖，共享唯一 WebGL2 Context。",
+          "**单共享原生 WebGL2 引擎**：21 组液态玻璃组件彻底去除 `three` 依赖，共享唯一 WebGL2 Context。",
           "**`@ui-sdk/react` 行为内核**：原生 Top Layer 浮层、焦点陷阱、方向键导航、屏幕阅读器 ARIA 与手势物理全由无头内核接管。",
           "**`*.module.scss` + `@layer` 样式隔离**：零 Tailwind v4 耦合，按子路径导入自动只加载当前组件 0.3~5.5 kB 的作用域 CSS。",
           "**双层原子纪律**：业务复合组件（日程、导入向导、成员选择器等）严格剥离至上层业务包，本库保持纯粹可复用的原子契约。",
@@ -146,7 +146,7 @@ import { Button, SegmentedControl, GroupBox, Input } from "@lec-space/ui/primiti
           "**单 Context 约束**：整页永远只有 1 个共享 WebGL2 Context，绝不为单个按钮或开关创建独立 Canvas/WebGL 实例。",
           "**静止零消耗**：玻璃元素静止时 `requestAnimationFrame` 循环完全停机；仅在拖拽、形变、滚动或显式 `live={true}` 时按需唤醒。",
           "**减弱动效兼容**：所有缩放、滑动与骨架动画均响应 `@media (prefers-reduced-motion: reduce)`。",
-          "**严格体积门禁**：每次 `pnpm build` 自动校验 `size-budget.json`（当前 42 项全部受控）。",
+          "**严格体积门禁**：每次 `pnpm build` 自动校验 `size-budget.json`（当前 50 项全部受控）。",
         ],
       },
       { type: "h", id: "ai-ready", text: "AI 编程工具友好（llms.txt）" },

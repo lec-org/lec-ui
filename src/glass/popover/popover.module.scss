@@ -103,6 +103,14 @@
       scale: 0.97;
     }
 
+    @media (prefers-reduced-motion: reduce) {
+      transition: background-color 120ms linear;
+
+      &:active {
+        scale: 1;
+      }
+    }
+
     svg {
       width: 16px;
       height: 16px;
@@ -114,26 +122,32 @@
     background-color: color-mix(in srgb, currentColor 10%, transparent);
     color: inherit;
 
-    &:hover {
-      background-color: color-mix(in srgb, currentColor 15%, transparent);
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background-color: color-mix(in srgb, currentColor 15%, transparent);
+      }
     }
   }
 
   .closeSolid {
-    background-color: #171717;
-    color: #ffffff;
+    background-color: var(--lg-glass-ink-light, #171717);
+    color: var(--lg-glass-ink-dark, #ffffff);
 
-    &:hover {
-      background-color: #262626;
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background-color: color-mix(in srgb, var(--lg-glass-ink-light, #171717) 84%, #ffffff);
+      }
     }
   }
 
   .content[data-glass-tone="dark"] .closeSolid {
-    background-color: #ffffff;
-    color: #171717;
+    background-color: var(--lg-glass-ink-dark, #ffffff);
+    color: var(--lg-glass-ink-light, #171717);
 
-    &:hover {
-      background-color: #e5e5e5;
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background-color: color-mix(in srgb, var(--lg-glass-ink-dark, #ffffff) 90%, #000000);
+      }
     }
   }
 }

@@ -2,6 +2,7 @@ import { ArrowUp, Menu, Moon, Search, Sun } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { GlassBadge } from "../../src/glass/badge";
 import { GlassTabs } from "../../src/glass/tabs";
+import { Button } from "../../src/primitives/button";
 import {
   Dialog,
   DialogBackdrop,
@@ -19,11 +20,25 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "../../src/primitives/drawer";
-import { Input, InputAddon, InputClear, InputGroup } from "../../src/primitives/input";
-import { Kbd, Text } from "../../src/primitives/typography";
+import { Empty } from "../../src/primitives/empty";
+import {
+  Input,
+  InputAddon,
+  InputClear,
+  InputGroup,
+} from "../../src/primitives/input";
+import { Tag } from "../../src/primitives/tag";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "../../src/primitives/tooltip";
+import { Kbd } from "../../src/primitives/typography";
 import { cx } from "../../src/utils/cx";
 import { DOC_GROUPS, PAGES, type DocPage } from "../data/content";
 import styles from "./DocsLayout.module.scss";
+
+const BASE_PREFIX = (import.meta.env.BASE_URL || "/").replace(/\/+$/, "");
 
 export type DocsLayoutProps = {
   /** 当前展示的文档页 */
@@ -37,7 +52,7 @@ export type DocsLayoutProps = {
   children: ReactNode;
 };
 
-/** 侧边目录树（桌面吸顶与移动端抽屉共用） */
+/** 侧边目录树（桌面吸顶与移动端抽屉共用，标签由本库 Tag 自举） */
 function SidebarNav({
   currentSlug,
   onSelect,
@@ -60,7 +75,7 @@ function SidebarNav({
               return (
                 <a
                   key={item.slug}
-                  href={`/docs/${item.slug}`}
+                  href={`${BASE_PREFIX}/docs/${item.slug}`}
                   className={cx(styles.navLink, active && styles.navLinkActive)}
                   aria-current={active ? "page" : undefined}
                   onClick={(e) => {
@@ -70,11 +85,13 @@ function SidebarNav({
                 >
                   <span className={styles.navLinkLabel}>{item.title}</span>
                   {item.tag === "零 Three" ? (
-                    <span className={cx(styles.navPill, styles.navPillAccent)}>
+                    <Tag size="sm" tone="success" className={styles.navTag}>
                       零 Three
-                    </span>
+                    </Tag>
                   ) : item.verb ? (
-                    <span className={styles.navPill}>{item.verb}</span>
+                    <Tag size="sm" tone="neutral" className={styles.navTag}>
+                      {item.verb}
+                    </Tag>
                   ) : null}
                 </a>
               );
@@ -88,7 +105,7 @@ function SidebarNav({
           <span>AI 与产物</span>
         </p>
         <a
-          href="/llms.txt"
+          href={`${BASE_PREFIX}/llms.txt`}
           target="_blank"
           rel="noreferrer"
           className={styles.navLink}
@@ -96,7 +113,7 @@ function SidebarNav({
           <span className={styles.navLinkLabel}>llms.txt（索引）</span>
         </a>
         <a
-          href="/llms-full.txt"
+          href={`${BASE_PREFIX}/llms-full.txt`}
           target="_blank"
           rel="noreferrer"
           className={styles.navLink}
@@ -109,8 +126,9 @@ function SidebarNav({
 }
 
 /**
- * 正式文档站三栏响应式壳子：
- * 吸顶顶栏（品牌 + ⌘K 快速检索 + llms.txt + 液态主题切换）+ 左目录 + 中正文 + 右页内 TOC。
+ * 正式文档站三栏响应式壳子（全量由 `@lec-space/ui` 自举）：
+ * 吸顶顶栏（GlassBadge + Button ⌘K 检索 + Tooltip llms.txt + GlassTabs 主题切换）
+ * + 左目录（Drawer / Tag）+ 中正文 + 右页内 TOC（Button 返回顶部）+ ⌘K Dialog/Input/Empty 检索。
  */
 export function DocsLayout({
   page,
@@ -156,7 +174,14 @@ export function DocsLayout({
     const q = query.trim().toLowerCase();
     if (!q) return PAGES;
     return PAGES.filter((p) => {
-      const hay = [p.title, p.exportName, p.slug, p.verb, p.signature, p.description]
+      const hay = [
+        p.title,
+        p.exportName,
+        p.slug,
+        p.verb,
+        p.signature,
+        p.description,
+      ]
         .filter(Boolean)
         .join(" ")
         .toLowerCase();
@@ -179,13 +204,14 @@ export function DocsLayout({
             <Drawer side="left" open={mobileOpen} onOpenChange={setMobileOpen}>
               <DrawerTrigger
                 render={
-                  <button
-                    type="button"
+                  <Button
+                    size="md"
+                    variant="default"
                     className={styles.mobileMenuBtn}
                     aria-label="打开导航目录"
                   >
                     <Menu size={16} />
-                  </button>
+                  </Button>
                 }
               />
               <DrawerBackdrop />
@@ -204,7 +230,7 @@ export function DocsLayout({
             </Drawer>
 
             <a
-              href="/docs/introduction"
+              href={`${BASE_PREFIX}/docs/introduction`}
               className={styles.brandLink}
               onClick={(e) => {
                 e.preventDefault();
@@ -220,24 +246,35 @@ export function DocsLayout({
           </div>
 
           <div className={styles.headerRight}>
-            <button
-              type="button"
+            <Button
+              size="md"
+              variant="default"
+              shape="pill"
               className={styles.searchTrigger}
               onClick={() => setSearchOpen(true)}
             >
               <Search size={14} />
               <span className={styles.searchLabel}>搜索组件与文档…</span>
               <Kbd>⌘K</Kbd>
-            </button>
+            </Button>
 
-            <a
-              href="/llms.txt"
-              target="_blank"
-              rel="noreferrer"
-              className={styles.llmsLink}
-            >
-              llms.txt
-            </a>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <a
+                    href={`${BASE_PREFIX}/llms.txt`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={styles.llmsLink}
+                  >
+                    llms.txt
+                  </a>
+                }
+              />
+              <TooltipContent side="bottom">
+                打开 AI 友好精简目录索引
+              </TooltipContent>
+            </Tooltip>
 
             <GlassTabs<"light" | "dark">
               aria-label="切换文档站主题"
@@ -275,25 +312,26 @@ export function DocsLayout({
               </ul>
             </>
           )}
-          <button
-            type="button"
+          <Button
+            size="sm"
+            variant="ghost"
             className={styles.backTopBtn}
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           >
             <ArrowUp size={13} />
             返回顶部
-          </button>
+          </Button>
         </aside>
       </div>
 
-      {/* ⌘K 快速检索弹窗（完全由本库 Dialog + Input 原子构建） */}
+      {/* ⌘K 快速检索弹窗（完全由本库 Dialog + Input + Empty + Tag 自举构建） */}
       <Dialog open={searchOpen} onOpenChange={setSearchOpen}>
         <DialogBackdrop />
         <DialogContent size="md">
           <DialogHeader>
             <DialogTitle>快速检索文档</DialogTitle>
             <DialogDescription>
-              输入中文名、英文导出名或交互动词（如 button、拉断、dialog）
+              输入中文名、英文导出名或交互动词（如 button、拉断、mention）
             </DialogDescription>
           </DialogHeader>
 
@@ -317,9 +355,11 @@ export function DocsLayout({
 
           <div className={styles.searchResults}>
             {filteredPages.length === 0 ? (
-              <Text size="ui" tone="muted" style={{ padding: "12px 4px" }}>
-                没有找到与「{query}」匹配的组件或指南。
-              </Text>
+              <Empty
+                size="sm"
+                title="未找到匹配文档"
+                description={`没有找到与「${query}」相关的组件或指南，换个关键词试试。`}
+              />
             ) : (
               filteredPages.map((item) => (
                 <button
@@ -335,7 +375,9 @@ export function DocsLayout({
                     </span>
                   </div>
                   {item.exportName && (
-                    <span className={styles.navPill}>{item.exportName}</span>
+                    <Tag size="sm" tone="neutral" className={styles.navTag}>
+                      {item.exportName}
+                    </Tag>
                   )}
                 </button>
               ))

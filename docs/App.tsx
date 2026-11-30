@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { ToastRegion } from "../src/primitives/toast";
+import { GlassToastRegion } from "../src/glass/toast";
 import { DocPageView } from "./components/DocPageView";
 import { DocsLayout } from "./components/DocsLayout";
 import { PAGES, pageBySlug } from "./data/content";
@@ -81,7 +81,8 @@ export function DocsApp() {
       >
         <DocPageView key={page.slug} page={page} onNavigate={navigate} />
       </DocsLayout>
-      <ToastRegion />
+      {/* 全局通知采用本库 macOS 27 液态玻璃通知栈自举 */}
+      <GlassToastRegion side="top" align="center" />
     </>
   );
 }

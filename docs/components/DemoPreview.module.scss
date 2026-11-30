@@ -12,47 +12,9 @@
   justify-content: space-between;
   gap: 8px;
   min-height: 44px;
-  padding: 6px 10px;
+  padding: 7px 10px;
   border-bottom: 1px solid var(--lg-border);
   background: color-mix(in srgb, var(--lg-muted) 55%, var(--lg-surface));
-}
-
-.tabs {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 2px;
-  border-radius: 9px;
-  background: var(--lg-well);
-}
-
-.tabBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 28px;
-  padding: 0 11px;
-  border: 0;
-  border-radius: 7px;
-  background: transparent;
-  color: var(--lg-fg-muted);
-  font-family: var(--lg-font-sans);
-  font-size: var(--lg-text-caption);
-  font-weight: 500;
-  cursor: pointer;
-  transition:
-    background-color 140ms var(--lg-ease-out),
-    color 140ms var(--lg-ease-out);
-
-  &:hover {
-    color: var(--lg-fg);
-  }
-}
-
-.tabActive {
-  background: var(--lg-surface);
-  color: var(--lg-fg);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
 }
 
 .rightTools {
@@ -61,59 +23,25 @@
   gap: 8px;
 }
 
-.backdropSwitch {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 2px;
-  border-radius: 8px;
-  background: var(--lg-well);
-}
-
-.bgBtn {
-  height: 24px;
-  padding: 0 8px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--lg-fg-muted);
-  font-family: var(--lg-font-sans);
-  font-size: var(--lg-text-micro);
-  font-weight: 500;
-  cursor: pointer;
-  transition:
-    background-color 140ms var(--lg-ease-out),
-    color 140ms var(--lg-ease-out);
-
-  &:hover {
-    color: var(--lg-fg);
-  }
-}
-
-.bgActive {
-  background: var(--lg-surface);
-  color: var(--lg-fg);
-}
-
 .hidden {
   display: none;
 }
 
-/* 交互舞台区：与 Playground 一致的现代画廊灰 + 可选色彩折射背景 */
+/* 交互舞台区：实时流体画布 / 光学排版网格 / 纯净中性灰 */
 .stage {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 280px;
-  padding: 40px 28px;
+  min-height: 296px;
+  padding: 42px 28px;
   background: var(--lg-stage);
   overflow: hidden;
 }
 
 .stageTall {
-  min-height: 340px;
+  min-height: 356px;
   overflow: visible;
 }
 
@@ -121,48 +49,26 @@
   background: color-mix(in srgb, var(--lg-muted) 45%, var(--lg-bg));
 }
 
-.backdropOrbs {
+.stageWords {
+  background-color: var(--lg-stage);
+  background-image:
+    linear-gradient(to right, rgb(0 0 0 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(0 0 0 / 0.045) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+:global([data-theme="dark"]) .stageWords {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.055) 1px, transparent 1px);
+}
+
+.backdropFluid {
   pointer-events: none;
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 26px;
   overflow: hidden;
-}
-
-.orbCoral {
-  width: 136px;
-  height: 136px;
-  border-radius: 9999px;
-  background: #ff6b4a;
-  flex-shrink: 0;
-}
-
-.orbSky {
-  width: 162px;
-  height: 102px;
-  border-radius: 32px;
-  background: #2f89ff;
-  flex-shrink: 0;
-}
-
-.orbMint {
-  width: 124px;
-  height: 124px;
-  border-radius: 26px;
-  background: #16b877;
-  flex-shrink: 0;
-}
-
-.orbAmber {
-  width: 148px;
-  height: 82px;
-  border-radius: 9999px;
-  background: #f59e0b;
-  flex-shrink: 0;
 }
 
 .backdropWords {
@@ -173,17 +79,35 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  font-size: clamp(2rem, 5vw, 3.2rem);
+  gap: 8px;
+  font-size: clamp(2rem, 5vw, 3.3rem);
   font-weight: 800;
   letter-spacing: -0.04em;
   line-height: 1;
-  color: rgb(11 11 12 / 0.13);
+  color: rgb(11 11 12 / 0.16);
   user-select: none;
 }
 
+.wordAccent {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: color-mix(in srgb, var(--lg-brand) 58%, transparent);
+}
+
+.wordSub {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: rgb(11 11 12 / 0.2);
+}
+
 :global([data-theme="dark"]) .backdropWords {
-  color: rgb(255 255 255 / 0.13);
+  color: rgb(255 255 255 / 0.16);
+}
+
+:global([data-theme="dark"]) .wordSub {
+  color: rgb(255 255 255 / 0.22);
 }
 
 .stageInner {

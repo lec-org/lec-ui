@@ -49,17 +49,38 @@
   .edgeHard::after {
     content: "";
     position: absolute;
-    inset-inline: 12px;
+    inset-inline: 22px;
     top: 100%;
     pointer-events: none;
     z-index: -1;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000 12%,
+      #000 88%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000 12%,
+      #000 88%,
+      transparent 100%
+    );
+  }
+
+  .attached.edgeSoft::after,
+  .attached.edgeHard::after {
+    inset-inline: 0;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 
   .edgeSoft::after {
-    height: 18px;
+    height: 16px;
     background: linear-gradient(
       to bottom,
-      color-mix(in srgb, var(--lg-bg) 76%, transparent),
+      color-mix(in srgb, var(--lg-bg) 68%, transparent),
       transparent
     );
   }
@@ -166,8 +187,10 @@
       flex-shrink: 0;
     }
 
-    &:hover:not(:disabled) {
-      background: color-mix(in srgb, currentColor 9%, transparent);
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled) {
+        background: color-mix(in srgb, currentColor 9%, transparent);
+      }
     }
 
     &[data-active] {

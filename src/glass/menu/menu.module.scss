@@ -97,7 +97,7 @@
   }
 
   .surface[data-glass-tone="dark"] .row[data-destructive] {
-    color: #f87171;
+    color: color-mix(in srgb, var(--lg-danger, #c62938) 68%, #ffffff);
   }
 
   .indicator {

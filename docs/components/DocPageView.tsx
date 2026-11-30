@@ -1,5 +1,10 @@
 import { ArrowLeft, ArrowRight, Check, FileText, Minus } from "lucide-react";
 import { useState, type ReactNode } from "react";
+import { Button } from "../../src/primitives/button";
+import { Callout } from "../../src/primitives/callout";
+import { Card } from "../../src/primitives/card";
+import { SegmentedControl } from "../../src/primitives/segmented-control";
+import { Separator } from "../../src/primitives/separator";
 import {
   Table,
   TableBody,
@@ -9,6 +14,7 @@ import {
   TableHeader,
   TableRow,
 } from "../../src/primitives/table";
+import { Tag } from "../../src/primitives/tag";
 import { toast } from "../../src/primitives/toast";
 import { Code, Heading } from "../../src/primitives/typography";
 import { cx } from "../../src/utils/cx";
@@ -22,6 +28,7 @@ import {
 } from "../data/content";
 import { DEMOS } from "../demos";
 import { CodeBlock } from "./CodeBlock";
+import { ColorPillsBackdrop } from "./ColorPillsBackdrop";
 import { DemoPreview } from "./DemoPreview";
 import styles from "./DocPageView.module.scss";
 
@@ -50,7 +57,7 @@ function InlineText({ text }: { text: string }) {
 /** 需要占满整行的宽幅演示组件（卡片双栏、工具栏、表格等） */
 const WIDE_SLUGS = new Set(["button", "card", "toolbar", "table"]);
 
-/** 介绍页可交互组件实时 Bento 画廊：每个瓦片内直接运行真实组件 Demo，底部栏跳转详情页 */
+/** 介绍页可交互组件实时 Bento 画廊：筛选项与角标均由本库 SegmentedControl / Tag 自举 */
 function ComponentCatalog({ onNavigate }: { onNavigate: (slug: string) => void }) {
   const [filter, setFilter] = useState<"all" | "glass" | "primitives">("all");
   const list =
@@ -65,7 +72,6 @@ function ComponentCatalog({ onNavigate }: { onNavigate: (slug: string) => void }
   let colOffset = 0;
   for (let i = 0; i < spans.length; i++) {
     if (spans[i]) {
-      // 如果前一个半宽瓦片独自占了一行的左半边，把它也撑满避免留空
       if (colOffset === 1 && i > 0) {
         spans[i - 1] = true;
       }
@@ -81,30 +87,24 @@ function ComponentCatalog({ onNavigate }: { onNavigate: (slug: string) => void }
   return (
     <div className={styles.catalogWrap}>
       <div className={styles.catalogFilter}>
-        <button
-          type="button"
-          className={cx(styles.filterBtn, filter === "all" && styles.filterActive)}
-          onClick={() => setFilter("all")}
-        >
-          全部原子（{GLASS_PAGES.length + PRIMITIVE_PAGES.length}）
-        </button>
-        <button
-          type="button"
-          className={cx(styles.filterBtn, filter === "glass" && styles.filterActive)}
-          onClick={() => setFilter("glass")}
-        >
-          液态玻璃（{GLASS_PAGES.length}）
-        </button>
-        <button
-          type="button"
-          className={cx(
-            styles.filterBtn,
-            filter === "primitives" && styles.filterActive,
-          )}
-          onClick={() => setFilter("primitives")}
-        >
-          基础无玻璃（{PRIMITIVE_PAGES.length}）
-        </button>
+        <SegmentedControl<"all" | "glass" | "primitives">
+          aria-label="按层级筛选组件"
+          size="md"
+          shape="pill"
+          value={filter}
+          onValueChange={setFilter}
+          options={[
+            {
+              value: "all",
+              label: `全部原子（${GLASS_PAGES.length + PRIMITIVE_PAGES.length}）`,
+            },
+            { value: "glass", label: `液态玻璃（${GLASS_PAGES.length}）` },
+            {
+              value: "primitives",
+              label: `基础无玻璃（${PRIMITIVE_PAGES.length}）`,
+            },
+          ]}
+        />
       </div>
 
       <div className={styles.catalogGrid}>
@@ -123,13 +123,13 @@ function ComponentCatalog({ onNavigate }: { onNavigate: (slug: string) => void }
                 isWide && styles.tileWide,
               )}
             >
-              <div className={styles.tileStage}>
+              <div
+                className={styles.tileStage}
+                data-glass-live={backdrop === "orbs" ? "" : undefined}
+              >
                 {backdrop === "orbs" && (
                   <div className={styles.tileOrbs} aria-hidden="true">
-                    <div className={styles.tileOrbCoral} />
-                    <div className={styles.tileOrbSky} />
-                    <div className={styles.tileOrbMint} />
-                    {isWide && <div className={styles.tileOrbAmber} />}
+                    <ColorPillsBackdrop compact />
                   </div>
                 )}
                 {backdrop === "words" && (
@@ -155,9 +155,12 @@ function ComponentCatalog({ onNavigate }: { onNavigate: (slug: string) => void }
                 <span className={styles.tileMeta}>
                   <span className={styles.tileTitleRow}>
                     <span className={styles.tileTitle}>{item.title}</span>
-                    <span className={styles.verbChip}>
+                    <Tag
+                      size="sm"
+                      tone={item.group === "glass" ? "brand" : "neutral"}
+                    >
                       {item.verb ?? item.tag ?? "原子"}
-                    </span>
+                    </Tag>
                   </span>
                   <span className={styles.tileDesc}>{item.signature}</span>
                 </span>
@@ -203,9 +206,9 @@ function renderBlock(
       );
     case "note":
       return (
-        <p key={index} className={styles.note}>
+        <Callout key={index} tone="info">
           <InlineText text={block.text} />
-        </p>
+        </Callout>
       );
     case "code":
       return <CodeBlock key={index} code={block.code} title={block.title} />;
@@ -222,8 +225,7 @@ function renderBlock(
     case "when":
       return (
         <div key={index} className={styles.whenGrid}>
-          <div className={styles.whenCol}>
-            <p className={styles.whenTitle}>适用场景</p>
+          <Card title="适用场景" padding="md">
             <ul className={styles.whenList}>
               {block.use.map((u, i) => (
                 <li key={i} className={styles.whenItem}>
@@ -234,9 +236,8 @@ function renderBlock(
                 </li>
               ))}
             </ul>
-          </div>
-          <div className={styles.whenCol}>
-            <p className={styles.whenTitle}>不建议使用</p>
+          </Card>
+          <Card title="不建议使用" padding="md">
             <ul className={styles.whenList}>
               {block.avoid.map((a, i) => (
                 <li key={i} className={styles.whenItem}>
@@ -247,7 +248,7 @@ function renderBlock(
                 </li>
               ))}
             </ul>
-          </div>
+          </Card>
         </div>
       );
     case "demo":
@@ -324,7 +325,7 @@ export type DocPageViewProps = {
   onNavigate: (slug: string) => void;
 };
 
-/** 渲染单篇文档正文（头部元数据、Hero 预览、结构化块与页底翻页） */
+/** 渲染单篇文档正文（头部元数据、Hero 预览、结构化块与页底翻页，全量由本库原语自举） */
 export function DocPageView({ page, onNavigate }: DocPageViewProps) {
   const { prev, next } = adjacentPages(page.slug);
   const groupText =
@@ -350,19 +351,26 @@ export function DocPageView({ page, onNavigate }: DocPageViewProps) {
       <div className={styles.topMeta}>
         <div className={styles.metaLeft}>
           <span className={styles.groupLabel}>{groupText}</span>
-          {page.verb && <span className={styles.verbChip}>{page.verb}</span>}
-          {page.tag && <span className={styles.verbChip}>{page.tag}</span>}
+          {page.verb && (
+            <Tag size="sm" tone="brand">
+              {page.verb}
+            </Tag>
+          )}
+          {page.tag && (
+            <Tag
+              size="sm"
+              tone={page.tag === "零 Three" ? "success" : "neutral"}
+            >
+              {page.tag}
+            </Tag>
+          )}
           {page.exportName && <Code>{page.exportName}</Code>}
         </div>
 
-        <button
-          type="button"
-          className={styles.copyMdBtn}
-          onClick={handleCopyMarkdown}
-        >
+        <Button size="sm" variant="secondary" onClick={handleCopyMarkdown}>
           <FileText size={13} />
           复制 Markdown
-        </button>
+        </Button>
       </div>
 
       <div className={styles.headerBlock}>
@@ -385,21 +393,25 @@ export function DocPageView({ page, onNavigate }: DocPageViewProps) {
 
       {page.blocks.map((block, idx) => renderBlock(block, idx, onNavigate))}
 
+      <Separator className={styles.pagerSep} />
+
       <nav className={styles.pager} aria-label="上下篇文档">
         {prev ? (
           <a
             href={`/docs/${prev.slug}`}
-            className={styles.pagerCard}
+            className={styles.pagerLink}
             onClick={(e) => {
               e.preventDefault();
               onNavigate(prev.slug);
             }}
           >
-            <span className={styles.pagerHint}>
-              <ArrowLeft size={12} />
-              上一篇
-            </span>
-            <span className={styles.pagerTitle}>{prev.title}</span>
+            <Card interactive padding="sm" className={styles.pagerCard}>
+              <span className={styles.pagerHint}>
+                <ArrowLeft size={12} />
+                上一篇
+              </span>
+              <span className={styles.pagerTitle}>{prev.title}</span>
+            </Card>
           </a>
         ) : (
           <div />
@@ -408,17 +420,23 @@ export function DocPageView({ page, onNavigate }: DocPageViewProps) {
         {next ? (
           <a
             href={`/docs/${next.slug}`}
-            className={cx(styles.pagerCard, styles.pagerNext)}
+            className={styles.pagerLink}
             onClick={(e) => {
               e.preventDefault();
               onNavigate(next.slug);
             }}
           >
-            <span className={styles.pagerHint}>
-              下一篇
-              <ArrowRight size={12} />
-            </span>
-            <span className={styles.pagerTitle}>{next.title}</span>
+            <Card
+              interactive
+              padding="sm"
+              className={cx(styles.pagerCard, styles.pagerNext)}
+            >
+              <span className={styles.pagerHint}>
+                下一篇
+                <ArrowRight size={12} />
+              </span>
+              <span className={styles.pagerTitle}>{next.title}</span>
+            </Card>
           </a>
         ) : (
           <div />

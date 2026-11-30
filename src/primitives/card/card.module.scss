@@ -1,0 +1,139 @@
+@use "../../styles/mixins" as mixins;
+
+@layer lg.components {
+  /* ===== macOS 27 内容区无玻璃卡片原语（与 Liquid Glass 壳层清晰分层） ===== */
+  .root {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-sizing: border-box;
+    padding: var(--lg-card-pad, 18px);
+    border: 1px solid var(--lg-border);
+    border-radius: 16px;
+    background: var(--lg-surface);
+    box-shadow:
+      inset 0 1px 0 var(--lg-surface-highlight, transparent),
+      0 1px 2px rgb(0 0 0 / 0.03),
+      0 6px 20px rgb(0 0 0 / 0.035);
+    color: var(--lg-fg);
+    font-family: var(--lg-font-sans);
+    transition:
+      border-color 160ms var(--lg-ease-out),
+      box-shadow 180ms var(--lg-ease-out),
+      transform 180ms var(--lg-ease-out);
+  }
+
+  .elevated {
+    background: var(--lg-surface-elevated, var(--lg-surface));
+    box-shadow:
+      inset 0 1px 0 var(--lg-surface-highlight, transparent),
+      0 10px 28px rgb(0 0 0 / 0.07),
+      0 2px 6px rgb(0 0 0 / 0.04);
+  }
+
+  .muted {
+    background: var(--lg-muted);
+    box-shadow: none;
+  }
+
+  .interactive {
+    @include mixins.focus-ring;
+
+    cursor: pointer;
+    user-select: none;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        border-color: var(--lg-border-strong);
+        box-shadow:
+          inset 0 1px 0 var(--lg-surface-highlight, transparent),
+          0 14px 32px rgb(0 0 0 / 0.085),
+          0 2px 6px rgb(0 0 0 / 0.045);
+        transform: translateY(-2px);
+      }
+    }
+
+    &:active {
+      transform: translateY(0) scale(0.986);
+      transition-duration: 95ms;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &:hover,
+      &:active {
+        transform: none;
+      }
+    }
+  }
+
+  .padSm {
+    --lg-card-pad: 14px;
+    gap: 10px;
+  }
+
+  .padMd {
+    --lg-card-pad: 18px;
+  }
+
+  .padLg {
+    --lg-card-pad: 22px;
+    gap: 14px;
+  }
+
+  .padNone {
+    --lg-card-pad: 0px;
+    gap: 0;
+  }
+
+  .header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .headerMain {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .title {
+    margin: 0;
+    color: var(--lg-fg);
+    font-size: var(--lg-text-body-sm);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.35;
+  }
+
+  .description {
+    margin: 0;
+    color: var(--lg-fg-muted);
+    font-size: var(--lg-text-caption);
+    line-height: 1.45;
+  }
+
+  .action {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .content {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--lg-border);
+  }
+}

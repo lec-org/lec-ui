@@ -32,8 +32,14 @@
 
     @include mixins.focus-ring;
 
-    &:hover:not(:disabled) {
-      color: var(--lg-fg, #0b0b0c);
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled) {
+        color: var(--lg-fg, #0b0b0c);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
     }
 
     &[data-checked],
