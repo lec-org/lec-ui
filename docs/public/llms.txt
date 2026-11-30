@@ -1,6 +1,6 @@
 # @lec-space/ui
 
-> LEC 平台统一 UI 组件库（Apple HIG · macOS 27）：19 组单共享原生 WebGL2 液态玻璃交互原子（`/glass`）+ 17 组零 WebGL 内容区无玻璃原语（`/primitives`），零 Tailwind，零 Three.js。
+> LEC 平台统一 UI 组件库（Apple HIG · macOS 27）：21 组单共享原生 WebGL2 液态玻璃交互原子（`/glass`）+ 25 组零 WebGL 内容区无玻璃原语（`/primitives`），零 Tailwind，零 Three.js。
 
 - 样式引入：`import "@lec-space/ui/styles";`
 - 按层导入：`import { GlassDock } from "@lec-space/ui/glass";` / `import { SegmentedControl } from "@lec-space/ui/primitives";`
@@ -9,13 +9,13 @@
 
 ## 开始使用（架构、HIG 规范与接入）
 
-- [介绍与组件总览](/docs/introduction): LEC 平台统一 UI 组件库：19 个单共享 WebGL2 液态玻璃交互原子 + 17 组零 WebGL 内容区基础原语。
+- [介绍与组件总览](/docs/introduction): LEC 平台统一 UI 组件库：21 个单共享 WebGL2 液态玻璃交互原子 + 25 组零 WebGL 内容区基础原语。
 - [安装与按需导入](/docs/installation): 一条命令安装，一次引入全局 Token，支持按层级汇总或单组件子路径精确按需加载。
 - [设计原则与 AI 指南](/docs/design-principles): 克制使用玻璃、严守性能红线，并同步生成 llms.txt 供 AI 编程工具准确调用。
 - [视觉与组件规范（macOS HIG）](/docs/visual-spec): 对标 Apple HIG（macOS）的材质分层、颜色、深色模式、排印、同心圆角、图标、图片与组件状态契约。
 - [动画与物理规范（Fluid Motion）](/docs/motion-spec): 基于 Apple Fluid Interfaces 的零延迟响应、全程可打断、物理弹簧参数、橡胶筋边界与无障碍降级规范。
 
-## 液态玻璃（19 个 WebGL2 光学原子与壳层）
+## 液态玻璃（21 组 WebGL2 光学原子与壳层）
 
 - [Button 按钮](/docs/button) [`@lec-space/ui/button`]: 按下时产生橡胶筋形变与近距液桥融合的透明/有色玻璃按钮。
 - [ActionButton 动作按钮](/docs/action-button) [`@lec-space/ui/action-button`]: 末端箭头液滴在点击时融回主体，依次演绎加载与成功对勾。
@@ -36,8 +36,10 @@
 - [Sidebar 悬浮侧边栏](/docs/sidebar) [`@lec-space/ui/sidebar`]: 对标 macOS 27 Sidebars - Composed：圆角独立悬浮玻璃侧栏、分组折叠与窄栏模式。
 - [Dock 悬浮停靠栏](/docs/dock) [`@lec-space/ui/dock`]: 对标 macOS 27 Dock：共享 WebGL2 玻璃底座 + 指针余弦近距波纹放大 + 运行状态点。
 - [GlassToast 液态通知](/docs/glass-toast) [`@lec-space/ui/glass-toast`]: 对标 macOS 27 Liquid Glass - Notification：液态玻璃质感堆栈通知，与无玻璃 toast() 共用同一命令式 API。
+- [GlassCombobox 液态搜索选择](/docs/glass-combobox) [`@lec-space/ui/glass-combobox`]: 共享 WebGL2 液态拉伸引擎（Stretch）：搜索胶囊拉出液态脖颈、扯断回弹并逐项交错浮现选项。
+- [GlassMention 液态提及](/docs/glass-mention) [`@lec-space/ui/glass-mention`]: 共享 WebGL2 液态玻璃 `@提及` 胶囊（GlassMention / GlassMentionGroup）与玻璃光标跟随富输入框（GlassMentionInput）。
 
-## 基础原子（17 组 macOS 27 无玻璃原子）
+## 基础原子（25 组 macOS 27 无玻璃原子）
 
 - [Input / Textarea 输入框](/docs/input) [`@lec-space/ui/input`]: 纯净高对比单行/多行文本输入原子，支持前后缀组合、一键清空与自适应增高。
 - [Field 表单字段](/docs/field) [`@lec-space/ui/field`]: 自动串联 Label、Control、Description 与 Error 的无障碍表单容器。
@@ -56,3 +58,11 @@
 - [Stepper 数值步进器](/docs/stepper) [`@lec-space/ui/stepper`]: 完整覆盖 macOS 27 三种 Stepper 形态（内嵌 Inside / 外置 Outside / 独立 Standalone）。
 - [GroupBox / FormRow 设置盒](/docs/group-box) [`@lec-space/ui/group-box`]: macOS 27 系统设置标志性圆角分组盒与左右对齐设置行，自动绘制内缩发丝分割线。
 - [Alert 确认警告框](/docs/alert) [`@lec-space/ui/alert`]: 对标 macOS 27 居中紧凑确认弹窗：48px 图标位 + 居中标题文案 + 竖向/并排确认动作。
+- [Card 内容卡片](/docs/plain-card) [`@lec-space/ui/plain-card`]: 内容区无玻璃卡片原语：默认 / 浮起 / 浅灰三档表面，支持快捷头部与可点击微抬反馈。
+- [Tag 标签与筛选胶囊](/docs/tag) [`@lec-space/ui/tag`]: 零 WebGL 语义状态胶囊与可点选 Filter Chips：6 种语义色、3 种形态与可关闭/筛选模式。
+- [Callout 页内提示横幅](/docs/callout) [`@lec-space/ui/callout`]: 页内常驻状态反馈条（替代旧版内联 Message）：5 种语义色、默认状态图标、操作槽与可关闭。
+- [Empty 空状态](/docs/empty) [`@lec-space/ui/empty`]: 轻量空数据占位原语：图标 + 标题 + 引导文案 + 行动按钮，支持卡片紧凑与整页三档密度。
+- [Combobox 可搜索选择](/docs/combobox) [`@lec-space/ui/combobox`]: 基于 @ui-sdk/react/combobox：即时输入过滤、匹配字 <mark> 高亮、键盘导航、清空与多选 Chips。
+- [Statistic 指标数值](/docs/statistic) [`@lec-space/ui/statistic`]: 看板核心数字展示原语：tabular-nums 等宽排印、前后缀单位、涨跌趋势胶囊与进度条插槽。
+- [Pagination 分页器](/docs/pagination) [`@lec-space/ui/pagination`]: 基于 @ui-sdk/react/pagination：固定槽位长度防跳动、省略号折叠、链接/按钮双模式。
+- [Mention 提及与 @ 输入](/docs/mention) [`@lec-space/ui/mention`]: 涵盖 `@提及` 语义胶囊（Mention / MentionGroup）与 `@` / `#` 触发的原子富文本输入框（MentionInput）。

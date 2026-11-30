@@ -139,7 +139,11 @@ export function GlassBadge({
               const now = performance.now();
               const W = back.canvas.width;
               const H = back.canvas.height;
-              if (snap.stale || now - snap.at > 500) {
+              const scopedLive = host.closest<HTMLElement>("[data-glass-live]");
+              const liveBg = Boolean(
+                scopedLive && scopedLive.getAttribute("data-glass-live") !== "false",
+              );
+              if (snap.stale || now - snap.at > (liveBg ? 32 : 500)) {
                 snap.stale = false;
                 snap.at = now;
                 const sw = Math.max(1, Math.round(W / 4));
@@ -221,6 +225,12 @@ export function GlassBadge({
               ? undefined
               : {
                   height: h,
+                  live: Boolean(
+                    host.closest<HTMLElement>("[data-glass-live]") &&
+                      host
+                        .closest<HTMLElement>("[data-glass-live]")
+                        ?.getAttribute("data-glass-live") !== "false",
+                  ),
                   paint: (around, reach) => {
                     drawAround(
                       around,

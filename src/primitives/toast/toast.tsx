@@ -18,7 +18,7 @@ function ToastStatusIcon({ type }: { type?: ToastType }) {
   if (type === "success") {
     return (
       <span className={styles.icon} aria-hidden="true">
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <circle cx="8" cy="8" r="6.5" stroke="currentColor" strokeWidth="1.5" />
           <path
             d="M5.2 8.2l1.9 1.9 3.8-4"
@@ -34,7 +34,7 @@ function ToastStatusIcon({ type }: { type?: ToastType }) {
   if (type === "error") {
     return (
       <span className={styles.icon} aria-hidden="true">
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <circle cx="8" cy="8" r="6.5" stroke="currentColor" strokeWidth="1.5" />
           <path
             d="M5.8 5.8l4.4 4.4M10.2 5.8l-4.4 4.4"
@@ -49,7 +49,7 @@ function ToastStatusIcon({ type }: { type?: ToastType }) {
   if (type === "warning") {
     return (
       <span className={styles.icon} aria-hidden="true">
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <path
             d="M8 2.4L14 13H2L8 2.4z"
             stroke="currentColor"
@@ -69,7 +69,7 @@ function ToastStatusIcon({ type }: { type?: ToastType }) {
   if (type === "info") {
     return (
       <span className={styles.icon} aria-hidden="true">
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <circle cx="8" cy="8" r="6.5" stroke="currentColor" strokeWidth="1.5" />
           <path
             d="M8 7.2v3.6M8 5.2v.2"
@@ -89,6 +89,7 @@ function ToastStatusIcon({ type }: { type?: ToastType }) {
           height="16"
           viewBox="0 0 16 16"
           fill="none"
+          aria-hidden="true"
           className={styles.spinner}
         >
           <circle

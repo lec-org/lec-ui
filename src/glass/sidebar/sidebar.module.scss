@@ -98,8 +98,10 @@
   .groupCollapsible {
     cursor: pointer;
 
-    &:hover {
-      opacity: 0.85;
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        opacity: 0.85;
+      }
     }
   }
 
@@ -166,9 +168,11 @@
     user-select: none;
     opacity: 0.82;
 
-    &:hover:not(:disabled) {
-      opacity: 1;
-      background: color-mix(in srgb, currentColor 7%, transparent);
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled) {
+        opacity: 1;
+        background: color-mix(in srgb, currentColor 7%, transparent);
+      }
     }
 
     &[data-active] {

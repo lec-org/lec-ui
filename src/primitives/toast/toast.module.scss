@@ -245,6 +245,7 @@
 
   .action {
     @include mixins.focus-ring;
+    @include mixins.pressable;
 
     display: inline-flex;
     align-items: center;
@@ -261,8 +262,10 @@
     text-decoration: none;
     cursor: pointer;
 
-    &:hover {
-      opacity: 0.9;
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        opacity: 0.9;
+      }
     }
   }
 
@@ -283,11 +286,25 @@
     cursor: pointer;
     transition:
       background-color 140ms var(--lg-ease-out),
-      color 140ms var(--lg-ease-out);
+      color 140ms var(--lg-ease-out),
+      scale 180ms var(--lg-ease-spring);
 
-    &:hover {
-      background: var(--lg-well);
-      color: var(--lg-fg);
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: var(--lg-well);
+        color: var(--lg-fg);
+      }
+    }
+
+    &:active {
+      scale: 0.86;
+      transition-duration: 80ms;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &:active {
+        scale: 1;
+      }
     }
   }
 }

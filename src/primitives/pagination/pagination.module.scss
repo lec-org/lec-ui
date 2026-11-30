@@ -1,0 +1,190 @@
+@use "../../styles/mixins" as mixins;
+
+@layer lg.components {
+  /* ===== 分页导航原语（Pagination，平滑滑动当前页指示块 + 轻触按压回弹） ===== */
+  .root {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--lg-font-sans);
+  }
+
+  .listWrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* 滑动当前页微立体白块：首帧就位不飞入，切页沿 --lg-ease-drawer 平滑滑行 */
+  .indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    box-sizing: border-box;
+    width: 0;
+    height: var(--lg-pg-size, 30px);
+    border: 1px solid var(--lg-border-strong);
+    border-radius: var(--lg-radius-sm);
+    background: var(--lg-surface-elevated, var(--lg-surface));
+    box-shadow:
+      inset 0 0.5px 0 var(--lg-surface-highlight, rgb(255 255 255 / 0.85)),
+      0 1px 3px rgb(0 0 0 / 0.09),
+      0 0.5px 1px rgb(0 0 0 / 0.05);
+    pointer-events: none;
+    opacity: 0;
+    will-change: transform, width;
+    transition: opacity 120ms var(--lg-ease-out);
+
+    &[data-visible] {
+      opacity: 1;
+    }
+
+    &[data-ready] {
+      transition:
+        transform 260ms var(--lg-ease-drawer),
+        width 260ms var(--lg-ease-drawer),
+        opacity 120ms var(--lg-ease-out);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none !important;
+    }
+  }
+
+  .list {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .item {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .btn {
+    @include mixins.focus-ring;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    box-sizing: border-box;
+    min-width: var(--lg-pg-size, 30px);
+    height: var(--lg-pg-size, 30px);
+    padding: 0 8px;
+    border: 1px solid transparent;
+    border-radius: var(--lg-radius-sm);
+    background: transparent;
+    color: var(--lg-fg-muted);
+    font-family: inherit;
+    font-size: var(--lg-pg-fs, var(--lg-text-ui));
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color 140ms var(--lg-ease-out),
+      border-color 140ms var(--lg-ease-out),
+      color 140ms var(--lg-ease-out),
+      scale 110ms var(--lg-ease-out);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not([aria-disabled="true"], [data-disabled], [aria-current="page"], [data-current]) {
+        background: var(--lg-well);
+        color: var(--lg-fg);
+      }
+    }
+
+    &:active:not([aria-disabled="true"], [data-disabled]) {
+      scale: 0.92;
+    }
+
+    &[aria-current="page"],
+    &[data-current] {
+      border-color: var(--lg-border-strong);
+      background: var(--lg-surface-elevated, var(--lg-surface));
+      color: var(--lg-fg);
+      font-weight: 600;
+      box-shadow:
+        inset 0 0.5px 0 var(--lg-surface-highlight, transparent),
+        0 1px 2px rgb(0 0 0 / 0.06);
+    }
+
+    &[aria-disabled="true"],
+    &[data-disabled] {
+      opacity: 0.36;
+      cursor: not-allowed;
+    }
+
+    svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      transition: transform 160ms var(--lg-ease-out);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &:active:not([aria-disabled="true"], [data-disabled]) {
+        scale: 1;
+      }
+
+      svg {
+        transition: none;
+      }
+    }
+  }
+
+  /* 当由滑动指示块承接当前页外观时，按钮本体保持透明，避免双重边框叠影 */
+  .listWrap[data-indicator] .btn:is([aria-current="page"], [data-current]) {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  /* 翻页方向箭头轻推提示（仅精确指针悬停生效） */
+  @media (hover: hover) and (pointer: fine) {
+    .navPrev:hover:not([aria-disabled="true"], [data-disabled]) svg {
+      transform: translateX(-1.5px);
+    }
+
+    .navNext:hover:not([aria-disabled="true"], [data-disabled]) svg {
+      transform: translateX(1.5px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .navPrev:hover svg,
+    .navNext:hover svg {
+      transform: none;
+    }
+  }
+
+  .sm {
+    --lg-pg-size: 26px;
+    --lg-pg-fs: var(--lg-text-caption);
+  }
+
+  .md {
+    --lg-pg-size: 30px;
+    --lg-pg-fs: var(--lg-text-ui);
+  }
+
+  .ellipsis {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--lg-pg-size, 30px);
+    height: var(--lg-pg-size, 30px);
+    color: var(--lg-fg-faint);
+    font-size: var(--lg-pg-fs, var(--lg-text-ui));
+    user-select: none;
+  }
+}

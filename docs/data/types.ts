@@ -18,7 +18,7 @@ export type PropRow = {
   description: string;
 };
 
-/** 舞台背景预设：影响 Demo 预览区的默认衬底 */
+/** 舞台背景预设：影响 Demo 预览区的默认衬底（orbs 对应双向滑动彩色胶囊色块） */
 export type StageBackdrop = "orbs" | "words" | "neutral";
 
 /** 文档内容块联合类型 */
@@ -80,6 +80,6 @@ export const DOC_GROUPS: ReadonlyArray<{
   subtitle: string;
 }> = [
   { id: "start", title: "开始使用", subtitle: "架构、HIG 规范与接入" },
-  { id: "glass", title: "液态玻璃", subtitle: "19 个 WebGL2 光学原子与壳层" },
-  { id: "primitives", title: "基础原子", subtitle: "17 组 macOS 27 无玻璃原子" },
+  { id: "glass", title: "液态玻璃", subtitle: "21 组 WebGL2 光学原子与壳层" },
+  { id: "primitives", title: "基础原子", subtitle: "25 组 macOS 27 无玻璃原子" },
 ];

@@ -82,4 +82,12 @@
   .dotError {
     background: var(--lg-danger);
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .body,
+    .actions,
+    .dot {
+      transition: none;
+    }
+  }
 }

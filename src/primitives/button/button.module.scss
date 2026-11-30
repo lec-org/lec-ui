@@ -35,8 +35,10 @@
       flex-shrink: 0;
     }
 
-    &:hover:not(:disabled, [data-disabled]) {
-      background: color-mix(in srgb, var(--lg-muted) 65%, var(--lg-surface));
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled, [data-disabled]) {
+        background: color-mix(in srgb, var(--lg-muted) 65%, var(--lg-surface));
+      }
     }
 
     &:disabled,
@@ -88,8 +90,10 @@
       0 1px 2px color-mix(in srgb, var(--lg-brand) 32%, transparent);
     color: #ffffff;
 
-    &:hover:not(:disabled, [data-disabled]) {
-      background: color-mix(in srgb, var(--lg-brand) 90%, #000);
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled, [data-disabled]) {
+        background: color-mix(in srgb, var(--lg-brand) 90%, #000);
+      }
     }
   }
 
@@ -98,8 +102,10 @@
     background: var(--lg-well);
     box-shadow: none;
 
-    &:hover:not(:disabled, [data-disabled]) {
-      background: color-mix(in srgb, var(--lg-fg) 10%, transparent);
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled, [data-disabled]) {
+        background: color-mix(in srgb, var(--lg-fg) 10%, transparent);
+      }
     }
   }
 
@@ -109,8 +115,10 @@
     box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.25);
     color: #ffffff;
 
-    &:hover:not(:disabled, [data-disabled]) {
-      background: color-mix(in srgb, var(--lg-danger) 88%, #000);
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled, [data-disabled]) {
+        background: color-mix(in srgb, var(--lg-danger) 88%, #000);
+      }
     }
   }
 
@@ -119,8 +127,10 @@
     background: transparent;
     box-shadow: none;
 
-    &:hover:not(:disabled, [data-disabled]) {
-      background: var(--lg-well);
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled, [data-disabled]) {
+        background: var(--lg-well);
+      }
     }
   }
 

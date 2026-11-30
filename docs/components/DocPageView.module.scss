@@ -26,43 +26,6 @@
   letter-spacing: 0.03em;
 }
 
-.verbChip {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--lg-well);
-  color: var(--lg-fg);
-  font-size: var(--lg-text-micro);
-  font-weight: 600;
-}
-
-.copyMdBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 30px;
-  padding: 0 11px;
-  border: 1px solid var(--lg-border);
-  border-radius: 9px;
-  background: var(--lg-surface);
-  color: var(--lg-fg-muted);
-  font-family: var(--lg-font-sans);
-  font-size: var(--lg-text-caption);
-  font-weight: 500;
-  cursor: pointer;
-  transition:
-    color 140ms var(--lg-ease-out),
-    border-color 140ms var(--lg-ease-out),
-    background-color 140ms var(--lg-ease-out);
-
-  &:hover {
-    color: var(--lg-fg);
-    border-color: var(--lg-border-strong);
-    background: var(--lg-muted);
-  }
-}
-
 .headerBlock {
   display: flex;
   flex-direction: column;
@@ -116,45 +79,15 @@
   }
 }
 
-.note {
-  margin: 0;
-  padding: 12px 16px;
-  border-left: 3px solid var(--lg-brand);
-  border-radius: 0 10px 10px 0;
-  background: color-mix(in srgb, var(--lg-brand) 7%, var(--lg-surface));
-  color: var(--lg-fg);
-  font-size: var(--lg-text-body-sm);
-  line-height: 1.6;
-}
-
-/* 适用场景 / 避免场景双栏卡片 */
+/* 适用场景 / 避免场景双栏卡片网格（由本库 Card 自举承载） */
 .whenGrid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 1px;
-  overflow: hidden;
-  border: 1px solid var(--lg-border);
-  border-radius: 14px;
-  background: var(--lg-border);
+  gap: 12px;
 
   @media (min-width: 640px) {
     grid-template-columns: 1fr 1fr;
   }
-}
-
-.whenCol {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 18px 20px;
-  background: var(--lg-surface);
-}
-
-.whenTitle {
-  margin: 0;
-  color: var(--lg-fg);
-  font-size: var(--lg-text-ui);
-  font-weight: 600;
 }
 
 .whenList {
@@ -220,7 +153,7 @@
   overflow-wrap: anywhere;
 }
 
-/* 介绍页：26 组可交互组件实时 Bento 画廊（对齐 liquidglass.onemorethink.dev/docs） */
+/* 介绍页：可交互组件实时 Bento 画廊 */
 .catalogWrap {
   display: flex;
   flex-direction: column;
@@ -232,38 +165,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-}
-
-.filterBtn {
-  height: 32px;
-  padding: 0 14px;
-  border: 1px solid var(--lg-border);
-  border-radius: 999px;
-  background: var(--lg-surface);
-  color: var(--lg-fg-muted);
-  font-family: var(--lg-font-sans);
-  font-size: var(--lg-text-caption);
-  font-weight: 500;
-  cursor: pointer;
-  transition:
-    background-color 140ms var(--lg-ease-out),
-    color 140ms var(--lg-ease-out),
-    border-color 140ms var(--lg-ease-out);
-
-  &:hover {
-    color: var(--lg-fg);
-    border-color: var(--lg-border-strong);
-  }
-}
-
-.filterActive {
-  border-color: var(--lg-fg);
-  background: var(--lg-fg);
-  color: var(--lg-bg);
-
-  &:hover {
-    color: var(--lg-bg);
-  }
 }
 
 .catalogGrid {
@@ -287,8 +188,10 @@
   background: var(--lg-stage);
   transition: border-color 160ms var(--lg-ease-out);
 
-  &:hover {
-    border-color: var(--lg-border-strong);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      border-color: var(--lg-border-strong);
+    }
   }
 }
 
@@ -322,43 +225,8 @@
   pointer-events: none;
   position: absolute;
   inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
   overflow: hidden;
-}
-
-.tileOrbCoral {
-  width: 96px;
-  height: 96px;
-  border-radius: 9999px;
-  background: #ff6b4a;
-  flex-shrink: 0;
-}
-
-.tileOrbSky {
-  width: 118px;
-  height: 74px;
-  border-radius: 24px;
-  background: #2f89ff;
-  flex-shrink: 0;
-}
-
-.tileOrbMint {
-  width: 90px;
-  height: 90px;
-  border-radius: 22px;
-  background: #16b877;
-  flex-shrink: 0;
-}
-
-.tileOrbAmber {
-  width: 108px;
-  height: 62px;
-  border-radius: 9999px;
-  background: #f59e0b;
-  flex-shrink: 0;
+  border-radius: inherit;
 }
 
 .tileWords {
@@ -405,12 +273,14 @@
   text-decoration: none;
   transition: background-color 150ms var(--lg-ease-out);
 
-  &:hover {
-    background: var(--lg-surface);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: var(--lg-surface);
 
-    .tileArrow {
-      background: color-mix(in srgb, var(--lg-fg) 12%, transparent);
-      transform: translateX(2px);
+      .tileArrow {
+        background: color-mix(in srgb, var(--lg-fg) 12%, transparent);
+        transform: translateX(2px);
+      }
     }
   }
 }
@@ -458,37 +328,28 @@
   color: var(--lg-fg);
   transition:
     background-color 150ms var(--lg-ease-out),
-    transform 150ms var(--lg-ease-out);
+    transform 180ms var(--lg-ease-drawer);
 }
 
-/* 页底上一篇 / 下一篇翻页导航 */
+/* 页底上一篇 / 下一篇翻页导航（由本库 Separator + Card interactive 自举） */
+.pagerSep {
+  margin-top: 12px;
+}
+
 .pager {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
-  margin-top: 32px;
-  padding-top: 24px;
-  border-top: 1px solid var(--lg-border);
+}
+
+.pagerLink {
+  color: inherit;
+  text-decoration: none;
 }
 
 .pagerCard {
-  display: flex;
-  flex-direction: column;
   gap: 4px;
-  padding: 14px 16px;
-  border: 1px solid var(--lg-border);
-  border-radius: 14px;
-  background: var(--lg-surface);
-  color: inherit;
-  text-decoration: none;
-  transition:
-    border-color 140ms var(--lg-ease-out),
-    background-color 140ms var(--lg-ease-out);
-
-  &:hover {
-    border-color: var(--lg-border-strong);
-    background: var(--lg-muted);
-  }
+  height: 100%;
 }
 
 .pagerNext {

@@ -199,7 +199,7 @@ type Page = {
 const newPage = (): Page => ({ canvas: document.createElement('canvas'), ctx: null, key: '', at: 0, stale: true, fill: '', size: '', left: 0, top: 0, sx: 0, sy: 0, pinned: [], rigid: false })
 
 /** The shared physics and shape of one popup: the anchor's canvas and the surface's both draw it. */
-function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: GlassPopupFrom) {
+function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: GlassPopupFrom, interactiveInput: boolean) {
   const morphs = opening === 'morph'
   /** `opening: 'grow'`: one shape, the control's outline growing into the surface's, on `open` alone. */
   const grows = opening === 'grow'
@@ -475,9 +475,11 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     const hov = (hovered || greeting) && shut ? 1 : 0
     // Shut, the control is a button: a pointer that holds it pulls it (PULL in engine.ts), and
     // keeps it pressed outside it too. Open, its glass is the surface's, and stays where it is.
-    if (triggerView) triggerView.pull = shut
-    const down = (pressed || triggerView?.held === true) && shut
-    const target = down ? Math.min(PRESS_SCALE, maxScale()) : hov ? Math.min(HOVER_SCALE, maxScale()) : 1
+    // 输入框承载型锚点（如 GlassCombobox）关闭拖拽拉伸与按压放大，避免干扰输入选区与光标定位。
+    if (triggerView) triggerView.pull = shut && !interactiveInput
+    const down = !interactiveInput && (pressed || triggerView?.held === true) && shut
+    const hoverCap = interactiveInput ? 1.015 : HOVER_SCALE
+    const target = down ? Math.min(PRESS_SCALE, maxScale()) : hov ? Math.min(hoverCap, maxScale()) : 1
     const a = stepSpring(swPress, down ? 1 : 0, SPRINGS.press, dt)
     const b = stepSpring(swX, hov, SPRINGS.hoverX, dt)
     const c = stepSpring(swY, hov, SPRINGS.hoverY, dt)
@@ -822,10 +824,12 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
           const now = performance.now()
           if (!page.ctx) page.ctx = page.canvas.getContext('2d')
           const region = { left: box.L, top: box.T, right: box.L + box.W, bottom: box.T + box.H }
+          const liveNow = isLive()
           // Scrolling with the page, the glass keeps the same page behind it (as in GlassLayer): the
           // picture it has is still right. Not when something in it moves by itself, or is pinned to
           // the viewport (a sticky header) and touches the glass, now or when it was painted.
           const rides =
+            !liveNow &&
             page.rigid &&
             page.size === `${target.width}:${target.height}` &&
             Math.abs(box.L - page.left + scrollX - page.sx) < 0.05 &&
@@ -835,7 +839,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
               return b.width > 0 && b.height > 0 && b.right > region.left && b.left < region.right && b.bottom > region.top && b.top < region.bottom
             })
           // Never re-read the page mid-flight: that would drop frames.
-          const again = !!page.ctx && (page.stale || (key !== page.key && !rides) || (!moving && now - page.at > 120))
+          const again = !!page.ctx && (page.stale || (key !== page.key && !rides) || (!moving && now - page.at > (liveNow ? 12 : 120)))
           if (page.ctx && again) {
             page.stale = false
             page.key = key
@@ -887,9 +891,16 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     }
   }
 
+  /** 判断外层动态背景容器是否声明了 `data-glass-live`（内层 `="false"` 可显式豁免）。 */
+  const isLive = () => {
+    const scoped = host?.closest<HTMLElement>('[data-glass-live]')
+    return Boolean(scoped && scoped.getAttribute('data-glass-live') !== 'false')
+  }
+
   /** What a rim mirrors of the page around its canvas (`height`: the control's own). */
   const mirrorOf = (box: Box, height: number): NonNullable<GlassLens['reflection']> => ({
     height,
+    live: isLive(),
     paint: (around, reach) => {
       drawAround(around, document.body, { left: box.L, top: box.T, width: box.W, height: box.H }, reach, {
         skip: (el) => el === host || el === content || el.hasAttribute('data-glass-skip'),
@@ -1169,7 +1180,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
       step: (dt, still) => {
         // The popup first: the control's swell reads where it has got to.
         const morphing = advance(dt, still)
-        return stepSwell(dt, still) || morphing
+        return stepSwell(dt, still) || morphing || (!still && isLive() && view.visible)
       },
       lens: (refresh) => {
         if (refresh) readColours()
@@ -1254,6 +1265,8 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     let waiting: { id: number; control: Element } | null = null
     const onGate = (ev: PointerEvent) => {
       if (HANDED_ON.has(ev) || ev.button !== 0 || ev.pointerType === 'touch' || !(ev.target instanceof Element)) return
+      // 输入框锚点不拦截原生 pointerdown，保证点击即聚焦、拖选文本与即刻展开
+      if (interactiveInput && ev.target.closest('input, textarea')) return
       const control = ev.target.closest('[aria-haspopup]')
       if (!control || !el.contains(control) || control.matches(":disabled, [data-disabled], [aria-disabled='true']")) return
       if (control.getAttribute('aria-expanded') === 'true' || isOpen()) return
@@ -1321,6 +1334,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     io.observe(el)
     const ro = new ResizeObserver(dirty)
     ro.observe(el)
+    el.addEventListener('glass-measure', dirty)
     // A scroll changes what lies behind, never the glass: colours and sizes are not read again.
     const onScroll = () => {
       if (triggerView) triggerView.repaint = true
@@ -1347,6 +1361,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
       ctx.clearRect(0, 0, canvas.width, canvas.height)
       io.disconnect()
       ro.disconnect()
+      el.removeEventListener('glass-measure', dirty)
       removeEventListener('scroll', onScroll, { capture: true })
       delete el.dataset.glassReady
       delete el.dataset.glassTone
@@ -1378,7 +1393,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
       visible: el.hasAttribute('data-open'),
       // The light around a choice is the engine's on a growing surface; the others bring their own (see `light`).
       choices: grows,
-      step: () => moving,
+      step: (_dt, still) => moving || (!still && isLive() && view.visible && isOpen()),
       lens: (refresh) => {
         if (refresh) readColours()
         const s = shape()
@@ -1605,7 +1620,7 @@ export function GlassPopupText({ children, delay = 0, className }: { children: s
 /** A control's children, each plain text among them in GlassPopupText: its label comes back letter by letter. */
 export const spellLabel = (children: ReactNode) => Children.map(children, (child) => (typeof child === 'string' && child.trim() ? <GlassPopupText>{child}</GlassPopupText> : child))
 
-/** One gooey popup: hand the result to its GlassPopupAnchor and GlassPopupSurface. `matchWidth` keeps the surface as wide as the anchor; `opening` picks the motion (see GlassPopupOpening) and `from` the way a morphing surface comes in (see GlassPopupFrom). */
-export function useGlassPopup({ matchWidth = false, opening = 'stretch', from = 'top' }: { matchWidth?: boolean; opening?: GlassPopupOpening; from?: GlassPopupFrom } = {}): GlassPopup {
-  return useMemo(() => createMorph(matchWidth, opening, from), [matchWidth, opening, from])
+/** One gooey popup: hand the result to its GlassPopupAnchor and GlassPopupSurface. `matchWidth` keeps the surface as wide as the anchor; `opening` picks the motion (see GlassPopupOpening), `from` the way a morphing surface comes in (see GlassPopupFrom), and `interactiveInput` preserves native text selection/focus on input anchors. */
+export function useGlassPopup({ matchWidth = false, opening = 'stretch', from = 'top', interactiveInput = false }: { matchWidth?: boolean; opening?: GlassPopupOpening; from?: GlassPopupFrom; interactiveInput?: boolean } = {}): GlassPopup {
+  return useMemo(() => createMorph(matchWidth, opening, from, interactiveInput), [matchWidth, opening, from, interactiveInput])
 }

@@ -96,17 +96,8 @@
 }
 
 .mobileMenuBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 32px;
   padding: 0;
-  border: 1px solid var(--lg-border);
-  border-radius: 9px;
-  background: var(--lg-surface);
-  color: var(--lg-fg);
-  cursor: pointer;
 
   @media (min-width: 1024px) {
     display: none;
@@ -120,26 +111,9 @@
 }
 
 .searchTrigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 34px;
-  padding: 0 10px 0 12px;
-  border: 1px solid var(--lg-border-strong);
-  border-radius: 10px;
-  background: var(--lg-surface);
   color: var(--lg-fg-muted);
-  font-family: var(--lg-font-sans);
-  font-size: var(--lg-text-ui);
-  cursor: pointer;
-  transition:
-    border-color 140ms var(--lg-ease-out),
-    color 140ms var(--lg-ease-out);
-
-  &:hover {
-    border-color: color-mix(in srgb, var(--lg-fg) 26%, transparent);
-    color: var(--lg-fg);
-  }
+  padding: 0 9px 0 11px;
+  gap: 7px;
 }
 
 .searchLabel {
@@ -153,9 +127,9 @@
 .llmsLink {
   display: none;
   align-items: center;
-  height: 34px;
+  height: 32px;
   padding: 0 10px;
-  border-radius: 9px;
+  border-radius: var(--lg-radius-sm);
   color: var(--lg-fg-muted);
   font-family: var(--lg-font-mono);
   font-size: var(--lg-text-caption);
@@ -164,9 +138,11 @@
     background-color 140ms var(--lg-ease-out),
     color 140ms var(--lg-ease-out);
 
-  &:hover {
-    background: var(--lg-muted);
-    color: var(--lg-fg);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: var(--lg-well);
+      color: var(--lg-fg);
+    }
   }
 
   @media (min-width: 768px) {
@@ -240,11 +216,18 @@
   text-decoration: none;
   transition:
     background-color 140ms var(--lg-ease-out),
-    color 140ms var(--lg-ease-out);
+    color 140ms var(--lg-ease-out),
+    scale 140ms var(--lg-ease-spring);
 
-  &:hover {
-    background: var(--lg-muted);
-    color: var(--lg-fg);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: var(--lg-muted);
+      color: var(--lg-fg);
+    }
+  }
+
+  &:active {
+    scale: 0.985;
   }
 }
 
@@ -260,20 +243,9 @@
   white-space: nowrap;
 }
 
-.navPill {
+.navTag {
   margin-left: auto;
   flex-shrink: 0;
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: var(--lg-well);
-  color: var(--lg-fg-muted);
-  font-size: 10px;
-  font-weight: 500;
-}
-
-.navPillAccent {
-  background: color-mix(in srgb, var(--lg-success) 14%, transparent);
-  color: var(--lg-success);
 }
 
 /* 中央正文列 */
@@ -291,6 +263,7 @@
   display: none;
   flex-direction: column;
   flex-shrink: 0;
+  align-items: flex-start;
   gap: 10px;
   width: 196px;
   padding: 36px 0 32px;
@@ -331,21 +304,9 @@
 }
 
 .backTopBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  margin-top: 8px;
-  padding: 4px 0;
-  border: 0;
-  background: transparent;
+  margin-top: 6px;
+  margin-left: -10px;
   color: var(--lg-fg-faint);
-  font-family: var(--lg-font-sans);
-  font-size: var(--lg-text-caption);
-  cursor: pointer;
-
-  &:hover {
-    color: var(--lg-fg);
-  }
 }
 
 /* ===== 快速搜索弹窗 ===== */
@@ -371,10 +332,18 @@
   font-family: var(--lg-font-sans);
   text-align: left;
   cursor: pointer;
-  transition: background-color 120ms var(--lg-ease-out);
+  transition:
+    background-color 120ms var(--lg-ease-out),
+    scale 120ms var(--lg-ease-spring);
 
-  &:hover {
-    background: var(--lg-muted);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: var(--lg-muted);
+    }
+  }
+
+  &:active {
+    scale: 0.988;
   }
 }
 

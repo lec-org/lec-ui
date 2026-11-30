@@ -1,0 +1,281 @@
+@use "../../styles/mixins" as mixins;
+
+@layer lg.components {
+  /* ===== 液态玻璃可搜索下拉选择器（GlassCombobox · WebGL2 液态拉伸引擎） ===== */
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 280px;
+    max-width: 100%;
+    font-family: var(--lg-font-sans);
+  }
+
+  .label {
+    font-size: var(--lg-text-body-sm);
+    font-weight: 500;
+    color: var(--lg-fg);
+  }
+
+  .control {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    box-sizing: border-box;
+    width: 100%;
+    height: var(--lg-gcb-h, 46px);
+    padding: 0 10px 0 15px;
+    border: 1px solid var(--lg-glass-fallback-border, rgb(0 0 0 / 0.1));
+    border-radius: var(--lg-radius-pill);
+    background-color: var(--lg-glass-fallback-bg, rgb(255 255 255 / 0.62));
+    color: var(--lg-fg, #0b0b0c);
+    font-family: inherit;
+    transition: box-shadow 160ms var(--lg-ease-out);
+
+    @include mixins.glass-tone-ink;
+
+    &:focus-within {
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--lg-ring) 42%, transparent);
+    }
+  }
+
+  .sm {
+    --lg-gcb-h: 38px;
+    --lg-gcb-fs: var(--lg-text-ui);
+  }
+
+  .md {
+    --lg-gcb-h: 46px;
+    --lg-gcb-fs: var(--lg-text-body-sm);
+  }
+
+  .searchIcon {
+    position: relative;
+    z-index: 1;
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    color: inherit;
+    opacity: 0.56;
+    pointer-events: none;
+    transition: opacity 150ms var(--lg-ease-out);
+  }
+
+  .control:focus-within .searchIcon {
+    opacity: 0.85;
+  }
+
+  .input {
+    position: relative;
+    z-index: 1;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: var(--lg-gcb-fs, var(--lg-text-body-sm));
+    font-weight: 500;
+    outline: none;
+
+    &::placeholder {
+      color: inherit;
+      opacity: 0.48;
+    }
+
+    &:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+  }
+
+  .iconBtn {
+    @include mixins.focus-ring;
+
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    opacity: 0.62;
+    cursor: pointer;
+    transition:
+      background-color 140ms var(--lg-ease-out),
+      opacity 140ms var(--lg-ease-out),
+      scale 110ms var(--lg-ease-out);
+
+    svg {
+      transition: transform 240ms var(--lg-ease-drawer);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled) {
+        opacity: 1;
+        background: color-mix(in srgb, currentColor 11%, transparent);
+      }
+    }
+
+    &:active:not(:disabled) {
+      scale: 0.88;
+    }
+
+    &:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &:active:not(:disabled) {
+        scale: 1;
+      }
+
+      svg {
+        transition: none;
+      }
+    }
+  }
+
+  .trigger[data-open] svg {
+    transform: rotate(180deg);
+  }
+
+  /* 液态玻璃拉伸浮层（由 GlassPopupSurface 接管 WebGL2 脖颈拉伸与收拢） */
+  .content {
+    border-radius: 24px;
+    padding: 6px;
+    font-family: var(--lg-font-sans);
+    color: var(--lg-fg, #0b0b0c);
+    outline: none;
+
+    @include mixins.glass-tone-ink;
+  }
+
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-height: min(var(--available-height, 280px), 280px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 18px;
+    outline: none;
+  }
+
+  .item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+    padding: 6px 12px;
+    border-radius: 16px;
+    color: inherit;
+    font-size: var(--lg-text-body-sm);
+    font-weight: 500;
+    line-height: 1.35;
+    cursor: pointer;
+    user-select: none;
+    outline: none;
+    transition:
+      background-color 120ms var(--lg-ease-out),
+      scale 110ms var(--lg-ease-out);
+
+    &[data-highlighted] {
+      background: color-mix(in srgb, currentColor 10%, transparent);
+    }
+
+    &:active:not([data-disabled]) {
+      scale: 0.985;
+    }
+
+    &[data-selected] {
+      font-weight: 600;
+    }
+
+    &[data-disabled] {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &:active:not([data-disabled]) {
+        scale: 1;
+      }
+    }
+  }
+
+  .itemBody {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .itemText {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    mark {
+      border-radius: 4px;
+      padding: 0 2px;
+      background: color-mix(in srgb, var(--lg-brand) 22%, transparent);
+      color: var(--lg-brand);
+      font-weight: 600;
+    }
+  }
+
+  .itemDesc {
+    font-size: var(--lg-text-micro);
+    font-weight: 400;
+    opacity: 0.62;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .indicator {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    margin-left: auto;
+    color: var(--lg-brand);
+    transition:
+      opacity 160ms var(--lg-ease-out),
+      scale 180ms var(--lg-ease-drawer);
+
+    @starting-style {
+      opacity: 0;
+      scale: 0.65;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  .empty {
+    position: relative;
+    z-index: 1;
+    padding: 20px 14px;
+    color: inherit;
+    opacity: calc(var(--glass-out, 1) * 0.62);
+    font-size: var(--lg-text-caption);
+    text-align: center;
+  }
+}

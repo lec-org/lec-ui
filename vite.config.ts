@@ -55,6 +55,8 @@ const GLASS_ENTRIES = [
   "sidebar",
   "dock",
   "toast",
+  "combobox",
+  "mention",
 ] as const;
 
 const PRIMITIVE_ENTRIES = [
@@ -75,6 +77,14 @@ const PRIMITIVE_ENTRIES = [
   "stepper",
   "group-box",
   "alert",
+  "card",
+  "tag",
+  "callout",
+  "empty",
+  "combobox",
+  "statistic",
+  "pagination",
+  "mention",
 ] as const;
 
 export default defineConfig({

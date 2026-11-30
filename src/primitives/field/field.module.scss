@@ -34,6 +34,11 @@
     font-family: var(--lg-font-sans);
     font-size: var(--lg-text-caption);
     line-height: 1.45;
+    transition: opacity 160ms var(--lg-ease-out);
+
+    @starting-style {
+      opacity: 0;
+    }
   }
 
   .error {
@@ -43,6 +48,19 @@
     font-size: var(--lg-text-caption);
     font-weight: 500;
     line-height: 1.45;
+    transition:
+      opacity 170ms var(--lg-ease-out),
+      transform 200ms var(--lg-ease-drawer);
+
+    @starting-style {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: opacity 110ms linear;
+      transform: none !important;
+    }
   }
 
   .fieldset {

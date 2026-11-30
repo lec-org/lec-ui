@@ -24,22 +24,24 @@
   }
 }
 
-/** 非玻璃交互控件的轻触按压回弹（在 pointerdown / :active 瞬间响应） */
+/** 非玻璃交互控件的 Apple HIG 物理按压回弹（按下 85ms 即刻响应，松手以轻弹性弹簧利落回弹） */
 @mixin pressable {
   transition:
-    color 150ms ease-out,
-    background-color 150ms ease-out,
-    border-color 150ms ease-out,
-    box-shadow 150ms ease-out,
-    opacity 150ms ease-out,
-    scale 120ms ease-out;
+    color 150ms var(--lg-ease-out),
+    background-color 150ms var(--lg-ease-out),
+    border-color 150ms var(--lg-ease-out),
+    box-shadow 160ms var(--lg-ease-out),
+    opacity 150ms var(--lg-ease-out),
+    scale 220ms var(--lg-ease-spring);
 
-  &:not(:disabled):active {
-    scale: 0.97;
+  &:not(:disabled, [data-disabled]):active {
+    scale: 0.965;
+    transition-duration: 85ms;
+    transition-timing-function: var(--lg-ease-out);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    &:not(:disabled):active {
+    &:not(:disabled, [data-disabled]):active {
       scale: 1;
     }
   }

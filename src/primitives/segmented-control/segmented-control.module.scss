@@ -89,7 +89,8 @@
     user-select: none;
     transition:
       color 160ms var(--lg-ease-out),
-      text-shadow 160ms var(--lg-ease-out);
+      text-shadow 160ms var(--lg-ease-out),
+      scale 110ms var(--lg-ease-out);
 
     svg {
       width: 14px;
@@ -111,8 +112,22 @@
       transition: opacity 140ms var(--lg-ease-out);
     }
 
-    &:hover:not(:disabled, [data-selected]) {
-      color: var(--lg-fg);
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled, [data-selected]) {
+        color: var(--lg-fg);
+      }
+    }
+
+    &:active:not(:disabled) {
+      scale: 0.96;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+
+      &:active:not(:disabled) {
+        scale: 1;
+      }
     }
 
     &[data-selected],

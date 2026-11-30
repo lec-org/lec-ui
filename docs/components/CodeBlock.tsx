@@ -1,5 +1,6 @@
 import { Check, Copy } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
+import { Button } from "../../src/primitives/button";
 import { toast } from "../../src/primitives/toast";
 import { cx } from "../../src/utils/cx";
 import styles from "./CodeBlock.module.scss";
@@ -100,7 +101,7 @@ export type CodeBlockProps = {
   className?: string;
 };
 
-/** 带轻量语法高亮与一键复制反馈的代码块 */
+/** 带轻量语法高亮与一键复制反馈的代码块（操作按钮由本库 Button 自举） */
 export function CodeBlock({ code, title, bare, className }: CodeBlockProps) {
   const [copied, setCopied] = useState(false);
   const highlighted = useMemo(() => highlightCode(code.trim()), [code]);
@@ -121,20 +122,21 @@ export function CodeBlock({ code, title, bare, className }: CodeBlockProps) {
       {title ? (
         <div className={styles.header}>
           <span className={styles.title}>{title}</span>
-          <button type="button" className={styles.copyBtn} onClick={handleCopy}>
+          <Button size="sm" variant="default" onClick={handleCopy}>
             {copied ? <Check size={13} /> : <Copy size={13} />}
             {copied ? "已复制" : "复制"}
-          </button>
+          </Button>
         </div>
       ) : (
-        <button
-          type="button"
-          className={cx(styles.copyBtn, styles.floatingCopy)}
+        <Button
+          size="sm"
+          variant="default"
+          className={styles.floatingCopy}
           onClick={handleCopy}
         >
           {copied ? <Check size={13} /> : <Copy size={13} />}
           {copied ? "已复制" : "复制"}
-        </button>
+        </Button>
       )}
       <pre className={styles.pre}>
         <code>{highlighted}</code>

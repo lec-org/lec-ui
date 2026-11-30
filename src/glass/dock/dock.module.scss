@@ -59,14 +59,22 @@
     height: var(--lg-dock-base, 44px);
     will-change: transform;
 
-    &:hover,
     &:focus-within {
       z-index: 4;
     }
 
-    &:hover .tooltip,
     &:focus-within .tooltip {
       opacity: 1;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        z-index: 4;
+      }
+
+      &:hover .tooltip {
+        opacity: 1;
+      }
     }
   }
 
@@ -120,12 +128,12 @@
     left: 50%;
     transform: translate3d(-50%, calc(var(--lg-dock-grow, 0px) * -1), 0);
     padding: 4px 11px;
-    border: 1px solid rgb(0 0 0 / 0.08);
+    border: 1px solid var(--lg-border);
     border-radius: 999px;
-    background: rgb(255 255 255 / 0.9);
+    background: color-mix(in srgb, var(--lg-surface-elevated, var(--lg-surface)) 92%, transparent);
     -webkit-backdrop-filter: blur(16px) saturate(160%);
     backdrop-filter: blur(16px) saturate(160%);
-    color: #1d1d1f;
+    color: var(--lg-fg);
     font-size: var(--lg-text-caption);
     font-weight: 500;
     line-height: 1.35;
@@ -133,6 +141,16 @@
     opacity: 0;
     box-shadow: 0 6px 18px rgb(0 0 0 / 0.14);
     transition: opacity 110ms var(--lg-ease-out);
+
+    @media (prefers-reduced-transparency: reduce) {
+      background: var(--lg-surface-elevated, var(--lg-surface));
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
 
     &::after {
       content: "";
@@ -142,8 +160,8 @@
       width: 8px;
       height: 8px;
       background: inherit;
-      border-right: 1px solid rgb(0 0 0 / 0.08);
-      border-bottom: 1px solid rgb(0 0 0 / 0.08);
+      border-right: 1px solid var(--lg-border);
+      border-bottom: 1px solid var(--lg-border);
       transform: translate(-50%, -4.5px) rotate(45deg);
     }
   }
@@ -220,27 +238,5 @@
     width: 28px;
     height: 1px;
     margin: 2px 0;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .tooltip {
-      border-color: rgb(255 255 255 / 0.16);
-      background: rgb(42 42 46 / 0.9);
-      color: #f5f5f7;
-
-      &::after {
-        border-color: rgb(255 255 255 / 0.16);
-      }
-    }
-  }
-
-  [data-theme="dark"] .tooltip {
-    border-color: rgb(255 255 255 / 0.16);
-    background: rgb(42 42 46 / 0.9);
-    color: #f5f5f7;
-
-    &::after {
-      border-color: rgb(255 255 255 / 0.16);
-    }
   }
 }

@@ -1,0 +1,124 @@
+@layer lg.components {
+  /* ===== 等宽数字指标展示原语（Statistic，tabular-nums + 趋势胶囊柔滑过渡） ===== */
+  .root {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    font-family: var(--lg-font-sans);
+    color: inherit;
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: color-mix(in srgb, currentColor 66%, transparent);
+    font-size: var(--lg-text-ui);
+    font-weight: 500;
+    line-height: 1.35;
+
+    svg {
+      width: 14px;
+      height: 14px;
+      opacity: 0.78;
+      flex-shrink: 0;
+    }
+  }
+
+  .valueRow {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .value {
+    color: inherit;
+    font-size: var(--lg-stat-fs, 1.625rem);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+
+  .sm .value {
+    --lg-stat-fs: 1.25rem;
+  }
+
+  .md .value {
+    --lg-stat-fs: 1.625rem;
+  }
+
+  .lg .value {
+    --lg-stat-fs: 2rem;
+  }
+
+  .affix {
+    color: color-mix(in srgb, currentColor 66%, transparent);
+    font-size: var(--lg-text-body-sm);
+    font-weight: 500;
+  }
+
+  .trend {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 2px;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: var(--lg-radius-pill);
+    font-size: var(--lg-text-micro);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    transition:
+      background-color 180ms var(--lg-ease-out),
+      color 180ms var(--lg-ease-out),
+      opacity 180ms var(--lg-ease-out),
+      scale 180ms var(--lg-ease-drawer);
+
+    @starting-style {
+      opacity: 0;
+      scale: 0.9;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  .trendUp {
+    background: color-mix(in srgb, var(--lg-success) 12%, transparent);
+    color: var(--lg-success);
+  }
+
+  .trendDown {
+    background: color-mix(in srgb, var(--lg-danger) 12%, transparent);
+    color: var(--lg-danger);
+  }
+
+  .trendFlat {
+    background: var(--lg-well);
+    color: var(--lg-fg-muted);
+  }
+
+  .description {
+    margin: 0;
+    color: color-mix(in srgb, currentColor 58%, transparent);
+    font-size: var(--lg-text-caption);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.45;
+  }
+
+  .extra {
+    margin-top: 2px;
+  }
+}

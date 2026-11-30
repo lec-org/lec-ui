@@ -112,23 +112,49 @@
     background: transparent;
     color: var(--lg-fg-muted);
     cursor: pointer;
+    transition:
+      background-color 120ms var(--lg-ease-out),
+      color 120ms var(--lg-ease-out);
+
+    svg {
+      transition: transform 180ms var(--lg-ease-spring);
+    }
 
     & + & {
       border-top: 1px solid var(--lg-border);
     }
 
-    &:hover:not(:disabled) {
-      background: var(--lg-well);
-      color: var(--lg-fg);
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled) {
+        background: var(--lg-well);
+        color: var(--lg-fg);
+      }
     }
 
     &:active:not(:disabled) {
       background: color-mix(in srgb, var(--lg-fg) 12%, transparent);
     }
 
+    &:first-child:active:not(:disabled) svg {
+      transform: translateY(-1px) scale(0.88);
+      transition-duration: 75ms;
+    }
+
+    &:last-child:active:not(:disabled) svg {
+      transform: translateY(1px) scale(0.88);
+      transition-duration: 75ms;
+    }
+
     &:disabled {
       opacity: 0.35;
       cursor: not-allowed;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      svg {
+        transition: none;
+        transform: none !important;
+      }
     }
   }
 

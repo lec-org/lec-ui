@@ -283,6 +283,12 @@ export function GlassLayer({
     if (!canvas || !host || !ctx || !engine) return
 
     const clear = material === 'clear'
+    /** 支持组件自身 `live` 或外层动态背景容器标记 `data-glass-live`（内层 `data-glass-live="false"` 可显式关闭），使动态衬底上的玻璃原子自动 60fps 实时折射与镜像。 */
+    const isLive = () => {
+      if (live === true) return true
+      const scoped = host.closest<HTMLElement>('[data-glass-live]')
+      return Boolean(scoped && scoped.getAttribute('data-glass-live') !== 'false')
+    }
     let w = 0
     let h = 0
     let hasDroplet = false
@@ -446,7 +452,7 @@ export function GlassLayer({
         view.grow = scale.x
         const fading = 1 - colorT > 0.004
         colorT = fading ? colorT + (1 - colorT) * Math.min(1, dt * 14) : 1
-        return a || b || c || d || e || greeting || nodding || nodDue || bend > 0 || fading || (clear && live && view.visible)
+        return a || b || c || d || e || greeting || nodding || nodDue || bend > 0 || fading || (clear && isLive() && view.visible)
       },
       lens: (refresh) => {
         if (refresh) {
@@ -666,7 +672,7 @@ export function GlassLayer({
           // What the rim of clear glass mirrors: the page around it. Tinted glass mirrors nothing.
           reflection: !clear ? undefined : {
             height: sh,
-            live,
+            live: isLive(),
             paint: (around, reach) => {
               const r = host.getBoundingClientRect()
               const box = { left: r.left + (r.width - w) / 2 - padX, top: r.top + (r.height - h) / 2 - padTop, width: w + 2 * padX, height: h + padTop + padBottom }
@@ -694,11 +700,12 @@ export function GlassLayer({
                   const now = performance.now()
                   if (!page.ctx) page.ctx = page.canvas.getContext('2d')
                   const region = { left: lx - padX, top: ly - padTop, right: lx + w + padX, bottom: ly + h + padBottom }
+                  const liveNow = isLive()
                   // Scrolling with the page, the glass keeps the same page behind it: the picture it has
                   // is still right. Not when something in it moves by itself, or is pinned to the
                   // viewport (a sticky header) and touches the glass, now or when it was painted.
                   const rides =
-                    !live &&
+                    !liveNow &&
                     page.rigid &&
                     page.size === `${target.width}:${target.height}` &&
                     Math.abs(lx - page.lx + scrollX - page.sx) < 0.05 &&
@@ -714,7 +721,7 @@ export function GlassLayer({
                   }
                   // The page is re-painted when the glass moves over it, and at most every 120 ms otherwise.
                   // `live` reads it again every frame at 60 Hz, and every second or third frame on a faster display.
-                  const again = !!page.ctx && (page.stale || (key !== page.key && !rides) || now - page.at > (live ? 12 : 120))
+                  const again = !!page.ctx && (page.stale || (key !== page.key && !rides) || now - page.at > (liveNow ? 12 : 120))
                   if (page.ctx && again) {
                     page.stale = false
                     page.key = key

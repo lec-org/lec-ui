@@ -32,7 +32,7 @@ export interface GlassCheckboxProps {
   color?: string;
   /** 形态：`rounded` 圆角方框 或 `circle` 圆形。 */
   shape?: GlassCheckboxShape;
-  /** 尺寸阶梯：`sm`(18px) / `md`(22px) / `lg`(28px)。 */
+  /** 尺寸阶梯：`sm`(16px) / `md`(18px) / `lg`(22px)。 */
   size?: GlassCheckboxSize;
   /** 禁用状态。 */
   disabled?: boolean;
@@ -43,10 +43,12 @@ export interface GlassCheckboxProps {
   className?: string;
 }
 
-const BOX_SIZES: Record<GlassCheckboxSize, number> = { sm: 18, md: 22, lg: 28 };
+/** 逻辑交互盒尺寸（微距玻璃帽在此基础上外扩 `CAP` 倍以呈现边缘折射倒角）。 */
+const BOX_SIZES: Record<GlassCheckboxSize, number> = { sm: 16, md: 18, lg: 22 };
 const BOX = 100;
 const MARGIN = { x: 40, top: 40, bottom: 120 };
-const CAP = 1.2;
+/** 静止态玻璃帽外扩比例（兼顾微距玻璃折射边缘与行内视觉克制）。 */
+const CAP = 1.14;
 const REST_BEND = 0.55;
 
 /**
@@ -129,7 +131,11 @@ export function GlassCheckbox({
         0,
         optics,
       );
-      lens.radius = radius * (lens.hy / (BOX / 2));
+      // 限制圆角半径严格小于半边长，避免圆形形态在 SDF 边界出现奇异法线点
+      lens.radius = Math.min(
+        radius * (lens.hy / (BOX / 2)),
+        Math.min(lens.hx, lens.hy) - 0.5,
+      );
       return {
         ...lens,
         x: MARGIN.x + BOX / 2,
