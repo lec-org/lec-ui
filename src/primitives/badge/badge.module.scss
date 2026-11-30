@@ -1,0 +1,189 @@
+@layer lg.components {
+  /* ===== macOS 27 内容区无玻璃角标与状态点原语（零 WebGL） ===== */
+  .wrapper {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    vertical-align: middle;
+  }
+
+  .badge {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: var(--lg-badge-h, 18px);
+    height: var(--lg-badge-h, 18px);
+    padding: 0 5px;
+    border-radius: var(--lg-radius-pill);
+    background: var(--lg-badge-bg, var(--lg-danger));
+    color: var(--lg-badge-fg, var(--lg-brand-fg));
+    font-family: var(--lg-font-sans);
+    font-size: var(--lg-badge-fs, var(--lg-text-micro));
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    letter-spacing: var(--lg-tracking-micro, 0.02em);
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: middle;
+    user-select: none;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.2);
+    transition:
+      transform 220ms var(--lg-ease-spring),
+      opacity 150ms var(--lg-ease-out),
+      background-color 150ms var(--lg-ease-out);
+
+    @starting-style {
+      opacity: 0;
+      transform: scale(0.45);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: opacity 110ms linear;
+      transform: none !important;
+    }
+  }
+
+  .sm {
+    --lg-badge-h: 16px;
+    --lg-badge-fs: 10px;
+    padding: 0 4px;
+  }
+
+  .md {
+    --lg-badge-h: 18px;
+    --lg-badge-fs: var(--lg-text-micro);
+  }
+
+  .singleChar {
+    width: var(--lg-badge-h, 18px);
+    padding: 0;
+  }
+
+  /* 语义色调（完整跟随 tokens.scss 明暗双主题） */
+  .danger {
+    --lg-badge-bg: var(--lg-danger);
+    --lg-badge-fg: var(--lg-brand-fg);
+  }
+
+  .brand {
+    --lg-badge-bg: var(--lg-brand);
+    --lg-badge-fg: var(--lg-brand-fg);
+  }
+
+  .success {
+    --lg-badge-bg: var(--lg-success);
+    --lg-badge-fg: var(--lg-brand-fg);
+  }
+
+  .warning {
+    --lg-badge-bg: var(--lg-warning);
+    --lg-badge-fg: var(--lg-brand-fg);
+  }
+
+  .neutral {
+    --lg-badge-bg: var(--lg-fg-muted);
+    --lg-badge-fg: var(--lg-brand-fg);
+  }
+
+  /* 纯圆点状态指示 */
+  .dot {
+    min-width: 8px;
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.2);
+  }
+
+  .sm.dot {
+    min-width: 7px;
+    width: 7px;
+    height: 7px;
+  }
+
+  /* 表面隔离裁切环 */
+  .ring {
+    box-shadow:
+      0 0 0 2px var(--lg-surface),
+      0 2px 6px rgb(0 0 0 / 0.18);
+  }
+
+  /* 在线/运行中呼吸光环 */
+  .pulse::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--lg-badge-bg, var(--lg-danger));
+    pointer-events: none;
+    animation: lgBadgePulse 1.8s var(--lg-ease-out) infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+      display: none;
+    }
+  }
+
+  @keyframes lgBadgePulse {
+    0% {
+      opacity: 0.65;
+      transform: scale(1);
+    }
+
+    75%,
+    100% {
+      opacity: 0;
+      transform: scale(2.1);
+    }
+  }
+
+  /* ===== 包裹定位模式 ===== */
+  .anchored {
+    position: absolute;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .top-right {
+    top: calc(-4px + var(--lg-badge-oy, 0px));
+    right: calc(-4px - var(--lg-badge-ox, 0px));
+  }
+
+  .top-left {
+    top: calc(-4px + var(--lg-badge-oy, 0px));
+    left: calc(-4px + var(--lg-badge-ox, 0px));
+  }
+
+  .bottom-right {
+    right: calc(-4px - var(--lg-badge-ox, 0px));
+    bottom: calc(-4px - var(--lg-badge-oy, 0px));
+  }
+
+  .bottom-left {
+    bottom: calc(-4px - var(--lg-badge-oy, 0px));
+    left: calc(-4px + var(--lg-badge-ox, 0px));
+  }
+
+  .anchored.dot.top-right {
+    top: calc(-2px + var(--lg-badge-oy, 0px));
+    right: calc(-2px - var(--lg-badge-ox, 0px));
+  }
+
+  .anchored.dot.top-left {
+    top: calc(-2px + var(--lg-badge-oy, 0px));
+    left: calc(-2px + var(--lg-badge-ox, 0px));
+  }
+
+  .anchored.dot.bottom-right {
+    right: calc(-2px - var(--lg-badge-ox, 0px));
+    bottom: calc(-2px - var(--lg-badge-oy, 0px));
+  }
+
+  .anchored.dot.bottom-left {
+    bottom: calc(-2px - var(--lg-badge-oy, 0px));
+    left: calc(-2px + var(--lg-badge-ox, 0px));
+  }
+}

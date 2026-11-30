@@ -85,6 +85,14 @@ const PRIMITIVE_ENTRIES = [
   "statistic",
   "pagination",
   "mention",
+  "checkbox",
+  "switch",
+  "select",
+  "badge",
+  "number-input",
+  "password-input",
+  "date-picker",
+  "file-input",
 ] as const;
 
 export default defineConfig({
@@ -103,6 +111,7 @@ export default defineConfig({
         index: resolve(rootDir, "src/index.ts"),
         "glass/index": resolve(rootDir, "src/glass/index.ts"),
         "primitives/index": resolve(rootDir, "src/primitives/index.ts"),
+        "form/index": resolve(rootDir, "src/form/index.ts"),
         "engine/index": resolve(rootDir, "src/engine/index.ts"),
         styles: resolve(rootDir, "src/styles/index.scss"),
         ...Object.fromEntries(
@@ -128,6 +137,8 @@ export default defineConfig({
         "react/jsx-runtime",
         /^@ui-sdk\/core(\/.*)?$/,
         /^@ui-sdk\/react(\/.*)?$/,
+        /^@tanstack\/react-form(\/.*)?$/,
+        /^@tanstack\/form-core(\/.*)?$/,
       ],
     },
   },

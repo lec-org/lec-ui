@@ -1,10 +1,12 @@
+import { FORM_AND_INPUT_DEMOS } from "./form-demos";
 import { GLASS_DEMOS, type DemoEntry } from "./glass-demos";
 import { PRIMITIVE_DEMOS } from "./primitive-demos";
 
-/** 全部可交互组件演示注册表（15 液态玻璃 + 11 基础原子） */
+/** 全部可交互组件演示注册表（21 液态玻璃 + 32 基础原子 + B 端表单方案） */
 export const DEMOS: Record<string, DemoEntry> = {
   ...GLASS_DEMOS,
   ...PRIMITIVE_DEMOS,
+  ...FORM_AND_INPUT_DEMOS,
 };
 
 export type { DemoEntry };

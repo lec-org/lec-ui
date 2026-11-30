@@ -9,11 +9,15 @@
 
 ## 开始使用（架构、HIG 规范与接入）
 
-- [介绍与组件总览](/docs/introduction): LEC 平台统一 UI 组件库：21 个单共享 WebGL2 液态玻璃交互原子 + 25 组零 WebGL 内容区基础原语。
+- [介绍与组件总览](/docs/introduction): LEC 平台统一 UI 组件库：21 组单共享 WebGL2 液态玻璃原子 + 33 组零 WebGL 内容区原语 + @lec-space/ui/form B 端表单方案。
 - [安装与按需导入](/docs/installation): 一条命令安装，一次引入全局 Token，支持按层级汇总或单组件子路径精确按需加载。
 - [设计原则与 AI 指南](/docs/design-principles): 克制使用玻璃、严守性能红线，并同步生成 llms.txt 供 AI 编程工具准确调用。
 - [视觉与组件规范（macOS HIG）](/docs/visual-spec): 对标 Apple HIG（macOS）的材质分层、颜色、深色模式、排印、同心圆角、图标、图片与组件状态契约。
 - [动画与物理规范（Fluid Motion）](/docs/motion-spec): 基于 Apple Fluid Interfaces 的零延迟响应、全程可打断、物理弹簧参数、橡胶筋边界与无障碍降级规范。
+
+## 表单方案（B 端强类型表单（@lec-space/ui/form））
+
+- [B 端表单方案 Form](/docs/form) [`@lec-space/ui/form`]: 底层依托 @tanstack/react-form 无头状态机 + 原生 Standard Schema v1，上层全量自研 macOS 27 表单控件与 B 端能力。
 
 ## 液态玻璃（21 组 WebGL2 光学原子与壳层）
 
@@ -39,7 +43,7 @@
 - [GlassCombobox 液态搜索选择](/docs/glass-combobox) [`@lec-space/ui/glass-combobox`]: 共享 WebGL2 液态拉伸引擎（Stretch）：搜索胶囊拉出液态脖颈、扯断回弹并逐项交错浮现选项。
 - [GlassMention 液态提及](/docs/glass-mention) [`@lec-space/ui/glass-mention`]: 共享 WebGL2 液态玻璃 `@提及` 胶囊（GlassMention / GlassMentionGroup）与玻璃光标跟随富输入框（GlassMentionInput）。
 
-## 基础原子（25 组 macOS 27 无玻璃原子）
+## 基础原子（33 组 macOS 27 无玻璃原子）
 
 - [Input / Textarea 输入框](/docs/input) [`@lec-space/ui/input`]: 纯净高对比单行/多行文本输入原子，支持前后缀组合、一键清空与自适应增高。
 - [Field 表单字段](/docs/field) [`@lec-space/ui/field`]: 自动串联 Label、Control、Description 与 Error 的无障碍表单容器。
@@ -66,3 +70,11 @@
 - [Statistic 指标数值](/docs/statistic) [`@lec-space/ui/statistic`]: 看板核心数字展示原语：tabular-nums 等宽排印、前后缀单位、涨跌趋势胶囊与进度条插槽。
 - [Pagination 分页器](/docs/pagination) [`@lec-space/ui/pagination`]: 基于 @ui-sdk/react/pagination：固定槽位长度防跳动、省略号折叠、链接/按钮双模式。
 - [Mention 提及与 @ 输入](/docs/mention) [`@lec-space/ui/mention`]: 涵盖 `@提及` 语义胶囊（Mention / MentionGroup）与 `@` / `#` 触发的原子富文本输入框（MentionInput）。
+- [复选框 Checkbox](/docs/plain-checkbox) [`@lec-space/ui/plain-checkbox`]: 内容区零 WebGL 复选框与多选分组原语，支持半选态、瞬时按压回弹与键盘导航。
+- [开关 Switch](/docs/plain-switch) [`@lec-space/ui/plain-switch`]: 内容区零 WebGL 布尔开关，按下拇指呈现 Apple 原生横向拉伸微动效。
+- [下拉选择 Select](/docs/plain-select) [`@lec-space/ui/plain-select`]: 高密度 B 端表单专用零 WebGL 下拉选择器，支持首字检索与触发侧方向浮现。
+- [数字输入 NumberInput](/docs/number-input) [`@lec-space/ui/number-input`]: 支持千分位 Intl 格式化、前后缀单位、范围钳制与 tabular-nums 对齐的数字输入框。
+- [密码输入 PasswordInput](/docs/password-input) [`@lec-space/ui/password-input`]: 切换明文/密文不丢光标位置、提交自动恢复密文的无玻璃密码输入框。
+- [日期与区间 DatePicker](/docs/date-picker) [`@lec-space/ui/date-picker`]: 零第三方日期库依赖：支持键盘直输解析、双月区间悬停预览与快捷预设。
+- [角标 Badge](/docs/plain-badge) [`@lec-space/ui/plain-badge`]: 从 Dock 拆出的零 WebGL 未读计数与状态红点原语，支持包裹边角定位与独立行内展示。
+- [文件上传 FileInput](/docs/file-input) [`@lec-space/ui/file-input`]: 支持拖拽投放、剪贴板粘贴、类型体积拦截与键盘导航附件列表的文件上传控件。

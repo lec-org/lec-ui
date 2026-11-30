@@ -27,7 +27,7 @@ export interface GlassButtonGroupProps
   orientation?: GlassButtonGroupOrientation;
   /** 尺寸阶梯：`sm`(32px) / `md`(40px) / `lg`(48px)。 */
   size?: GlassButtonGroupSize;
-  /** 玻璃材质：`tinted`（默认白色有色玻璃，可通过 `--lg-group-bg` 或 `className` 染色）或 `clear`。 */
+  /** 玻璃材质：`clear`（透明折射玻璃，默认，自动随背景明暗反色）或 `tinted`（有色玻璃，可通过 `--lg-group-bg` 染色）。 */
   material?: GlassMaterial;
   /** Clear 材质着霜度（0–1）。 */
   tint?: number;
@@ -78,7 +78,7 @@ export function GlassButtonGroup({
   children,
   orientation = "horizontal",
   size = "md",
-  material = "tinted",
+  material = "clear",
   tint,
   className,
   ...rest

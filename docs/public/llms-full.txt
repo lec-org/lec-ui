@@ -6,7 +6,7 @@
 
 # 介绍与组件总览
 
-> LEC 平台统一 UI 组件库：21 个单共享 WebGL2 液态玻璃交互原子 + 25 组零 WebGL 内容区基础原语。
+> LEC 平台统一 UI 组件库：21 组单共享 WebGL2 液态玻璃原子 + 33 组零 WebGL 内容区原语 + @lec-space/ui/form B 端表单方案。
 
 `@lec-space/ui` 是面向 macOS 27 / 桌面与 Web 应用的双层设计系统：内部清晰划分为 `@lec-space/ui/glass`（液态玻璃壳层与交互焦点）与 `@lec-space/ui/primitives`（克制清晰的内容区无玻璃原语），零 Tailwind、零 Three.js。
 
@@ -252,6 +252,129 @@ export function rubberband(overshoot: number, dimension: number, constant = 0.55
 | **减弱动态效果** | `@media (prefers-reduced-motion: reduce)` | 停用位移/缩放/回弹/骨架扫描/跑马灯循环，保留 `120~180ms` 纯 `opacity` 交叉渐隐 |
 | **降低透明度** | `@media (prefers-reduced-transparency: reduce)` | 玻璃与半透明顶栏不透明度提升至 `>= 0.96` 近实色，关闭模糊并强化 `1px` 边界 |
 | **增强对比度** | `@media (prefers-contrast: more)` | 加深文字与边框对比度、焦点环自动加粗至 `2.5px`、为玻璃宿主补足清晰外框 |
+
+---
+
+# B 端表单方案 Form (`useForm / Form / SchemaForm`)
+
+> 底层依托 @tanstack/react-form 无头状态机 + 原生 Standard Schema v1，上层全量自研 macOS 27 表单控件与 B 端能力。
+
+- 子路径导入：`@lec-space/ui/form`
+
+`@lec-space/ui/form` 是独立按需子路径（不引入 `/form` 时对业务包增加 0 字节）。采用「无头核心不造轮子 + 组件体系强掌控」架构：直接透出强类型预绑定字段组件（`<form.Text>`、`<form.Select>`、`<form.DateRangePicker>` 等 17 种控件），开箱支持响应式多列网格、只读详情态、入/出参数据转换、提交报错自动滚动聚焦、细粒度局部联动，以及轻量配置式 `<SchemaForm>`。
+
+```tsx
+import { useForm, Form, FormSection, FormGrid, FormActions, FormSubscribe, SchemaForm } from "@lec-space/ui/form";
+```
+
+### 适用场景
+- ✅ B 端中台创建/编辑/详情一体化表单（一键切换 `readOnly` 只读展示态）
+- ✅ 需要 TypeScript 嵌套字段路径自动补全与 Standard Schema v1（Zod / Valibot / ArkType）零适配校验的表单
+- ✅ 包含接口格式转换（如 `DateRangePicker` 提交拆分为 `startDate`/`endDate`）与字段条件联动的复杂表单
+- ✅ 需要按需快速搭建配置式 CRUD 表单并注入自定义业务控件（`<SchemaForm>`）
+
+### 避免场景
+- ⛔ 仅有一个搜索框或单个开关的微型交互——直接使用 `@lec-space/ui/input` 或 `@lec-space/ui/plain-switch` 更轻
+- ⛔ 长表单切勿默认全量开启 `appearance="glass"`；仅在轻量设置浮层按需切换液态玻璃
+
+## 布局切换与 Solid / Glass 材质
+
+默认采用零 WebGL 的纯实心 `appearance="solid"`，保证中台大表单的清晰度与零 GPU 占用；在偏好设置面板或轻量浮层中，可通过一行 `appearance="glass"` 将 Select / Combobox / Switch / Checkbox / Slider / SegmentedControl / Mention 与提交按钮无缝切换为液态玻璃材质。
+
+## 轻量配置式 SchemaForm 与自定义扩展
+
+面向后端下发配置或中台高频 CRUD，`<SchemaForm>` 与 TSX `useForm` 共享完全相同的底层驱动和 17 个内置控件，并通过 `components` 注册表自由接入任意自定义业务控件，通过 `hidden: (values) => boolean` 实现细粒度显隐联动。
+
+## 原生 Standard Schema v1（Zod / Valibot / ArkType）
+
+依托 `@tanstack/react-form`，无需安装任何 `@hookform/resolvers` 类胶水包，直接将 Zod / Valibot / ArkType schema 传给 `validators.onSubmit` 或 `validators.onChange` 即可获得自动类型推导与字段错误定位。
+
+```tsx
+import { z } from "zod";
+import { Form, FormActions, useForm } from "@lec-space/ui/form";
+
+const projectSchema = z.object({
+  name: z.string().min(2, "项目名称至少 2 个字符"),
+  budget: z.number().min(1000, "预算不得低于 1,000 元"),
+});
+
+export function CreateWithZod() {
+  const form = useForm({
+    defaultValues: { name: "", budget: 5000 },
+    validators: { onSubmit: projectSchema },
+    onSubmit: async ({ value }) => {
+      await fetch("/api/projects", { method: "POST", body: JSON.stringify(value) });
+    },
+  });
+
+  return (
+    <Form form={form} columns={2}>
+      <form.Text name="name" label="项目名称" required />
+      <form.Number name="budget" label="预算" prefix="¥" />
+      <FormActions>
+        <form.SubmitButton>创建</form.SubmitButton>
+      </FormActions>
+    </Form>
+  );
+}
+```
+
+## 17 个预绑定字段组件一览
+
+| 快捷写法 | 默认控件（Solid） | Glass 模式自动切换 | 字段值类型 |
+| :--- | :--- | :--- | :--- |
+| `<form.Text />` | `Input` / `InputGroup` | 保持实心 | `string` |
+| `<form.Textarea />` | `Textarea` | 保持实心 | `string` |
+| `<form.Password />` | `PasswordInput` | 保持实心 | `string` |
+| `<form.Number />` | `NumberInput` | 保持实心 | `number \\| null` |
+| `<form.Select />` | `Select` | `GlassSelect` | `T \\| null` |
+| `<form.Combobox />` | `Combobox` | `GlassCombobox` | `string \\| null` |
+| `<form.Radio />` | `RadioGroup` | 保持实心 | `T` |
+| `<form.Checkbox />` | `Checkbox` | `GlassCheckbox` | `boolean` |
+| `<form.CheckboxGroup />` | `CheckboxGroup` | 保持实心 | `T[]` |
+| `<form.Switch />` | `Switch` | `GlassSwitch` | `boolean` |
+| `<form.SegmentedControl />` | `SegmentedControl` | `GlassTabs` | `T` |
+| `<form.Stepper />` | `Stepper` | 保持实心 | `number` |
+| `<form.Slider />` | 零 WebGL Solid Slider | `GlassSlider` | `number` |
+| `<form.DatePicker />` | `DatePicker` | 保持实心 | `string \\| null` |
+| `<form.DateRangePicker />` | `DateRangePicker` | 保持实心 | `[string, string] \\| null` |
+| `<form.FileInput />` | `FileInput` | 保持实心 | `File[]` |
+| `<form.Mention />` | `MentionInput` | `GlassMentionInput` | `TokenInputValue` |
+
+### useForm(options) 核心配置
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `defaultValues` | `TFormData` | — | 表单初始值（同时作为 TypeScript 字段路径与类型推导源） |
+| `validators` | `FormValidators<TFormData>` | — | 表单级校验规则，支持函数与 Standard Schema v1（Zod / Valibot / ArkType） |
+| `convertValues` | `(initial: TFormData) => TFormData` | — | 入参初始化数据转换（如后端扁平字段组合为前端区间数组） |
+| `transformValues` | `(values: Record<string, unknown>) => TSubmitData` | — | 出参整表转换（在字段级 `transform`/`transformTo` 后执行） |
+| `scrollToFirstError` | `boolean` | `true` | 提交校验失败时自动平滑滚动并聚焦首个出错字段 |
+| `onSubmit` | `({ value, rawValue, formApi }) => void \| Promise<void>` | — | 校验通过后的提交回调；返回 Promise 自动驱动 SubmitButton 防连点 |
+
+### <Form /> 布局与全局属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `form` | `AnyLecForm` | — | 由 `useForm()` 返回的表单实例 |
+| `layout` | `"vertical" \| "horizontal" \| "inline"` | `"vertical"` | 字段标签排列方式；窄屏下 horizontal 自动折为 vertical |
+| `columns` | `1 \| 2 \| 3 \| 4` | `1` | 响应式 CSS Grid 列数（<=900px 最多 2 列，<=640px 自动 1 列） |
+| `labelWidth` | `number \| string` | `"108px"` | `layout="horizontal"` 模式下的左侧标签列宽 |
+| `readOnly` | `boolean` | `false` | 全局只读详情展示态，自动将控件转为清晰文本/标签展示 |
+| `appearance` | `"solid" \| "glass"` | `"solid"` | 全局材质模式：默认纯实心无玻璃，按需切换液态玻璃 |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | 全局控件尺寸档位 |
+| `disabled` | `boolean` | `false` | 全局禁用态 |
+
+### 字段通用增强属性（BaseFormFieldProps）
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `colSpan` | `1 \| 2 \| 3 \| 4 \| "full"` | — | 在多列网格中横跨的列数（`"full"` 占满整行） |
+| `readOnly` | `boolean` | — | 字段级只读态覆盖 |
+| `renderReadOnly` | `(value: T) => ReactNode` | — | 自定义只读详情态的展示内容 |
+| `convertValue` | `(value: unknown) => T` | — | 字段级入参转换（读取渲染时转换） |
+| `transform` | `(value: T) => unknown` | — | 字段级出参转换（提交时替换当前字段值） |
+| `transformTo` | `(value: T) => Record<string, unknown>` | — | 字段级展开转换（提交时移除原字段名并合并返回键值到顶层） |
 
 ---
 
@@ -1564,5 +1687,184 @@ import { Mention, MentionGroup, MentionInput, toText } from "@lec-space/ui/menti
 | `options / triggers` | `MentionOption[] / MentionTriggerConfig[]` | — | （MentionInput）单触发 `@` 候选项，或多触发符配置（如 `@` 成员 + `#` 应用/文档）。 |
 | `value / defaultValue / onValueChange` | `TokenInputValue` | — | （MentionInput）富文本片段与原子 Token 数组，配合 `toText` / `fromText` 与后端互转。 |
 | `tokenDeletion / submitShortcut` | `"select" \| "whole" \| "revert" / "mod+enter" \| "enter"` | `"select" / "mod+enter"` | （MentionInput）退格删除胶囊策略与快捷键提交方式（中文输入法合成安全）。 |
+
+---
+
+# 复选框 Checkbox (`Checkbox / CheckboxGroup`)
+
+> 内容区零 WebGL 复选框与多选分组原语，支持半选态、瞬时按压回弹与键盘导航。
+
+- 子路径导入：`@lec-space/ui/plain-checkbox`
+
+基于 `@ui-sdk/react/checkbox` 构建的 macOS 27 无玻璃复选框，适用于 B 端长表单、权限矩阵与表格行勾选，支持 `CheckboxGroup` 多选数组受控。
+
+```tsx
+import { Checkbox, CheckboxGroup } from "@lec-space/ui/plain-checkbox";
+```
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `checked / defaultChecked` | `boolean \| "indeterminate"` | — | 受控或非受控勾选状态，支持半选态 |
+| `onCheckedChange` | `(checked: CheckedState) => void` | — | 勾选状态变更回调 |
+| `size` | `"sm" \| "md"` | `"md"` | 控件尺寸：sm(16px) / md(18px) |
+| `options / value / onValueChange` | `CheckboxGroupOption[] / T[]` | — | （CheckboxGroup）多选选项列表与选中值数组 |
+
+---
+
+# 开关 Switch (`Switch`)
+
+> 内容区零 WebGL 布尔开关，按下拇指呈现 Apple 原生横向拉伸微动效。
+
+- 子路径导入：`@lec-space/ui/plain-switch`
+
+基于 `@ui-sdk/react/switch` 的无玻璃实心开关，适合表单配置项与高密度设置列表，零 WebGL 上下文开销。
+
+```tsx
+import { Switch } from "@lec-space/ui/plain-switch";
+```
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `checked / defaultChecked` | `boolean` | — | 受控或非受控开关状态 |
+| `onCheckedChange` | `(checked: boolean) => void` | — | 状态变更回调 |
+| `size` | `"sm" \| "md"` | `"md"` | 尺寸阶梯：sm(20px高) / md(24px高) |
+| `label / description / labelSide` | `ReactNode / "left" \| "right"` | `"right"` | 关联标签、辅助说明与标签朝向 |
+
+---
+
+# 下拉选择 Select (`Select`)
+
+> 高密度 B 端表单专用零 WebGL 下拉选择器，支持首字检索与触发侧方向浮现。
+
+- 子路径导入：`@lec-space/ui/plain-select`
+
+基于 `@ui-sdk/react/select` 封装的 macOS 27 无玻璃下拉菜单，内置键盘首字检索（typeahead）、选项描述与 `renderEnd` 尾部扩展槽位。
+
+```tsx
+import { Select } from "@lec-space/ui/plain-select";
+```
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `options` | `readonly SelectOption<T>[]` | — | 选项列表（含 value / label / description / disabled） |
+| `value / defaultValue` | `T \| null` | — | 受控或非受控当前选中值 |
+| `onValueChange` | `(value: T \| null) => void` | — | 选中值变化回调 |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | 触发器高度档位：30px / 36px / 42px |
+| `invalid / disabled` | `boolean` | `false` | 校验异常态或禁用态 |
+
+---
+
+# 数字输入 NumberInput (`NumberInput`)
+
+> 支持千分位 Intl 格式化、前后缀单位、范围钳制与 tabular-nums 对齐的数字输入框。
+
+- 子路径导入：`@lec-space/ui/number-input`
+
+基于 `@ui-sdk/react/number-input` 封装，适合金额、配额、数量等 B 端表单输入场景；支持方向键步进、上下限约束与失焦提交回调。
+
+```tsx
+import { NumberInput } from "@lec-space/ui/number-input";
+```
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `value / defaultValue` | `number \| null` | — | 受控或非受控数值（空输入时为 null） |
+| `onValueChange / onValueCommit` | `(value: number \| null) => void` | — | 实时变化与失焦/回车提交回调 |
+| `min / max / step` | `number` | `step=1` | 允许范围与步长 |
+| `prefix / suffix / format` | `ReactNode / Intl.NumberFormatOptions` | — | 前后缀单位（如 ¥ / 元）与区域数字格式化配置 |
+
+---
+
+# 密码输入 PasswordInput (`PasswordInput`)
+
+> 切换明文/密文不丢光标位置、提交自动恢复密文的无玻璃密码输入框。
+
+- 子路径导入：`@lec-space/ui/password-input`
+
+基于 `@ui-sdk/react/password-input` 封装，原生兼容系统密码管理器与 `autoComplete`，支持 `showToggle` 显隐眼睛按钮。
+
+```tsx
+import { PasswordInput } from "@lec-space/ui/password-input";
+```
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `value / defaultValue` | `string` | — | 受控或非受控密码字符串 |
+| `onValueChange / onBlur` | `(value: string) => void / () => void` | — | 值变更与失焦回调 |
+| `showToggle` | `boolean` | `true` | 是否展示明文切换按钮 |
+| `autoComplete` | `string` | `"current-password"` | 浏览器自动填充提示 |
+
+---
+
+# 日期与区间 DatePicker (`DatePicker / DateRangePicker`)
+
+> 零第三方日期库依赖：支持键盘直输解析、双月区间悬停预览与快捷预设。
+
+- 子路径导入：`@lec-space/ui/date-picker`
+
+基于 `@ui-sdk/react/date-picker` 封装，输出标准无时区偏移的 ISO 字符串（`YYYY-MM-DD` 或 `[startISO, endISO]`），默认中文区域与 `tabular-nums` 等宽数字对齐。
+
+```tsx
+import { DatePicker, DateRangePicker } from "@lec-space/ui/date-picker";
+```
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `value / onValueChange` | `string \| null 或 [string, string] \| null` | — | 单日 ISO 字符串或起止区间元组 |
+| `min / max / unavailable` | `string / DateMatchers` | — | 最小/最大可选日期与禁用日期规则（支持周末、区间、函数） |
+| `presets` | `DatePickerPresetItem[]` | — | 面板底部的快捷日期/区间预设按钮 |
+| `months` | `1 \| 2` | `2` | （DateRangePicker）并排显示的月份数 |
+
+---
+
+# 角标 Badge (`Badge`)
+
+> 从 Dock 拆出的零 WebGL 未读计数与状态红点原语，支持包裹边角定位与独立行内展示。
+
+- 子路径导入：`@lec-space/ui/plain-badge`
+
+面向图标按钮、头像、Tab 标签与 `GlassDockItem` 复用的通用角标原语；内置 `max`（如 `99+`）数值封顶、`tabular-nums` 等宽数字、纯红点呼吸脉冲、表面隔离环与微弹簧入场。
+
+```tsx
+import { Badge } from "@lec-space/ui/plain-badge";
+```
+
+### 适用场景
+- ✅ 图标按钮、头像、Dock 应用项或导航菜单右上角的未读消息计数与红点提醒
+- ✅ 列表尾部或 Tab 旁边的独立数量胶囊、在线脉冲圆点
+
+### 避免场景
+- ⛔ 需要液态玻璃流光跑马灯的营销微标请使用 `@lec-space/ui/badge`（`GlassBadge`）
+- ⛔ 多字文本分类标签请使用 `@lec-space/ui/tag`（`Tag`）
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `count / max / showZero` | `number / number / boolean` | `max=99, showZero=false` | 未读计数、封顶上限（自动展示 `99+`）与零值显隐控制 |
+| `content` | `ReactNode` | — | 自定义短文案（如 `"新"`、`"BETA"`），优先级高于 `count` |
+| `dot / pulse` | `boolean` | `false` | 纯圆点模式与呼吸脉冲光环（自动响应 `prefers-reduced-motion`） |
+| `tone` | `"danger" \| "brand" \| "success" \| "warning" \| "neutral"` | `"danger"` | 语义色调，默认与 Dock 角标一致采用 `--lg-danger` |
+| `size` | `"sm" \| "md"` | `"md"` | 尺寸阶梯：`sm`（16px，对齐 Dock）或 `md`（18px） |
+| `placement / offset / ring` | `"top-right" \| "top-left" \| "bottom-right" \| "bottom-left" / [number, number] / boolean` | `"top-right"` | 包裹子元素时的锚定角位、像素微调与 `2px` 表面裁切隔离环 |
+
+---
+
+# 文件上传 FileInput (`FileInput`)
+
+> 支持拖拽投放、剪贴板粘贴、类型体积拦截与键盘导航附件列表的文件上传控件。
+
+- 子路径导入：`@lec-space/ui/file-input`
+
+基于 `@ui-sdk/react/file-input` 封装，提供 `dropzone` 拖拽区与 `button` 轻量按钮两种形态，内置 `data-drag-accept` / `data-drag-reject` 实时拖拽反馈与 `formatFileSize` 格式化工具。
+
+```tsx
+import { FileInput, formatFileSize } from "@lec-space/ui/file-input";
+```
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `value / onValueChange` | `File[] / (files: File[]) => void` | — | 受控文件数组与变更回调 |
+| `variant` | `"dropzone" \| "button"` | `"dropzone"` | 拖拽投放区或紧凑按钮形态 |
+| `accept / multiple / maxFiles / maxSize` | `string \| string[] / boolean / number` | — | 类型白名单、多选开关、数量上限与单文件字节数限制 |
+| `onReject` | `(rejected: FileRejection[]) => void` | — | 文件被类型/大小/数量规则拦截时的回调 |
 
 ---
