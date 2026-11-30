@@ -141,7 +141,8 @@ function fitIn(g: { hx: number; hy: number; r: number }, ox: number, oy: number,
 }
 
 const CSS = `
-[data-glass-popup]{isolation:isolate;overflow:visible!important;background:transparent;border:0;margin:0;box-sizing:border-box}
+/* 附加极短无副作用 transition，规避 Windows Chrome 下 CSS Anchor Positioning (flip-y) 与缩放锚点冲突导致首帧反向闪跳 */
+[data-glass-popup]{isolation:isolate;overflow:visible!important;background:transparent;border:0;margin:0;box-sizing:border-box;transition:outline-color 1ms linear}
 [data-glass-popup] *{box-sizing:border-box}
 [data-glass-popup][data-glass-off]{background:rgb(255 255 255 / .86);border:1px solid rgb(0 0 0 / .1);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 :is(.dark,[data-theme=dark]) [data-glass-popup][data-glass-off]{background:rgb(23 23 23 / .86);border-color:rgb(255 255 255 / .14)}
@@ -372,8 +373,10 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
   let listEl: HTMLElement | null = null
   const listOf = () => (listEl?.isConnected && content?.contains(listEl) ? listEl : (listEl = content?.querySelector<HTMLElement>(LIST) ?? null))
   const panelRect = () => {
-    const c = content?.getBoundingClientRect()
-    return c && c.width > 2 && c.height > 2 ? c : null
+    // 等待定位器写入 data-side 后再读取坐标，避免在 Top-Layer popover 默认居中帧误触发反向展开
+    if (!content || !content.hasAttribute('data-side')) return null
+    const c = content.getBoundingClientRect()
+    return c.width > 2 && c.height > 2 ? c : null
   }
   /**
    * The reaction: a morphing surface has just gone back in, and its way in carries the control on.
