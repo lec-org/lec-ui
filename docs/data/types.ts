@@ -42,7 +42,7 @@ export type DocBlock =
   | { type: "index" };
 
 /** 侧边栏分组标识 */
-export type DocGroup = "start" | "glass" | "primitives";
+export type DocGroup = "start" | "form" | "glass" | "primitives";
 
 /** 单篇文档页完整元数据与内容块 */
 export type DocPage = {
@@ -80,6 +80,7 @@ export const DOC_GROUPS: ReadonlyArray<{
   subtitle: string;
 }> = [
   { id: "start", title: "开始使用", subtitle: "架构、HIG 规范与接入" },
+  { id: "form", title: "表单方案", subtitle: "B 端强类型表单（@lec-space/ui/form）" },
   { id: "glass", title: "液态玻璃", subtitle: "21 组 WebGL2 光学原子与壳层" },
-  { id: "primitives", title: "基础原子", subtitle: "25 组 macOS 27 无玻璃原子" },
+  { id: "primitives", title: "基础原子", subtitle: "33 组 macOS 27 无玻璃原子" },
 ];

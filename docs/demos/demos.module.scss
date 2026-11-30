@@ -156,3 +156,26 @@
   flex-direction: column;
   gap: 8px;
 }
+
+.hint {
+  margin: 0;
+  color: var(--lg-fg-muted);
+  font-size: var(--lg-text-caption);
+  line-height: 1.45;
+  letter-spacing: var(--lg-tracking-caption, 0.01em);
+  font-variant-numeric: tabular-nums;
+}
+
+.demoStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 5px 10px;
+  border: 1px solid var(--lg-border);
+  border-radius: var(--lg-radius-pill);
+  background: var(--lg-well);
+  color: var(--lg-fg-muted);
+  font-size: var(--lg-text-caption);
+  font-variant-numeric: tabular-nums;
+}

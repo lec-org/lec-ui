@@ -62,8 +62,11 @@
   }
 
   .tinted {
-    background-color: var(--lg-group-bg, #ffffff);
-    color: var(--lg-group-fg, #171717);
+    background-color: var(
+      --lg-group-bg,
+      var(--lg-surface-elevated, var(--lg-surface))
+    );
+    color: var(--lg-group-fg, var(--lg-fg));
   }
 
   .item {

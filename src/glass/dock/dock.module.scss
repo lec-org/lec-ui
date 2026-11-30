@@ -204,22 +204,13 @@
     transform: translateY(-50%);
   }
 
-  /* 角标未读红点 */
-  .badge {
+  /* 角标定位锚点（视觉与计数封顶复用独立 Badge 原语） */
+  .badgeAnchor {
     position: absolute;
     top: -3px;
     right: -3px;
-    min-width: 16px;
-    height: 16px;
-    padding: 0 4px;
-    border-radius: 999px;
-    background: var(--lg-danger);
-    color: #ffffff;
-    font-size: 10px;
-    font-weight: 600;
-    line-height: 16px;
-    text-align: center;
-    box-shadow: 0 2px 6px rgb(0 0 0 / 0.2);
+    z-index: 2;
+    pointer-events: none;
   }
 
   .separator {

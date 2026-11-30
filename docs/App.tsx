@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { GlassToastRegion } from "../src/glass/toast";
 import { DocPageView } from "./components/DocPageView";
 import { DocsLayout } from "./components/DocsLayout";
@@ -38,8 +38,8 @@ export function DocsApp() {
 
   const page = pageBySlug(slug) ?? PAGES[0];
 
-  /* 同步主题属性与持久化存储 */
-  useEffect(() => {
+  /* 同步主题属性与持久化存储（使用 useLayoutEffect 确保在首帧绘制及子组件 GlassLens 采样前生效） */
+  useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
     try {
       window.localStorage.setItem("lg-docs-theme", theme);

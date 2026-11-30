@@ -20,6 +20,7 @@ import { Code, Heading } from "../../src/primitives/typography";
 import { cx } from "../../src/utils/cx";
 import {
   adjacentPages,
+  FORM_PAGES,
   GLASS_PAGES,
   pageToMarkdown,
   PRIMITIVE_PAGES,
@@ -54,18 +55,20 @@ function InlineText({ text }: { text: string }) {
   );
 }
 
-/** 需要占满整行的宽幅演示组件（卡片双栏、工具栏、表格等） */
-const WIDE_SLUGS = new Set(["button", "card", "toolbar", "table"]);
+/** 需要占满整行的宽幅演示组件（表单方案、卡片双栏、工具栏、表格等） */
+const WIDE_SLUGS = new Set(["form", "button", "card", "toolbar", "table"]);
 
 /** 介绍页可交互组件实时 Bento 画廊：筛选项与角标均由本库 SegmentedControl / Tag 自举 */
 function ComponentCatalog({ onNavigate }: { onNavigate: (slug: string) => void }) {
-  const [filter, setFilter] = useState<"all" | "glass" | "primitives">("all");
+  const [filter, setFilter] = useState<"all" | "form" | "glass" | "primitives">("all");
   const list =
-    filter === "glass"
-      ? GLASS_PAGES
-      : filter === "primitives"
-        ? PRIMITIVE_PAGES
-        : [...GLASS_PAGES, ...PRIMITIVE_PAGES];
+    filter === "form"
+      ? FORM_PAGES
+      : filter === "glass"
+        ? GLASS_PAGES
+        : filter === "primitives"
+          ? PRIMITIVE_PAGES
+          : [...FORM_PAGES, ...GLASS_PAGES, ...PRIMITIVE_PAGES];
 
   // 计算每个瓦片是否占满 2 列，同时保证最后一项不会孤立留白
   const spans = list.map((item, idx) => idx === 0 || WIDE_SLUGS.has(item.slug));
@@ -87,7 +90,7 @@ function ComponentCatalog({ onNavigate }: { onNavigate: (slug: string) => void }
   return (
     <div className={styles.catalogWrap}>
       <div className={styles.catalogFilter}>
-        <SegmentedControl<"all" | "glass" | "primitives">
+        <SegmentedControl<"all" | "form" | "glass" | "primitives">
           aria-label="按层级筛选组件"
           size="md"
           shape="pill"
@@ -96,8 +99,9 @@ function ComponentCatalog({ onNavigate }: { onNavigate: (slug: string) => void }
           options={[
             {
               value: "all",
-              label: `全部原子（${GLASS_PAGES.length + PRIMITIVE_PAGES.length}）`,
+              label: `全部（${FORM_PAGES.length + GLASS_PAGES.length + PRIMITIVE_PAGES.length}）`,
             },
+            { value: "form", label: `表单方案（${FORM_PAGES.length}）` },
             { value: "glass", label: `液态玻璃（${GLASS_PAGES.length}）` },
             {
               value: "primitives",
@@ -329,11 +333,13 @@ export type DocPageViewProps = {
 export function DocPageView({ page, onNavigate }: DocPageViewProps) {
   const { prev, next } = adjacentPages(page.slug);
   const groupText =
-    page.group === "glass"
-      ? "液态玻璃原子"
-      : page.group === "primitives"
-        ? "基础无玻璃原子"
-        : "指南";
+    page.group === "form"
+      ? "B 端表单方案"
+      : page.group === "glass"
+        ? "液态玻璃原子"
+        : page.group === "primitives"
+          ? "基础无玻璃原子"
+          : "指南";
 
   const handleCopyMarkdown = async () => {
     try {

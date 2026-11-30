@@ -249,7 +249,9 @@ export function GlassLens({ value, disabled = false }: GlassLensProps) {
         if (!moving && !pressed) stop()
         return moving
       },
-      lens: () => {
+      lens: (refresh) => {
+        // 主题切换（data-theme / class / prefers-color-scheme）或容器尺寸变化时，立即重采样胶囊底色、背景面色与选中文字色
+        if (refresh) readColors(true)
         if (!active || !target) return null
         const p = clamp(press.x, -0.12, 1.15)
         const pc = clamp(press.x)
@@ -340,6 +342,26 @@ export function GlassLens({ value, disabled = false }: GlassLensProps) {
       },
     }
 
+    const readColors = (forceSelected = false) => {
+      const hl = root.querySelector<HTMLElement>('[data-glass-highlight]')
+      const el = hl?.parentElement
+      if (!hl || !el) return
+      const c = engine.resolveColor(getComputedStyle(hl).backgroundColor)
+      color = [c[0], c[1], c[2]]
+      const s = engine.resolveColor(surfaceColorOf(root.parentElement))
+      surface = [s[0], s[1], s[2]]
+      if (forceSelected || !active) {
+        // 滑行态 data-glass-traveling 会把选中文字暂时压回未选中色，且切换瞬间可能有 CSS color 过渡；
+        // 在同一同步帧内临时移除标记与过渡以准确读取目标主题下的最终选中文字色（不触发重绘闪烁）。
+        const wasTraveling = 'glassTraveling' in root.dataset
+        const prevTransition = el.style.transition
+        if (wasTraveling) delete root.dataset.glassTraveling
+        el.style.transition = 'none'
+        selectedColor = getComputedStyle(el).color
+        el.style.transition = prevTransition
+        if (wasTraveling) root.dataset.glassTraveling = ''
+      }
+    }
     const measure = (): Box | null => {
       const hl = root.querySelector<HTMLElement>('[data-glass-highlight]')
       const el = hl?.parentElement
@@ -347,12 +369,8 @@ export function GlassLens({ value, disabled = false }: GlassLensProps) {
       const a = root.getBoundingClientRect()
       const b = el.getBoundingClientRect()
       if (b.width < 2 || b.height < 2) return null
-      const c = engine.resolveColor(getComputedStyle(hl).backgroundColor)
-      color = [c[0], c[1], c[2]]
-      const s = engine.resolveColor(surfaceColorOf(root.parentElement))
-      surface = [s[0], s[1], s[2]]
+      readColors(true)
       const st = getComputedStyle(el)
-      if (!active) selectedColor = st.color
       // The corners the highlight shows: its own, or its option's when the option clips it.
       let r = cornerOf(hl, b.width, b.height)
       if (st.overflowX !== 'visible' || st.overflowY !== 'visible') r = Math.max(r, cornerOf(el, b.width, b.height))
@@ -361,7 +379,6 @@ export function GlassLens({ value, disabled = false }: GlassLensProps) {
       return { x: b.left - a.left + w / 2, y: b.top - a.top + h / 2, w, h, r: r >= Math.min(w, h) / 2 - 0.5 ? null : r }
     }
     const sync = (slide: boolean) => {
-      const keepColor = selectedColor
       const old = target
       const next = measure()
       const same =
@@ -378,9 +395,9 @@ export function GlassLens({ value, disabled = false }: GlassLensProps) {
         if (active && !pressed) stop()
         return
       }
-      selectedColor = keepColor
       start()
       target = next
+      view.dirty = true
       engine.wake()
     }
     syncRef.current = sync
@@ -418,6 +435,7 @@ export function GlassLens({ value, disabled = false }: GlassLensProps) {
       pressed = true
       moved = false
       downX = localX(e)
+      readColors(true)
       start()
       addEventListener('pointermove', onMove)
       addEventListener('pointerup', onUp)

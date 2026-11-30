@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { GlassLayer, type GlassOptics } from "../../engine/glass-layer";
+import { Badge, isBadgeElement } from "../../primitives/badge";
 import { cx } from "../../utils/cx";
 import styles from "./dock.module.scss";
 
@@ -402,7 +403,17 @@ export function GlassDockItem({
         {...rest}
       >
         {icon}
-        {badge != null && <span className={styles.badge}>{badge}</span>}
+        {badge != null && (
+          <span className={styles.badgeAnchor}>
+            {isBadgeElement(badge) ? (
+              badge
+            ) : typeof badge === "number" ? (
+              <Badge count={badge} size="sm" />
+            ) : (
+              <Badge content={badge} size="sm" />
+            )}
+          </span>
+        )}
       </button>
       {active && <span className={styles.activeDot} aria-hidden="true" />}
     </div>

@@ -1,0 +1,205 @@
+@use "../../styles/mixins" as mixins;
+
+@layer lg.components {
+  /* ===== macOS 27 数字输入框（tabular-nums + 紧凑前后缀 + 同心内嵌微步进胶囊） ===== */
+  .root {
+    display: inline-block;
+    width: 188px;
+    max-width: 100%;
+    font-family: var(--lg-font-sans);
+  }
+
+  .fullWidth {
+    display: block;
+    width: 100%;
+  }
+
+  .group {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    width: 100%;
+    height: var(--lg-num-h, 32px);
+    padding: 3px 3px 3px 0;
+    border: 1px solid var(--lg-border-strong);
+    border-radius: var(--lg-num-radius, var(--lg-radius-sm));
+    background: var(--lg-surface);
+    box-shadow:
+      inset 0 1px 0 var(--lg-surface-highlight, transparent),
+      0 1px 2px rgb(0 0 0 / 0.04);
+    transition:
+      border-color 150ms var(--lg-ease-out),
+      box-shadow 150ms var(--lg-ease-out),
+      background-color 150ms var(--lg-ease-out);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:has(:disabled), :focus-within) {
+        border-color: color-mix(in srgb, var(--lg-fg) 26%, transparent);
+      }
+    }
+
+    &:focus-within {
+      border-color: var(--lg-ring);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--lg-ring) 16%, transparent);
+    }
+
+    &[data-invalid],
+    &:has([aria-invalid="true"]) {
+      border-color: var(--lg-danger);
+
+      &:focus-within {
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--lg-danger) 18%, transparent);
+      }
+    }
+
+    &:has(:disabled) {
+      opacity: 0.48;
+      background: var(--lg-muted);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  .sm {
+    --lg-num-h: 26px;
+    --lg-num-fs: var(--lg-text-caption);
+    --lg-num-radius: var(--lg-radius-xs);
+    --lg-num-inner-r: 4px;
+  }
+
+  .md {
+    --lg-num-h: 32px;
+    --lg-num-fs: var(--lg-text-ui);
+    --lg-num-radius: var(--lg-radius-sm);
+    --lg-num-inner-r: 5px;
+  }
+
+  .lg {
+    --lg-num-h: 38px;
+    --lg-num-fs: var(--lg-text-body-sm);
+    --lg-num-radius: var(--lg-radius-sm);
+    --lg-num-inner-r: 5px;
+  }
+
+  .affix {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    color: var(--lg-fg-faint);
+    font-size: var(--lg-text-caption);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    user-select: none;
+  }
+
+  .prefix {
+    padding: 0 4px 0 10px;
+  }
+
+  .suffix {
+    padding: 0 7px 0 4px;
+  }
+
+  .input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    padding: 0 8px 0 10px;
+    border: 0;
+    background: transparent;
+    color: var(--lg-fg);
+    font-family: inherit;
+    font-size: var(--lg-num-fs, var(--lg-text-ui));
+    font-variant-numeric: tabular-nums;
+    line-height: 1.4;
+    outline: none;
+
+    .prefix + & {
+      padding-left: 2px;
+    }
+
+    &::placeholder {
+      color: var(--lg-fg-faint);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+  }
+
+  /* macOS 同心内嵌胶囊步进槽（R_inner = 8 - 3 = 5px），告别生硬通栏表格线 */
+  .stepper {
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    flex-shrink: 0;
+    width: 22px;
+    height: 100%;
+    overflow: hidden;
+    border-radius: var(--lg-num-inner-r, 5px);
+    background: var(--lg-well);
+    box-shadow: inset 0 1px 0 var(--lg-surface-highlight, transparent);
+  }
+
+  .stepBtn {
+    @include mixins.focus-ring;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--lg-fg-muted);
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color 110ms var(--lg-ease-out),
+      color 110ms var(--lg-ease-out);
+
+    svg {
+      width: 8px;
+      height: 8px;
+      transition: transform 150ms var(--lg-ease-spring);
+    }
+
+    & + & {
+      border-top: 1px solid color-mix(in srgb, var(--lg-border) 80%, transparent);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled) {
+        background: color-mix(in srgb, var(--lg-fg) 9%, transparent);
+        color: var(--lg-fg);
+      }
+    }
+
+    &:active:not(:disabled) {
+      background: color-mix(in srgb, var(--lg-fg) 14%, transparent);
+    }
+
+    &:disabled {
+      opacity: 0.32;
+      cursor: not-allowed;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+
+      svg {
+        transition: none;
+        transform: none !important;
+      }
+    }
+  }
+
+  .stepUp:active:not(:disabled) svg {
+    transform: translateY(-1px) scale(0.9);
+  }
+
+  .stepDown:active:not(:disabled) svg {
+    transform: translateY(1px) scale(0.9);
+  }
+}

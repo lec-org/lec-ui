@@ -1,0 +1,546 @@
+@use "../styles/mixins" as mixins;
+
+@layer lg.components {
+  /* ===== @lec-space/ui/form 布局、字段与只读展示体系 ===== */
+  .form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+    font-family: var(--lg-font-sans);
+    color: var(--lg-fg);
+  }
+
+  /* ===== 响应式多列网格 ===== */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(var(--lg-form-cols, 1), minmax(0, 1fr));
+    gap: var(--lg-form-gap-y, 18px) var(--lg-form-gap-x, 16px);
+    align-items: start;
+    width: 100%;
+  }
+
+  .gapSm {
+    --lg-form-gap-y: 12px;
+    --lg-form-gap-x: 12px;
+  }
+
+  .gapMd {
+    --lg-form-gap-y: 18px;
+    --lg-form-gap-x: 16px;
+  }
+
+  .gapLg {
+    --lg-form-gap-y: 24px;
+    --lg-form-gap-x: 22px;
+  }
+
+  .cols1 {
+    --lg-form-cols: 1;
+  }
+
+  .cols2 {
+    --lg-form-cols: 2;
+  }
+
+  .cols3 {
+    --lg-form-cols: 3;
+  }
+
+  .cols4 {
+    --lg-form-cols: 4;
+  }
+
+  @media (max-width: 900px) {
+    .cols3,
+    .cols4 {
+      --lg-form-cols: 2;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .cols2,
+    .cols3,
+    .cols4 {
+      --lg-form-cols: 1;
+    }
+  }
+
+  /* 行内紧凑筛选布局（inline） */
+  .inlineGrid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px 14px;
+    width: 100%;
+
+    .fieldItem {
+      flex: 0 1 auto;
+      min-width: 180px;
+    }
+  }
+
+  /* ===== 字段跨列控制 ===== */
+  .colSpan1 {
+    grid-column: span 1;
+  }
+
+  .colSpan2 {
+    grid-column: span 2;
+  }
+
+  .colSpan3 {
+    grid-column: span 3;
+  }
+
+  .colSpan4 {
+    grid-column: span 4;
+  }
+
+  .colSpanFull {
+    grid-column: 1 / -1;
+  }
+
+  @media (max-width: 900px) {
+    .colSpan3,
+    .colSpan4 {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .colSpan2,
+    .colSpan3,
+    .colSpan4 {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* ===== 单个字段容器 ===== */
+  .fieldItem {
+    min-width: 0;
+  }
+
+  .fieldShell {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  /* 横排标签布局（horizontal） */
+  .fieldHorizontal {
+    display: grid;
+    grid-template-columns: var(--lg-form-label-w, 108px) minmax(0, 1fr);
+    column-gap: 14px;
+    row-gap: 4px;
+    align-items: start;
+
+    .labelSlot {
+      padding-top: 8px;
+      text-align: right;
+    }
+
+    .controlSlot {
+      grid-column: 2;
+      min-width: 0;
+    }
+
+    .metaSlot {
+      grid-column: 2;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .fieldHorizontal {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+
+      .labelSlot {
+        padding-top: 0;
+        text-align: left;
+      }
+    }
+  }
+
+  .labelSlot {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .fieldHorizontal .labelSlot {
+    justify-content: flex-end;
+  }
+
+  @media (max-width: 640px) {
+    .fieldHorizontal .labelSlot {
+      justify-content: flex-start;
+    }
+  }
+
+  .controlSlot {
+    min-width: 0;
+  }
+
+  .metaSlot {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .errorText {
+    margin: 0;
+    color: var(--lg-danger);
+    font-size: var(--lg-text-caption);
+    font-weight: 500;
+    line-height: 1.4;
+    transition:
+      opacity 150ms var(--lg-ease-out),
+      transform 150ms var(--lg-ease-out);
+
+    @starting-style {
+      opacity: 0;
+      transform: translateY(-2px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+      transform: none !important;
+    }
+  }
+
+  /* ===== 只读详情展示态 ===== */
+  .readOnlyValue {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 4px 0;
+    color: var(--lg-fg);
+    font-size: var(--lg-text-body-sm);
+    line-height: 1.5;
+    word-break: break-word;
+  }
+
+  .readOnlyTabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .readOnlyEmpty {
+    color: var(--lg-fg-faint);
+  }
+
+  .readOnlyChip {
+    display: inline-flex;
+    align-items: center;
+    height: 24px;
+    padding: 0 8px;
+    border: 1px solid var(--lg-border);
+    border-radius: var(--lg-radius-pill);
+    background: var(--lg-well);
+    color: var(--lg-fg);
+    font-size: var(--lg-text-caption);
+    font-weight: 500;
+  }
+
+  /* ===== 内置零 WebGL 实心滑块（Solid Slider） ===== */
+  .solidSlider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 32px;
+  }
+
+  .solidSliderControl {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    height: 24px;
+    touch-action: none;
+    cursor: pointer;
+
+    &[data-disabled] {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  }
+
+  .solidSliderTrack {
+    position: relative;
+    width: 100%;
+    height: 5px;
+    border-radius: var(--lg-radius-pill);
+    background: var(--lg-well);
+    box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.08);
+  }
+
+  .solidSliderIndicator {
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    border-radius: var(--lg-radius-pill);
+    background: var(--lg-brand);
+  }
+
+  .solidSliderThumb {
+    width: 18px;
+    height: 18px;
+    box-sizing: border-box;
+    border: 1px solid var(--lg-border-strong);
+    border-radius: 999px;
+    background: var(--lg-surface-elevated, var(--lg-surface));
+    box-shadow:
+      inset 0 1px 0 var(--lg-surface-highlight, transparent),
+      0 1px 3px rgb(0 0 0 / 0.18);
+    transition: scale 130ms var(--lg-ease-spring);
+
+    &:has(:focus-visible) {
+      outline: 2px solid var(--lg-ring);
+      outline-offset: 2px;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        scale: 1.08;
+      }
+    }
+
+    &[data-dragging] {
+      scale: 1.14;
+      border-color: var(--lg-brand);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+      scale: 1 !important;
+    }
+  }
+
+  .inlineControlRow {
+    display: flex;
+    align-items: center;
+    min-height: 32px;
+  }
+
+  .solidSliderValue {
+    flex-shrink: 0;
+    min-width: 36px;
+    color: var(--lg-fg-muted);
+    font-size: var(--lg-text-ui);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  /* ===== 表单分组区块（FormSection） ===== */
+  .section {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  .sectionCard {
+    padding: 20px;
+    border: 1px solid var(--lg-border);
+    border-radius: var(--lg-radius-md);
+    background: var(--lg-surface);
+    box-shadow:
+      inset 0 1px 0 var(--lg-surface-highlight, transparent),
+      0 1px 2px rgb(0 0 0 / 0.04);
+  }
+
+  .sectionGroup {
+    padding: 18px 20px;
+    border: 1px solid var(--lg-border);
+    border-radius: var(--lg-radius-md);
+    background: color-mix(in srgb, var(--lg-well) 55%, transparent);
+  }
+
+  .sectionHeader {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--lg-border);
+  }
+
+  .sectionTitleWrap {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .sectionTitleRow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sectionTitle {
+    margin: 0;
+    color: var(--lg-fg);
+    font-size: var(--lg-text-body);
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+
+  .sectionDescription {
+    margin: 0;
+    color: var(--lg-fg-muted);
+    font-size: var(--lg-text-caption);
+    line-height: 1.45;
+  }
+
+  .sectionExtra {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .collapseBtn {
+    @include mixins.focus-ring;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--lg-fg-muted);
+    cursor: pointer;
+    transition:
+      background-color 120ms var(--lg-ease-out),
+      color 120ms var(--lg-ease-out),
+      scale 110ms var(--lg-ease-out);
+
+    svg {
+      width: 14px;
+      height: 14px;
+      transition: transform 200ms var(--lg-ease-drawer);
+    }
+
+    &[aria-expanded="false"] svg {
+      transform: rotate(-90deg);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: var(--lg-well);
+        color: var(--lg-fg);
+      }
+    }
+
+    &:active {
+      scale: 0.9;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+      scale: 1 !important;
+
+      svg {
+        transition: none;
+      }
+    }
+  }
+
+  /* 范式 B：CSS Grid 1fr → 0fr 平滑折叠过渡，杜绝硬切 */
+  .sectionCollapse {
+    display: grid;
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transition:
+      grid-template-rows 220ms var(--lg-ease-drawer),
+      opacity 160ms var(--lg-ease-out);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: opacity 140ms linear;
+    }
+  }
+
+  .sectionCollapsed {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    margin-top: -16px;
+    pointer-events: none;
+  }
+
+  .sectionCollapseInner {
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  /* ===== 表单底栏操作区（FormActions） ===== */
+  .actions {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding-top: 8px;
+  }
+
+  .actionsStart {
+    justify-content: flex-start;
+  }
+
+  .actionsEnd {
+    justify-content: flex-end;
+  }
+
+  .actionsBetween {
+    justify-content: space-between;
+  }
+
+  .actionsSticky {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    margin-top: 8px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--lg-border);
+    border-radius: 0 0 var(--lg-radius-md) var(--lg-radius-md);
+    background: color-mix(in srgb, var(--lg-surface) 88%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+
+    @media (prefers-reduced-transparency: reduce) {
+      border-top-color: var(--lg-border-strong);
+      background: var(--lg-surface);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+  }
+
+  .submitSpinner {
+    width: 15px;
+    height: 15px;
+    animation: lgFormSpin 720ms linear infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  @keyframes lgFormSpin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}

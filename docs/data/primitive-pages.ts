@@ -1354,4 +1354,210 @@ export const PRIMITIVE_PAGES: DocPage[] = [
       },
     ],
   },
+  {
+    slug: "plain-checkbox",
+    group: "primitives",
+    title: "复选框 Checkbox",
+    exportName: "Checkbox / CheckboxGroup",
+    subpath: "plain-checkbox",
+    tag: "无玻璃",
+    signature: "内容区零 WebGL 复选框与多选分组原语，支持半选态、瞬时按压回弹与键盘导航。",
+    description:
+      "基于 `@ui-sdk/react/checkbox` 构建的 macOS 27 无玻璃复选框，适用于 B 端长表单、权限矩阵与表格行勾选，支持 `CheckboxGroup` 多选数组受控。",
+    hero: { id: "primitive-checkbox", backdrop: "neutral" },
+    blocks: [
+      { type: "install", subpath: "plain-checkbox", imports: ["Checkbox", "CheckboxGroup"] },
+      {
+        type: "props",
+        rows: [
+          { name: "checked / defaultChecked", type: 'boolean | "indeterminate"', description: "受控或非受控勾选状态，支持半选态" },
+          { name: "onCheckedChange", type: "(checked: CheckedState) => void", description: "勾选状态变更回调" },
+          { name: "size", type: '"sm" | "md"', default: '"md"', description: "控件尺寸：sm(16px) / md(18px)" },
+          { name: "options / value / onValueChange", type: "CheckboxGroupOption[] / T[]", description: "（CheckboxGroup）多选选项列表与选中值数组" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "plain-switch",
+    group: "primitives",
+    title: "开关 Switch",
+    exportName: "Switch",
+    subpath: "plain-switch",
+    tag: "无玻璃",
+    signature: "内容区零 WebGL 布尔开关，按下拇指呈现 Apple 原生横向拉伸微动效。",
+    description:
+      "基于 `@ui-sdk/react/switch` 的无玻璃实心开关，适合表单配置项与高密度设置列表，零 WebGL 上下文开销。",
+    hero: { id: "primitive-switch", backdrop: "neutral" },
+    blocks: [
+      { type: "install", subpath: "plain-switch", imports: ["Switch"] },
+      {
+        type: "props",
+        rows: [
+          { name: "checked / defaultChecked", type: "boolean", description: "受控或非受控开关状态" },
+          { name: "onCheckedChange", type: "(checked: boolean) => void", description: "状态变更回调" },
+          { name: "size", type: '"sm" | "md"', default: '"md"', description: "尺寸阶梯：sm(20px高) / md(24px高)" },
+          { name: "label / description / labelSide", type: 'ReactNode / "left" | "right"', default: '"right"', description: "关联标签、辅助说明与标签朝向" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "plain-select",
+    group: "primitives",
+    title: "下拉选择 Select",
+    exportName: "Select",
+    subpath: "plain-select",
+    tag: "无玻璃",
+    signature: "高密度 B 端表单专用零 WebGL 下拉选择器，支持首字检索与触发侧方向浮现。",
+    description:
+      "基于 `@ui-sdk/react/select` 封装的 macOS 27 无玻璃下拉菜单，内置键盘首字检索（typeahead）、选项描述与 `renderEnd` 尾部扩展槽位。",
+    hero: { id: "primitive-select", backdrop: "neutral" },
+    blocks: [
+      { type: "install", subpath: "plain-select", imports: ["Select"] },
+      {
+        type: "props",
+        rows: [
+          { name: "options", type: "readonly SelectOption<T>[]", description: "选项列表（含 value / label / description / disabled）" },
+          { name: "value / defaultValue", type: "T | null", description: "受控或非受控当前选中值" },
+          { name: "onValueChange", type: "(value: T | null) => void", description: "选中值变化回调" },
+          { name: "size", type: '"sm" | "md" | "lg"', default: '"md"', description: "触发器高度档位：30px / 36px / 42px" },
+          { name: "invalid / disabled", type: "boolean", default: "false", description: "校验异常态或禁用态" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "number-input",
+    group: "primitives",
+    title: "数字输入 NumberInput",
+    exportName: "NumberInput",
+    subpath: "number-input",
+    tag: "无玻璃",
+    signature: "支持千分位 Intl 格式化、前后缀单位、范围钳制与 tabular-nums 对齐的数字输入框。",
+    description:
+      "基于 `@ui-sdk/react/number-input` 封装，适合金额、配额、数量等 B 端表单输入场景；支持方向键步进、上下限约束与失焦提交回调。",
+    hero: { id: "primitive-number-input", backdrop: "neutral" },
+    blocks: [
+      { type: "install", subpath: "number-input", imports: ["NumberInput"] },
+      {
+        type: "props",
+        rows: [
+          { name: "value / defaultValue", type: "number | null", description: "受控或非受控数值（空输入时为 null）" },
+          { name: "onValueChange / onValueCommit", type: "(value: number | null) => void", description: "实时变化与失焦/回车提交回调" },
+          { name: "min / max / step", type: "number", default: "step=1", description: "允许范围与步长" },
+          { name: "prefix / suffix / format", type: "ReactNode / Intl.NumberFormatOptions", description: "前后缀单位（如 ¥ / 元）与区域数字格式化配置" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "password-input",
+    group: "primitives",
+    title: "密码输入 PasswordInput",
+    exportName: "PasswordInput",
+    subpath: "password-input",
+    tag: "无玻璃",
+    signature: "切换明文/密文不丢光标位置、提交自动恢复密文的无玻璃密码输入框。",
+    description:
+      "基于 `@ui-sdk/react/password-input` 封装，原生兼容系统密码管理器与 `autoComplete`，支持 `showToggle` 显隐眼睛按钮。",
+    hero: { id: "primitive-password-input", backdrop: "neutral" },
+    blocks: [
+      { type: "install", subpath: "password-input", imports: ["PasswordInput"] },
+      {
+        type: "props",
+        rows: [
+          { name: "value / defaultValue", type: "string", description: "受控或非受控密码字符串" },
+          { name: "onValueChange / onBlur", type: "(value: string) => void / () => void", description: "值变更与失焦回调" },
+          { name: "showToggle", type: "boolean", default: "true", description: "是否展示明文切换按钮" },
+          { name: "autoComplete", type: "string", default: '"current-password"', description: "浏览器自动填充提示" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "date-picker",
+    group: "primitives",
+    title: "日期与区间 DatePicker",
+    exportName: "DatePicker / DateRangePicker",
+    subpath: "date-picker",
+    tag: "无玻璃",
+    signature: "零第三方日期库依赖：支持键盘直输解析、双月区间悬停预览与快捷预设。",
+    description:
+      "基于 `@ui-sdk/react/date-picker` 封装，输出标准无时区偏移的 ISO 字符串（`YYYY-MM-DD` 或 `[startISO, endISO]`），默认中文区域与 `tabular-nums` 等宽数字对齐。",
+    hero: { id: "primitive-date-picker", backdrop: "neutral" },
+    blocks: [
+      { type: "install", subpath: "date-picker", imports: ["DatePicker", "DateRangePicker"] },
+      {
+        type: "props",
+        rows: [
+          { name: "value / onValueChange", type: "string | null 或 [string, string] | null", description: "单日 ISO 字符串或起止区间元组" },
+          { name: "min / max / unavailable", type: "string / DateMatchers", description: "最小/最大可选日期与禁用日期规则（支持周末、区间、函数）" },
+          { name: "presets", type: "DatePickerPresetItem[]", description: "面板底部的快捷日期/区间预设按钮" },
+          { name: "months", type: "1 | 2", default: "2", description: "（DateRangePicker）并排显示的月份数" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "plain-badge",
+    group: "primitives",
+    title: "角标 Badge",
+    exportName: "Badge",
+    subpath: "plain-badge",
+    tag: "无玻璃",
+    signature: "从 Dock 拆出的零 WebGL 未读计数与状态红点原语，支持包裹边角定位与独立行内展示。",
+    description:
+      "面向图标按钮、头像、Tab 标签与 `GlassDockItem` 复用的通用角标原语；内置 `max`（如 `99+`）数值封顶、`tabular-nums` 等宽数字、纯红点呼吸脉冲、表面隔离环与微弹簧入场。",
+    hero: { id: "primitive-badge", backdrop: "neutral" },
+    blocks: [
+      { type: "install", subpath: "plain-badge", imports: ["Badge"] },
+      {
+        type: "when",
+        use: [
+          "图标按钮、头像、Dock 应用项或导航菜单右上角的未读消息计数与红点提醒",
+          "列表尾部或 Tab 旁边的独立数量胶囊、在线脉冲圆点",
+        ],
+        avoid: [
+          "需要液态玻璃流光跑马灯的营销微标请使用 `@lec-space/ui/badge`（`GlassBadge`）",
+          "多字文本分类标签请使用 `@lec-space/ui/tag`（`Tag`）",
+        ],
+      },
+      {
+        type: "props",
+        rows: [
+          { name: "count / max / showZero", type: "number / number / boolean", default: "max=99, showZero=false", description: "未读计数、封顶上限（自动展示 `99+`）与零值显隐控制" },
+          { name: "content", type: "ReactNode", description: "自定义短文案（如 `\"新\"`、`\"BETA\"`），优先级高于 `count`" },
+          { name: "dot / pulse", type: "boolean", default: "false", description: "纯圆点模式与呼吸脉冲光环（自动响应 `prefers-reduced-motion`）" },
+          { name: "tone", type: '"danger" | "brand" | "success" | "warning" | "neutral"', default: '"danger"', description: "语义色调，默认与 Dock 角标一致采用 `--lg-danger`" },
+          { name: "size", type: '"sm" | "md"', default: '"md"', description: "尺寸阶梯：`sm`（16px，对齐 Dock）或 `md`（18px）" },
+          { name: "placement / offset / ring", type: '"top-right" | "top-left" | "bottom-right" | "bottom-left" / [number, number] / boolean', default: '"top-right"', description: "包裹子元素时的锚定角位、像素微调与 `2px` 表面裁切隔离环" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "file-input",
+    group: "primitives",
+    title: "文件上传 FileInput",
+    exportName: "FileInput",
+    subpath: "file-input",
+    tag: "无玻璃",
+    signature: "支持拖拽投放、剪贴板粘贴、类型体积拦截与键盘导航附件列表的文件上传控件。",
+    description:
+      "基于 `@ui-sdk/react/file-input` 封装，提供 `dropzone` 拖拽区与 `button` 轻量按钮两种形态，内置 `data-drag-accept` / `data-drag-reject` 实时拖拽反馈与 `formatFileSize` 格式化工具。",
+    hero: { id: "primitive-file-input", backdrop: "neutral" },
+    blocks: [
+      { type: "install", subpath: "file-input", imports: ["FileInput", "formatFileSize"] },
+      {
+        type: "props",
+        rows: [
+          { name: "value / onValueChange", type: "File[] / (files: File[]) => void", description: "受控文件数组与变更回调" },
+          { name: "variant", type: '"dropzone" | "button"', default: '"dropzone"', description: "拖拽投放区或紧凑按钮形态" },
+          { name: "accept / multiple / maxFiles / maxSize", type: "string | string[] / boolean / number", description: "类型白名单、多选开关、数量上限与单文件字节数限制" },
+          { name: "onReject", type: "(rejected: FileRejection[]) => void", description: "文件被类型/大小/数量规则拦截时的回调" },
+        ],
+      },
+    ],
+  },
 ];
