@@ -11,6 +11,7 @@ import styles from "./badge.module.scss";
 
 export type BadgeTone = "danger" | "brand" | "success" | "warning" | "neutral";
 export type BadgeSize = "sm" | "md";
+export type BadgeOverlap = "rectangular" | "circular";
 export type BadgePlacement =
   | "top-right"
   | "top-left"
@@ -37,6 +38,8 @@ export interface BadgeProps
   size?: BadgeSize;
   /** 包裹子元素时的角标锚定方位，默认 `top-right` */
   placement?: BadgePlacement;
+  /** 包裹子元素的外轮廓几何：矩形（默认）或圆形（如 `Avatar` / 圆形按钮，自动贴合圆周 45° 弧线） */
+  overlap?: BadgeOverlap;
   /** 包裹模式下的位置微调偏移 `[x, y]`（单位 px） */
   offset?: readonly [number, number];
   /** 是否在角标外缘绘制 `2px` 同表面裁切隔离环（贴合头像/深色按钮边角更清晰） */
@@ -64,6 +67,7 @@ export function Badge({
   tone = "danger",
   size = "md",
   placement = "top-right",
+  overlap = "rectangular",
   offset,
   ring = false,
   hidden = false,
@@ -118,6 +122,7 @@ export function Badge({
         isSingleChar && styles.singleChar,
         children != null && styles.anchored,
         children != null && styles[placement],
+        children != null && overlap === "circular" && styles.circular,
         children == null && className,
       )}
       {...(children == null ? rest : undefined)}

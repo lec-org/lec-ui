@@ -1,0 +1,257 @@
+@use "../../styles/mixins" as mixins;
+
+@layer lg.components {
+  /* ===== Apple HIG 渐进披露 · Accordion & Disclosure（零 WebGL） ===== */
+  .accordion {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    color: var(--lg-fg);
+    font-family: var(--lg-font-sans);
+  }
+
+  /* default：macOS 设置/帮助列表，底部分隔线 */
+  .default {
+    .item {
+      border-block-end: 1px solid var(--lg-border);
+
+      &:first-child {
+        border-block-start: 1px solid var(--lg-border);
+      }
+    }
+  }
+
+  /* bordered：macOS GroupBox 一体化圆角卡片容器 */
+  .bordered {
+    overflow: hidden;
+    border: 1px solid var(--lg-border);
+    border-radius: var(--lg-radius-md);
+    background: var(--lg-surface);
+    box-shadow: inset 0 1px 0 var(--lg-surface-highlight, transparent);
+
+    .item + .item {
+      border-block-start: 1px solid var(--lg-border);
+    }
+
+    .trigger {
+      padding-inline: var(--lg-space-4);
+    }
+
+    .panelInner {
+      padding-inline: var(--lg-space-4);
+    }
+  }
+
+  /* separated：独立圆角卡片间留白分组 */
+  .separated {
+    gap: var(--lg-space-2);
+
+    .item {
+      overflow: hidden;
+      border: 1px solid var(--lg-border);
+      border-radius: var(--lg-radius-md);
+      background: var(--lg-surface);
+      box-shadow: inset 0 1px 0 var(--lg-surface-highlight, transparent);
+    }
+
+    .trigger {
+      padding-inline: var(--lg-space-4);
+    }
+
+    .panelInner {
+      padding-inline: var(--lg-space-4);
+    }
+  }
+
+  /* ghost：紧凑无边框，适合右侧 Inspector 面板折叠小节 */
+  .ghost {
+    gap: var(--lg-space-1);
+
+    .trigger {
+      min-height: 32px;
+      padding-block: 6px;
+      padding-inline: var(--lg-space-2);
+      border-radius: var(--lg-radius-sm);
+    }
+
+    .panelInner {
+      padding-inline: var(--lg-space-2);
+      padding-block-end: var(--lg-space-2);
+    }
+  }
+
+  .item {
+    min-width: 0;
+  }
+
+  .header {
+    margin: 0;
+    padding: 0;
+    font-size: inherit;
+    font-weight: inherit;
+  }
+
+  .trigger {
+    @include mixins.focus-ring;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--lg-space-3);
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    padding-block: var(--lg-space-3);
+    padding-inline: 2px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--lg-fg);
+    font-family: inherit;
+    font-size: var(--lg-text-body-sm);
+    font-weight: 500;
+    line-height: 1.45;
+    text-align: start;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color 150ms var(--lg-ease-out),
+      color 150ms var(--lg-ease-out),
+      opacity 150ms var(--lg-ease-out);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled, [data-disabled]) {
+        background: var(--lg-well);
+      }
+    }
+
+    &:active:not(:disabled, [data-disabled]) {
+      background: color-mix(in srgb, var(--lg-fg) 9%, transparent);
+    }
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+
+    &:disabled,
+    &[data-disabled] {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    &[data-open] .chevron svg {
+      transform: rotate(180deg);
+    }
+  }
+
+  .triggerLabel {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: var(--lg-space-2);
+    min-width: 0;
+  }
+
+  .triggerMeta {
+    flex: 0 0 auto;
+    color: var(--lg-fg-muted);
+    font-size: var(--lg-text-caption);
+    font-weight: 400;
+  }
+
+  .chevron {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    color: var(--lg-fg-muted);
+
+    svg {
+      transition: transform 220ms var(--lg-ease-drawer);
+    }
+  }
+
+  /* 面板展开/收起：消费 @ui-sdk/core 动态测量的面板高度变量，支持全程可打断 */
+  .panel {
+    overflow: hidden;
+    height: var(--accordion-panel-height, var(--collapsible-panel-height, auto));
+    opacity: 1;
+    transition:
+      height 220ms var(--lg-ease-drawer),
+      opacity 180ms var(--lg-ease-out);
+
+    &[data-starting-style],
+    &[data-ending-style] {
+      height: 0;
+      opacity: 0;
+    }
+
+    &[data-ending-style] {
+      transition-duration: 155ms;
+      transition-timing-function: var(--lg-ease-out);
+    }
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .panelInner {
+    box-sizing: border-box;
+    padding-block-start: 2px;
+    padding-block-end: var(--lg-space-4);
+    padding-inline: 2px;
+    color: var(--lg-fg-muted);
+    font-size: var(--lg-text-body-sm);
+    line-height: 1.55;
+  }
+
+  /* Disclosure 独立单节折叠容器 */
+  .disclosure {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    color: var(--lg-fg);
+    font-family: var(--lg-font-sans);
+  }
+
+  .disclosureBordered {
+    overflow: hidden;
+    border: 1px solid var(--lg-border);
+    border-radius: var(--lg-radius-md);
+    background: var(--lg-surface);
+    box-shadow: inset 0 1px 0 var(--lg-surface-highlight, transparent);
+
+    .trigger {
+      padding-inline: var(--lg-space-4);
+    }
+
+    .panelInner {
+      padding-inline: var(--lg-space-4);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .trigger,
+    .chevron svg {
+      transition: none;
+    }
+
+    .panel {
+      height: auto;
+      transition: opacity 130ms linear;
+
+      &[data-starting-style],
+      &[data-ending-style] {
+        height: auto;
+        opacity: 0;
+      }
+    }
+  }
+}

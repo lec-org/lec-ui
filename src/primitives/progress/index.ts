@@ -6,6 +6,7 @@ export {
   ProgressTrack,
   ProgressValue,
   Skeleton,
+  SkeletonGroup,
   Spinner,
   type CircularProgressProps,
   type ProgressIndicatorProps,
@@ -14,8 +15,10 @@ export {
   type ProgressTone,
   type ProgressTrackProps,
   type ProgressValueProps,
+  type SkeletonGroupProps,
   type SkeletonProps,
   type SkeletonShape,
+  type SkeletonVariant,
   type SpinnerProps,
   type SpinnerSize,
 } from "./progress";

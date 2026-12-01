@@ -93,6 +93,11 @@ const PRIMITIVE_ENTRIES = [
   "password-input",
   "date-picker",
   "file-input",
+  "skeleton",
+  "accordion",
+  "dropdown-menu",
+  "context-menu",
+  "command-palette",
 ] as const;
 
 export default defineConfig({

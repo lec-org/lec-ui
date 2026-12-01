@@ -152,46 +152,14 @@ export function Spinner({
   );
 }
 
-/** 骨架屏形状 */
-export type SkeletonShape = "rect" | "text" | "circle";
-
-export type SkeletonProps = ComponentPropsWithoutRef<"span"> & {
-  /** 占位形状：rect（矩形，默认）、text（单行文本）、circle（圆形） */
-  shape?: SkeletonShape;
-  /** 快捷宽度（数字默认按 px） */
-  width?: number | string;
-  /** 快捷高度（数字默认按 px） */
-  height?: number | string;
-};
-
-/** 内容加载骨架屏占位块 */
-export function Skeleton({
-  shape = "rect",
-  width,
-  height,
-  style,
-  className,
-  ...rest
-}: SkeletonProps) {
-  const mergedStyle: CSSProperties = {
-    width,
-    height,
-    ...style,
-  };
-  return (
-    <span
-      {...rest}
-      aria-hidden="true"
-      style={mergedStyle}
-      className={cx(
-        styles.skeleton,
-        shape === "text" && styles.skeletonText,
-        shape === "circle" && styles.skeletonCircle,
-        className,
-      )}
-    />
-  );
-}
+export {
+  Skeleton,
+  SkeletonGroup,
+  type SkeletonGroupProps,
+  type SkeletonProps,
+  type SkeletonShape,
+  type SkeletonVariant,
+} from "../skeleton";
 
 export interface CircularProgressProps extends ComponentPropsWithoutRef<"span"> {
   /** 当前进度值（0 ~ max） */

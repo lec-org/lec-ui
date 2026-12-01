@@ -311,6 +311,26 @@
         "types": "./dist/types/primitives/file-input/index.d.ts",
         "import": "./dist/primitives/file-input/index.js"
       },
+      "./skeleton": {
+        "types": "./dist/types/primitives/skeleton/index.d.ts",
+        "import": "./dist/primitives/skeleton/index.js"
+      },
+      "./accordion": {
+        "types": "./dist/types/primitives/accordion/index.d.ts",
+        "import": "./dist/primitives/accordion/index.js"
+      },
+      "./plain-dropdown-menu": {
+        "types": "./dist/types/primitives/dropdown-menu/index.d.ts",
+        "import": "./dist/primitives/dropdown-menu/index.js"
+      },
+      "./context-menu": {
+        "types": "./dist/types/primitives/context-menu/index.d.ts",
+        "import": "./dist/primitives/context-menu/index.js"
+      },
+      "./command-palette": {
+        "types": "./dist/types/primitives/command-palette/index.d.ts",
+        "import": "./dist/primitives/command-palette/index.js"
+      },
       "./form": {
         "types": "./dist/types/form/index.d.ts",
         "import": "./dist/form/index.js"

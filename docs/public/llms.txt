@@ -9,11 +9,12 @@
 
 ## 开始使用（架构、HIG 规范与接入）
 
-- [介绍与组件总览](/docs/introduction): LEC 平台统一 UI 组件库：21 组单共享 WebGL2 液态玻璃原子 + 33 组零 WebGL 内容区原语 + @lec-space/ui/form B 端表单方案。
+- [介绍与组件总览](/docs/introduction): LEC 平台统一 UI 组件库：21 组单共享 WebGL2 液态玻璃原子 + 38 组零 WebGL 内容区原语 + @lec-space/ui/form 表单方案。
 - [安装与按需导入](/docs/installation): 一条命令安装，一次引入全局 Token，支持按层级汇总或单组件子路径精确按需加载。
 - [设计原则与 AI 指南](/docs/design-principles): 克制使用玻璃、严守性能红线，并同步生成 llms.txt 供 AI 编程工具准确调用。
-- [视觉与组件规范（macOS HIG）](/docs/visual-spec): 对标 Apple HIG（macOS）的材质分层、颜色、深色模式、排印、同心圆角、图标、图片与组件状态契约。
-- [动画与物理规范（Fluid Motion）](/docs/motion-spec): 基于 Apple Fluid Interfaces 的零延迟响应、全程可打断、物理弹簧参数、橡胶筋边界与无障碍降级规范。
+- [视觉与基础规范（HIG Foundations）](/docs/visual-spec): 对标 Apple HIG「基础 Foundations」（18 项）的材质分层、颜色、深色模式、排印、同心圆角、图标、图像、RTL、文案与隐私契约。
+- [交互模式规范（HIG Patterns）](/docs/patterns-spec): 对标 Apple HIG「模式 Patterns」（25 项）的反馈分级、模态化、数据输入、加载、搜索、撤销、拖放、通知、帮助与引导交互规范。
+- [动画与物理规范（Fluid Motion）](/docs/motion-spec): 基于 Apple Fluid Interfaces 的零延迟响应、全程可打断、统一物理弹簧标尺、橡胶筋边界与无障碍降级规范。
 
 ## 表单方案（B 端强类型表单（@lec-space/ui/form））
 
@@ -78,3 +79,8 @@
 - [日期与区间 DatePicker](/docs/date-picker) [`@lec-space/ui/date-picker`]: 零第三方日期库依赖：支持键盘直输解析、双月区间悬停预览与快捷预设。
 - [角标 Badge](/docs/plain-badge) [`@lec-space/ui/plain-badge`]: 从 Dock 拆出的零 WebGL 未读计数与状态红点原语，支持包裹边角定位与独立行内展示。
 - [文件上传 FileInput](/docs/file-input) [`@lec-space/ui/file-input`]: 支持拖拽投放、剪贴板粘贴、类型体积拦截与键盘导航附件列表的文件上传控件。
+- [骨架屏 Skeleton](/docs/skeleton) [`@lec-space/ui/skeleton`]: 对标 Apple HIG 加载模式的结构化占位原语，零 WebGL、纯合成层扫光并内置 aria-busy 语义容器。
+- [手风琴与披露 Accordion](/docs/accordion) [`@lec-space/ui/accordion`]: 基于 @ui-sdk/react/accordion 与 collapsible 的渐进披露折叠原语，支持动态高度可打断展开与 4 种 macOS 外观。
+- [下拉菜单 DropdownMenu](/docs/plain-dropdown-menu) [`@lec-space/ui/plain-dropdown-menu`]: 内容区零 WebGL 下拉菜单，支持动作项、复选、单选、二级子菜单、快捷键回显与危险项语义分层。
+- [右键菜单 ContextMenu](/docs/context-menu) [`@lec-space/ui/context-menu`]: 在指针处按右键、长按或键盘 Shift+F10 唤出的桌面级上下文菜单，零 WebGL、支持子菜单与无障碍替代路径。
+- [命令面板 CommandPalette](/docs/command-palette) [`@lec-space/ui/command-palette`]: 对标 macOS Spotlight 的全局命令与搜索面板（⌘K），顶部锚定防过滤跳动、自动高亮命中字并支持内嵌模式。

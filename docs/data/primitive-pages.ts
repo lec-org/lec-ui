@@ -1531,7 +1531,7 @@ export const PRIMITIVE_PAGES: DocPage[] = [
           { name: "dot / pulse", type: "boolean", default: "false", description: "纯圆点模式与呼吸脉冲光环（自动响应 `prefers-reduced-motion`）" },
           { name: "tone", type: '"danger" | "brand" | "success" | "warning" | "neutral"', default: '"danger"', description: "语义色调，默认与 Dock 角标一致采用 `--lg-danger`" },
           { name: "size", type: '"sm" | "md"', default: '"md"', description: "尺寸阶梯：`sm`（16px，对齐 Dock）或 `md`（18px）" },
-          { name: "placement / offset / ring", type: '"top-right" | "top-left" | "bottom-right" | "bottom-left" / [number, number] / boolean', default: '"top-right"', description: "包裹子元素时的锚定角位、像素微调与 `2px` 表面裁切隔离环" },
+          { name: "placement / overlap / offset / ring", type: '"top-right" | "top-left" | "bottom-right" | "bottom-left" / "rectangular" | "circular" / [number, number] / boolean', default: '"top-right" / "rectangular"', description: "包裹子元素时的锚定角位、外轮廓几何（圆形头像传 `circular` 自动贴合圆周 45°）、像素微调与 `2px` 表面裁切隔离环" },
         ],
       },
     ],
@@ -1556,6 +1556,242 @@ export const PRIMITIVE_PAGES: DocPage[] = [
           { name: "variant", type: '"dropzone" | "button"', default: '"dropzone"', description: "拖拽投放区或紧凑按钮形态" },
           { name: "accept / multiple / maxFiles / maxSize", type: "string | string[] / boolean / number", description: "类型白名单、多选开关、数量上限与单文件字节数限制" },
           { name: "onReject", type: "(rejected: FileRejection[]) => void", description: "文件被类型/大小/数量规则拦截时的回调" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "skeleton",
+    group: "primitives",
+    title: "骨架屏 Skeleton",
+    exportName: "Skeleton / SkeletonGroup",
+    subpath: "skeleton",
+    tag: "HIG 加载",
+    signature: "对标 Apple HIG 加载模式的结构化占位原语，零 WebGL、纯合成层扫光并内置 aria-busy 语义容器。",
+    description:
+      "在异步数据加载期间立即呈现内容轮廓以消除白屏与布局抖动（CLS）；支持矩形、圆形与多行文本（末行自动 68% 收尾），并在 `prefers-reduced-motion` 下平滑降级为静态柔和底面。",
+    hero: { id: "primitive-skeleton", backdrop: "neutral" },
+    blocks: [
+      { type: "install", subpath: "skeleton", imports: ["Skeleton", "SkeletonGroup"] },
+      {
+        type: "when",
+        use: [
+          "首屏、详情卡片、列表项等已知布局轮廓的异步加载占位",
+          "需要配合 `SkeletonGroup` 在加载完成瞬间无缝切入真实内容并向读屏器播报状态",
+        ],
+        avoid: [
+          "预计 300ms 内完成的极短操作（避免闪现骨架屏造成视觉抖动）",
+          "已知确切进度的上传/导出任务请使用 `Progress` 或 `CircularProgress`",
+        ],
+      },
+      {
+        type: "props",
+        rows: [
+          { name: "variant / shape", type: '"rect" | "text" | "circle"', default: '"rect"', description: "占位形态（`shape` 为兼容旧版 `progress` 导出的别名）" },
+          { name: "width / height / radius", type: "number | string", description: "自定义宽、高与圆角（数字默认按 px 处理）" },
+          { name: "lines", type: "number", default: "1", description: "`variant=\"text\"` 时渲染的行数，末行按 68% 宽度自然收尾" },
+          { name: "animated", type: "boolean", default: "true", description: "是否启用 GPU 合成层扫光（减弱动效模式下自动关闭）" },
+          { name: "loading / fallback / label", type: "boolean / ReactNode / string", default: 'loading=true, label="正在加载内容"', description: "（SkeletonGroup）控制加载态切换、骨架占位节点与屏幕阅读器播报文本" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "accordion",
+    group: "primitives",
+    title: "手风琴与披露 Accordion",
+    exportName: "Accordion / Disclosure",
+    subpath: "accordion",
+    tag: "HIG 渐进披露",
+    signature: "基于 @ui-sdk/react/accordion 与 collapsible 的渐进披露折叠原语，支持动态高度可打断展开与 4 种 macOS 外观。",
+    description:
+      "对标 Apple HIG 渐进披露与设置模式，将低频高级选项或帮助说明优雅收纳在可折叠小节中；内置方向键导航、旋转指示箭头与 `hiddenUntilFound` 页内查找自动展开。",
+    hero: { id: "primitive-accordion", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "install",
+        subpath: "accordion",
+        imports: [
+          "Accordion",
+          "AccordionItem",
+          "AccordionTrigger",
+          "AccordionContent",
+          "Disclosure",
+          "DisclosureTrigger",
+          "DisclosureContent",
+        ],
+      },
+      {
+        type: "when",
+        use: [
+          "macOS 风格设置分组、FAQ 帮助问答与多节参数折叠区（`Accordion`）",
+          "右侧 Inspector 检查器或表单底部单个「高级选项」折叠区块（`Disclosure`）",
+        ],
+        avoid: [
+          "仅有 2~4 个高频平行视图切换时请改用 `SegmentedControl` 或 `GlassTabs`",
+        ],
+      },
+      {
+        type: "props",
+        rows: [
+          { name: "variant", type: '"default" | "bordered" | "separated" | "ghost"', default: '"bordered"', description: "（Accordion）分隔线、一体化卡片、独立分组卡片或 Inspector 紧凑无框风格" },
+          { name: "value / defaultValue / onValueChange", type: "string[]", description: "（Accordion）受控或非受控展开项键值数组" },
+          { name: "multiple / collapsible", type: "boolean / boolean", default: "false / true", description: "（Accordion）是否允许同时展开多项、以及单选模式下是否允许全部收起" },
+          { name: "meta / hideChevron", type: "ReactNode / boolean", default: "hideChevron=false", description: "（Trigger）标题右侧状态摘要与是否隐藏默认旋转箭头" },
+          { name: "open / defaultOpen / onOpenChange / bordered", type: "boolean", default: "bordered=false", description: "（Disclosure）单节折叠受控状态与是否带卡片外框" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "plain-dropdown-menu",
+    group: "primitives",
+    title: "下拉菜单 DropdownMenu",
+    exportName: "DropdownMenu",
+    subpath: "plain-dropdown-menu",
+    tag: "无玻璃",
+    signature: "内容区零 WebGL 下拉菜单，支持动作项、复选、单选、二级子菜单、快捷键回显与危险项语义分层。",
+    description:
+      "基于 `@ui-sdk/react/menu` 的纯净内容区菜单，采用 `12px / 8px` 同心圆角与原生 Top Layer 定位，适用于列表行「…」、卡片更多操作等遵循材质克制的正文区域。",
+    hero: { id: "primitive-dropdown-menu", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "install",
+        subpath: "plain-dropdown-menu",
+        imports: [
+          "DropdownMenu",
+          "DropdownMenuTrigger",
+          "DropdownMenuContent",
+          "DropdownMenuItem",
+          "DropdownMenuCheckboxItem",
+          "DropdownMenuRadioGroup",
+          "DropdownMenuRadioItem",
+          "DropdownMenuSub",
+          "DropdownMenuSubTrigger",
+          "DropdownMenuSubContent",
+          "DropdownMenuSeparator",
+        ],
+      },
+      {
+        type: "when",
+        use: [
+          "列表项、卡片右上角、表格行内收纳次级操作的纯净无玻璃菜单",
+          "需要勾选态、互斥排序、二级子菜单与快捷键回显的内容区操作集合",
+        ],
+        avoid: [
+          "顶部悬浮导航栏或 Dock 上的焦点交互菜单请使用 `@lec-space/ui/dropdown-menu`（液态玻璃版）",
+          "表单值选择请使用 `@lec-space/ui/plain-select`（`Select`）",
+        ],
+      },
+      {
+        type: "props",
+        rows: [
+          { name: "open / defaultOpen / onOpenChange", type: "boolean", description: "受控或非受控展开状态" },
+          { name: "side / align / sideOffset", type: '"top" | "bottom" | "left" | "right" / "start" | "center" | "end" / number', default: "sideOffset=6", description: "（Content）浮层相对触发器的方向、对齐与像素间距" },
+          { name: "icon / mirrorIcon / shortcutHint / destructive", type: "ReactNode / boolean / string / boolean", description: "（Item）前导图标、RTL 镜像、快捷键提示与危险语义高亮" },
+          { name: "checked / onCheckedChange", type: "boolean", description: "（CheckboxItem）复选菜单项状态" },
+          { name: "value / onValueChange", type: "string", description: "（RadioGroup）互斥单选菜单组当前值" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "context-menu",
+    group: "primitives",
+    title: "右键菜单 ContextMenu",
+    exportName: "ContextMenu",
+    subpath: "context-menu",
+    tag: "HIG 桌面菜单",
+    signature: "在指针处按右键、长按或键盘 Shift+F10 唤出的桌面级上下文菜单，零 WebGL、支持子菜单与无障碍替代路径。",
+    description:
+      "基于 `@ui-sdk/react/menu` 的 `MenuContextTrigger` 构建，专为桌面文件卡片、画布对象与列表项提供自然上下文操作，同时满足 Apple HIG「拖放」模式对键盘/菜单替代路径的无障碍要求。",
+    hero: { id: "primitive-context-menu", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "install",
+        subpath: "context-menu",
+        imports: [
+          "ContextMenu",
+          "ContextMenuTrigger",
+          "ContextMenuContent",
+          "ContextMenuItem",
+          "ContextMenuCheckboxItem",
+          "ContextMenuRadioGroup",
+          "ContextMenuRadioItem",
+          "ContextMenuSub",
+          "ContextMenuSubTrigger",
+          "ContextMenuSubContent",
+          "ContextMenuSeparator",
+        ],
+      },
+      {
+        type: "when",
+        use: [
+          "桌面级文件卡片、画布元素、大纲节点与列表行的右键快捷操作",
+          "为拖拽排序、移动或复制提供完整的键盘（`Shift+F10`）与菜单替代路径",
+        ],
+        avoid: [
+          "绝不把核心唯一入口只藏在右键菜单中，高频主动作应保留可见按钮或工具栏入口",
+        ],
+      },
+      {
+        type: "props",
+        rows: [
+          { name: "open / defaultOpen / onOpenChange", type: "boolean", description: "受控或非受控展开状态" },
+          { name: "children", type: "ReactNode", description: "（ContextMenuTrigger）包裹任意响应右键与长按的目标区域" },
+          { name: "icon / mirrorIcon / shortcutHint / destructive", type: "ReactNode / boolean / string / boolean", description: "（ContextMenuItem）前导图标、RTL 镜像、快捷键提示与危险态" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "command-palette",
+    group: "primitives",
+    title: "命令面板 CommandPalette",
+    exportName: "CommandPalette / Command",
+    subpath: "command-palette",
+    tag: "HIG ⌘K 搜索",
+    signature: "对标 macOS Spotlight 的全局命令与搜索面板（⌘K），顶部锚定防过滤跳动、自动高亮命中字并支持内嵌模式。",
+    description:
+      "基于 `@ui-sdk/react/command`、`dialog` 与 `shortcuts` 构建的零 WebGL 桌面命令中枢；支持全局 `mod+k` 呼出、多级子页（`CommandPage`）、关键词模糊匹配高亮、无结果引导空态与完整焦点回还。",
+    hero: { id: "primitive-command-palette", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "install",
+        subpath: "command-palette",
+        imports: [
+          "CommandPalette",
+          "Command",
+          "CommandInput",
+          "CommandList",
+          "CommandGroup",
+          "CommandGroupLabel",
+          "CommandItem",
+          "CommandSeparator",
+          "CommandEmpty",
+          "CommandFooter",
+        ],
+      },
+      {
+        type: "when",
+        use: [
+          "桌面级产品的全局搜索、页面直达、主题切换与高频命令执行（`⌘K`）",
+          "在侧栏或面板内需要独立可过滤命令清单时直接使用 `<Command embedded />`",
+        ],
+        avoid: [
+          "简单表单字段下拉筛选请使用 `Combobox` 或 `Select`",
+          "同一页面勿同时启用多个 `shortcut=\"mod+k\"` 实例（次级实例请传 `shortcut={false}`）",
+        ],
+      },
+      {
+        type: "props",
+        rows: [
+          { name: "open / defaultOpen / onOpenChange", type: "boolean", description: "（CommandPalette）受控或非受控弹窗显隐状态" },
+          { name: "shortcut", type: "string | false", default: '"mod+k"', description: "（CommandPalette）全局呼出快捷键（自动映射 macOS `⌘` / Windows `Ctrl`），传 `false` 禁用" },
+          { name: "closeOnAction / size / label", type: 'boolean / "sm" | "md" | "lg" / string', default: 'true / "md" / "命令面板"', description: "执行命令后自动关闭、面板宽度档位与读屏器无障碍标题" },
+          { name: "onAction", type: "(value: string, details) => void", description: "回车或点击选中命令时的统一执行回调" },
+          { name: "value / keywords / icon / description / shortcutHint", type: "string / string[] / ReactNode / ReactNode / string", description: "（CommandItem）命令标识与展示名、额外搜索关键词、图标、副标题与快捷键提示" },
+          { name: "embedded", type: "boolean", default: "false", description: "（Command）独立内嵌渲染时是否附带外框表面" },
         ],
       },
     ],

@@ -186,4 +186,29 @@
     bottom: calc(-2px - var(--lg-badge-oy, 0px));
     left: calc(-2px + var(--lg-badge-ox, 0px));
   }
+
+  /* 圆形目标（Avatar / 圆形图标按钮）：按圆周 45° 几何坐标 (1 - cos 45°)/2 ≈ 14.6% 精准锚定 */
+  .anchored.circular.top-right {
+    top: calc(14% + var(--lg-badge-oy, 0px));
+    right: calc(14% - var(--lg-badge-ox, 0px));
+    translate: 50% -50%;
+  }
+
+  .anchored.circular.top-left {
+    top: calc(14% + var(--lg-badge-oy, 0px));
+    left: calc(14% + var(--lg-badge-ox, 0px));
+    translate: -50% -50%;
+  }
+
+  .anchored.circular.bottom-right {
+    right: calc(14% - var(--lg-badge-ox, 0px));
+    bottom: calc(14% - var(--lg-badge-oy, 0px));
+    translate: 50% 50%;
+  }
+
+  .anchored.circular.bottom-left {
+    bottom: calc(14% - var(--lg-badge-oy, 0px));
+    left: calc(14% + var(--lg-badge-ox, 0px));
+    translate: -50% 50%;
+  }
 }

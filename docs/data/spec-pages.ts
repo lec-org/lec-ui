@@ -1,19 +1,20 @@
 import type { DocPage } from "./types";
 
 /**
- * 基于 Apple Human Interface Guidelines（macOS 基准）沉淀的正式设计与动画规范章节。
- * 与 26 组组件共享单源数据，同步输出至文档站与 llms.txt / llms-full.txt。
+ * 基于 Apple Human Interface Guidelines（macOS 基准 · 基础 Foundations + 模式 Patterns）
+ * 沉淀的正式设计与交互规范章节。
+ * 与全部组件文档共享单源数据，同步输出至文档站与 llms.txt / llms-full.txt。
  */
 export const SPEC_PAGES: DocPage[] = [
   {
     slug: "visual-spec",
     group: "start",
-    title: "视觉与组件规范（macOS HIG）",
-    tag: "HIG 基准",
+    title: "视觉与基础规范（HIG Foundations）",
+    tag: "HIG 基础",
     signature:
-      "对标 Apple HIG（macOS）的材质分层、颜色、深色模式、排印、同心圆角、图标、图片与组件状态契约。",
+      "对标 Apple HIG「基础 Foundations」（18 项）的材质分层、颜色、深色模式、排印、同心圆角、图标、图像、RTL、文案与隐私契约。",
     description:
-      "这套规范将 Apple 人机界面指南的八大原则与桌面生产力美学转译为本库可直接落地的 CSS Token 与组件工程标准，确保液态玻璃焦点与中性灰内容底座高度和谐。",
+      "这套规范将 Apple 人机界面指南的八大原则与「基础」全 18 项转译为本库可直接落地的 CSS Token 与组件工程标准，确保液态玻璃焦点与中性灰内容底座高度和谐。",
     blocks: [
       { type: "h", id: "eight-principles", text: "一、Apple 八大原则 → 工程红线" },
       {
@@ -23,37 +24,37 @@ export const SPEC_PAGES: DocPage[] = [
           [
             "**目标感 Purpose**",
             "明确不做什么比做什么更重要",
-            "本库仅沉淀双层纯净原子（21 组液态玻璃 + 25 组基础原子），严禁混入业务组件",
+            "本库仅沉淀纯净原子与表单方案（21 组液态玻璃 + 38 组基础原子 + `@lec-space/ui/form`），严禁混入业务组件",
           ],
           [
             "**能动性 Agency**",
             "让用户掌控局面、可撤销、无意外",
-            "破坏性动作优先走 `Toast` 撤销或 `GlassSlideToConfirm` / `Dialog`；异步按钮内置防连点",
+            "可逆动作优先直接执行 + 可撤销 `Toast` / `⌘Z`；真正不可逆动作才用 `Alert` / `GlassSlideToConfirm`；异步按钮内置防连点",
           ],
           [
             "**责任感 Responsibility**",
             "安全、隐私与无障碍包容性",
-            "全组件响应减弱动效、降低透明度、增强对比度三件套与 WCAG AA（>= 4.5:1）",
+            "全组件响应减弱动效、降低透明度、增强对比度三件套，不单靠颜色传达信息，遵循敏感输入隐私保护",
           ],
           [
             "**熟悉感 Familiarity**",
             "尊重既有平台习惯与空间一致性",
-            "遵循 macOS 惯例：`⌘K` 检索、`Esc` 关浮层、方向键游走、视觉一致则行为一致",
+            "遵循 macOS 惯例：`⌘K` 检索、`⌘Z`/`⇧⌘Z` 撤销重做、`Esc` 关浮层、方向键游走、视觉一致则行为一致",
           ],
           [
             "**灵活性 Flexibility**",
-            "适配多样视口与键鼠/触控板/触屏",
-            "`@ui-sdk/react` 托管三模态输入，宽屏三栏与窄屏抽屉自然切换",
+            "适配多样视口、多语言与三模态输入",
+            "`@ui-sdk/react` 托管键鼠/触控板/触屏，支持浏览器字号缩放、分屏自适应与 RTL 书写方向",
           ],
           [
             "**简洁 Simplicity**",
-            "突出高频主路径，次级项退居二线",
-            "仅 10% 焦点交互用液态玻璃；次级操作收进 `GlassDropdownMenu` / `GlassMenu`",
+            "渐进披露，突出主路径，次级退居二线",
+            "仅焦点壳层用液态玻璃；留白分组优先于分割线；次级操作收进 `GlassDropdownMenu` / `GlassMenu`",
           ],
           [
             "**匠心 Craft**",
             "间距、同心圆角、字距与阻尼经得起逐帧审视",
-            "同心圆角公式、字号反向联动字距、静止 0% GPU 消耗、52 项体积门禁",
+            "同心圆角公式、字号反向联动字距、静止 0% GPU 消耗、61 项导出与体积门禁",
           ],
           [
             "**愉悦感 Delight**",
@@ -62,12 +63,14 @@ export const SPEC_PAGES: DocPage[] = [
           ],
         ],
       },
-      { type: "h", id: "macos-layout", text: "二、macOS 桌面拓扑与同心圆角" },
+      { type: "h", id: "macos-layout", text: "二、macOS 桌面拓扑、空间层级与同心圆角" },
       {
         type: "list",
         items: [
-          "**三栏空间拓扑**：左侧可折叠 `Sidebar`（220~260px）负责一级集合导航；中央自适应 `Content` 坚持纯净非玻璃底板；右侧可选 `Inspector` / TOC；顶部悬浮 `Toolbar` 遵循「前导导航 · 中央核心切换 · 尾随检索与辅助」三分区，并以 **Scroll Edge 滚动渐隐** 替代生硬割裂线。",
-          "**指针精度与热区**：macOS 桌面控件保持紧凑精致（`30/36/42px` 基础档、`32/40/48px` 玻璃档），相邻按钮至少保留 `8px` 间距防误触；触控友好场景通过透明内边距扩展热区至 `>= 44×44px`。",
+          "**三栏空间拓扑**：左侧可折叠 `Sidebar`（220~260px）负责一级集合导航；中央自适应 `Content` 坚持纯净非玻璃底板，正文阅读宽度控制在 `55~75ch`；右侧可选 `Inspector` / TOC；顶部悬浮 `Toolbar` 遵循「前导导航 · 中央核心切换 · 尾随检索与辅助」三分区，并以 **Scroll Edge 滚动渐隐** 替代生硬割裂线。",
+          "**分组与渐进披露**：优先用留白和表面层级组织信息，克制使用密集分割线；高频主路径外露，低频高级选项收进折叠区或菜单；兼容 `env(safe-area-inset-*)` 安全区与分屏窄视口。",
+          "**Z 轴空间秩序（Spatial Layout 桌面映射）**：严格遵守 `L0 画布 → L2 内容面 → 悬浮玻璃壳层 → 轻浮层（Popover/Menu/Tooltip） → 阻断模态（Dialog/Alert） → 顶层通知（Toast）`，禁止随意写死高 `z-index` 抢层。",
+          "**指针精度与统一高度阶梯**：输入类原语统一 macOS 高度 `sm: 26px / md: 32px / lg: 38px`，常规按钮 `30/36/42px`、玻璃档 `32/40/48px`；相邻按钮至少保留 `8px` 间距防误触；触控友好场景通过透明内边距扩展热区至 `>= 44×44px`。",
           "**8px 基准节奏（4px 微距补位）**：统一使用 `--lg-space-1`（4px）至 `--lg-space-12`（48px）控制内边距与模块留白。",
           "**同心圆角公式（Concentric Corners）**：嵌套圆角必须满足 `R_inner = max(4px, R_outer - Padding)`。例如 `Dialog` 外圆角 `20px` + `12px` 内距 → 内部控件圆角 `8px`；`GlassCard` `28px` + `16px` 内距 → 内部子卡 `12px`。",
         ],
@@ -75,7 +78,7 @@ export const SPEC_PAGES: DocPage[] = [
       { type: "h", id: "materials", text: "三、材质分层规范（Liquid Glass vs Solid）" },
       {
         type: "note",
-        text: "核心铁律：Liquid Glass 属于悬浮于内容之上的功能交互层（Functional Layer），绝不能用于长正文背景或复杂数据表格，也禁止把两层浅色半透明玻璃直接堆叠。",
+        text: "核心铁律：Liquid Glass 属于悬浮于内容之上的功能交互层（Functional Layer），绝不能用于长正文背景、信息列表卡片流或复杂数据表格，也禁止把两层浅色半透明玻璃直接堆叠。",
       },
       {
         type: "table",
@@ -84,8 +87,8 @@ export const SPEC_PAGES: DocPage[] = [
           [
             "**Regular 标准磨砂**",
             "`GlassCard`（默认 `blur:5, tint:0.7`）、`GlassButton(clear)`、`GlassTabs`、`GlassSelect`",
-            "悬浮工具栏、主操作按钮、选项卡、气泡浮层、关键摘要卡",
-            "长文阅读底板、大表单、多列表格",
+            "悬浮工具栏、主操作按钮、选项卡、气泡浮层、关键焦点摘要卡",
+            "长文阅读底板、大表单、密集列表卡片流、多列表格",
           ],
           [
             "**Clear 通透折射**",
@@ -116,7 +119,7 @@ export const SPEC_PAGES: DocPage[] = [
       { type: "h", id: "color-dark", text: "四、颜色、Display P3 与深色模式层级" },
       {
         type: "p",
-        text: "深色模式绝不是把白底直接反成死黑 `#000000`，而是通过 **L0 → L3 表面明度逐级抬升** + **顶部 1px 亮高光发丝边**（`--lg-surface-highlight`）来表达空间层次；同时在支持广色域的 macOS Retina 屏幕上通过 `@supports (color: color(display-p3 1 1 1))` 自动启用 Display P3 增强。",
+        text: "深色模式绝不是把白底直接反成死黑 `#000000`，而是通过 **L0 → L3 表面明度逐级抬升** + **顶部 1px 亮高光发丝边**（`--lg-surface-highlight`）来表达空间层次；同时尊重系统外观（`prefers-color-scheme` 与 `data-theme` 同步），并在广色域屏自动启用 Display P3 增强。正文字对比度 `>= 4.5:1`、大字与控件边界 `>= 3:1`，**绝不单靠颜色传达状态或错误**（必须配图标、文案或形状）。",
       },
       {
         type: "table",
@@ -136,7 +139,7 @@ export const SPEC_PAGES: DocPage[] = [
       { type: "h", id: "typography", text: "五、字体排印规范（macOS 语义字阶）" },
       {
         type: "p",
-        text: "遵循 Apple 光学排印铁律：**字距（Tracking）与行高（Leading）随字号反向联动**——大标题紧字距紧行高，正文舒适行高零字距，11~12px 微小字号加微正字距防粘连；所有数值、进度、指标卡与表格数字列必须开启 `font-variant-numeric: tabular-nums`。",
+        text: "遵循 Apple 光学排印铁律：**字距（Tracking）与行高（Leading）随字号反向联动**——大标题紧字距紧行高，正文舒适行高零字距，11~12px 微小字号加微正字距防粘连；最小可读字号底线 `11px`；字重克制（`400/500/600`，避免小字用 Thin）；所有数值、进度、指标卡与表格数字列必须开启 `font-variant-numeric: tabular-nums`。",
       },
       {
         type: "table",
@@ -149,16 +152,137 @@ export const SPEC_PAGES: DocPage[] = [
           ["**Body Sm**", "`--lg-text-body-sm` (`14px`)", "`1.50`", "`0`", "常规按钮、弹窗正文、输入框"],
           ["**UI**", "`--lg-text-ui` (`13px`)", "`1.45`", "`0`", "macOS 侧边栏、工具栏、表格行"],
           ["**Caption**", "`--lg-text-caption` (`12px`)", "`1.45`", "`--lg-tracking-caption` (`+0.01em`)", "字段说明、错误提示、表头"],
-          ["**Micro**", "`--lg-text-micro` (`11px`)", "`1.35`", "`--lg-tracking-micro` (`+0.02em`)", "角标、快捷键键帽"],
+          ["**Micro**", "`--lg-text-micro` (`11px`)", "`1.35`", "`--lg-tracking-micro` (`+0.02em`)", "角标、快捷键键帽（底线）"],
         ],
       },
-      { type: "h", id: "icons-images", text: "六、图标、图片与组件状态契约" },
+      { type: "h", id: "icons-images", text: "六、图标、SF 符号光学对齐、图像与状态契约" },
       {
         type: "list",
         items: [
-          "**图标**：统一 SVG 矢量与 `stroke=\"currentColor\"`；尺寸阶梯 `14px (sm) / 16px (md) / 18px (lg) / 20px (xl)`；装饰性图标必加 `aria-hidden=\"true\"`，纯图标按钮必配 `aria-label` 与 `Tooltip`。",
-          "**图片**：照片提供 `@2x` Retina 资源（WebP/AVIF），容器声明明确宽高或 `aspect-ratio` 杜绝 CLS；头像统一使用 `Avatar` 防止破图闪烁；暗色模式下审视白底图片刺眼度。",
+          "**图标与 SF Symbols 对齐**：统一 SVG 矢量与 `stroke=\"currentColor\"`；尺寸阶梯 `14 / 16 / 18 / 20px`；线宽与相邻字重光学匹配，支持未选中线框 / 选中实心双态；装饰性图标必加 `aria-hidden=\"true\"`，纯图标按钮必配 `aria-label` 与 `Tooltip`。",
+          "**图像铁律**：照片提供 `@2x` Retina 资源（WebP/AVIF），容器声明明确宽高或 `aspect-ratio` 杜绝 CLS；头像统一使用 `Avatar` 防破图；**严禁将关键文本烤死在图片中**（无法缩放、本地化与屏幕阅读器读取）；暗色模式下审视白底图片刺眼度。",
           "**统一状态机（`@ui-sdk` 标准）**：所有组件统一使用 `data-open`、`data-pending`、`data-disabled`、`data-invalid`、`data-highlighted`、`data-starting-style`、`data-ending-style`、`data-glass-tone`，严禁混用 `data-state`；异步按钮在内部展示旋转小圈，禁止把系统鼠标改成 `cursor: wait`。",
+        ],
+      },
+      { type: "h", id: "writing-rtl-privacy", text: "七、编写、品牌、包容性、RTL 与隐私" },
+      {
+        type: "list",
+        items: [
+          "**编写（Writing）**：按钮使用动作导向动词（如「删除文件」「保存草稿」，禁用模糊「确定/是/否」）；错误文案讲清「原因 + 解决动作」不责怪用户、不裸露错误码；中文使用规范全角标点，英文 macOS 标题/按钮用 Title Case、说明句用 Sentence case，按钮末尾不加句号。",
+          "**品牌与包容性（Branding & Inclusion）**：品牌表达克制退后（内容优先，用 `--lg-brand` 与排印建立识别而非满屏 Logo）；默认文案与示例数据保持中立包容；按钮与导航禁止写死固定宽度以预留多语言文本膨胀（30%–100%）。",
+          "**从右到左（RTL）**：优先使用 CSS 逻辑属性（`margin-inline` / `padding-inline` / `inset-inline` / `text-align: start`）；`dir=\"rtl\"` 下方向性箭头、进度条与滑块镜像翻转，时钟、对勾、播放键、数字、代码与品牌 Logo 保持不翻转。",
+          "**隐私（Privacy）**：密码与令牌默认掩码、配置准确 `autocomplete`、**绝不预填密码**、禁止将敏感值写入 `data-*` 或控制台日志；系统权限仅在用户触发相关功能的上下文按需申请；录音/录屏/共享态保持常驻清晰指示。",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "patterns-spec",
+    group: "start",
+    title: "交互模式规范（HIG Patterns）",
+    tag: "HIG 模式",
+    signature:
+      "对标 Apple HIG「模式 Patterns」（25 项）的反馈分级、模态化、数据输入、加载、搜索、撤销、拖放、通知、帮助与引导交互规范。",
+    description:
+      "「基础」决定组件长什么样，「模式」决定用户在真实桌面级产品里如何完成任务。本规范将 Apple HIG 25 项模式按 Web 桌面适用性系统分层，明确交互红线与组件映射。",
+    blocks: [
+      { type: "h", id: "core-patterns", text: "一、核心高频模式（14 项 · 组件库直接承载）" },
+      {
+        type: "table",
+        columns: ["HIG 模式", "核心交互红线", "本库组件 / 演进方向"],
+        rows: [
+          [
+            "**数据输入 Entering data**",
+            "离散选项优先选择器而非手输；**绝不**用 `placeholder` 替代 `FieldLabel`；不在首字符输入时过早报错（失焦/提交校验，修正时即时清除）；敏感字段掩码且不预填",
+            "`Input` / `NumberInput` / `PasswordInput` / `DatePicker` / `Select` / `Combobox` / `Field` / `form`",
+          ],
+          [
+            "**反馈 Feedback**",
+            "四级匹配：L1 原地微态 → L2 非阻断 `Toast` → L3 行内持久 `Callout` → L4 阻断 `Alert`；禁弹窗打断无害成功；配合 `aria-live=\"polite|assertive\"`",
+            "`Toast` / `GlassToast` / `Callout` / `Alert` / `Badge` / `GlassActionButton`",
+          ],
+          [
+            "**加载 Loading**",
+            "优先结构化占位拒白屏；区分确定进度与不确定进度；`< 300ms` 延迟展示加载器防闪烁；局部刷新不锁整页，长任务可取消",
+            "`Progress` / `Skeleton` / `SkeletonGroup` + `pending`",
+          ],
+          [
+            "**模态化 Modality**",
+            "克制使用、**严禁模态叠模态**；清晰退出路径（动作动词 + 取消 + `Esc` + 焦点回还）；未保存草稿关闭前提示；宽屏优先非阻断 `Drawer` / `Popover`",
+            "`Dialog` / `Alert` / `Drawer` / `Popover`",
+          ],
+          [
+            "**搜索 Searching**",
+            "固定入口（顶栏 + `⌘K` / `⌘F`）；输入即过滤、作用域筛选与一键清除；`Esc` 退出；空结果给明确建议而非白板",
+            "`GlassSearch` / `CommandPalette` / `Combobox` / `Empty`",
+          ],
+          [
+            "**设置 Settings**",
+            "按主题分组、高频项置顶；桌面常规开关**即时生效**无需额外保存按钮；复杂项配副标题说明后果；外观/语言优先提供「跟随系统」",
+            "`GroupBox` / `Switch` / `GlassSwitch` / `SegmentedControl` / `Radio`",
+          ],
+          [
+            "**撤销和重做 Undo and redo**",
+            "**能撤销就不弹窗**：可逆删除/归档直接执行并给带「撤销」的 `Toast` + 支持 `⌘Z`/`⇧⌘Z`；仅不可逆高危操作走二次确认",
+            "`Toast`（action）/ `GlassSlideToConfirm` / `Alert`",
+          ],
+          [
+            "**拖放 Drag and drop**",
+            "呈现提起态、悬停目标高亮/插入线、落位归位三阶段；区分移动与复制；**必须提供键盘/菜单替代路径**",
+            "`FileInput`（拖拽上传）；列表排序按需扩展",
+          ],
+          [
+            "**文件管理 File management**",
+            "自动保存优先，展示同步状态；上传展示文件名/体积/校验/单文件进度与取消；删除提供撤销或二次确认；空目录给新建/拖入引导",
+            "`FileInput` / `Progress` / `Empty` / `Alert`",
+          ],
+          [
+            "**管理通知 Notifications**",
+            "按紧急度分层（红点 → `Toast` → `Callout`）；同类高频通知合并限频；`Toast` 悬停暂停计时且支持手动关闭；禁冷启动索要系统通知权限",
+            "`Toast` / `GlassToast` / `Badge` / `Callout`",
+          ],
+          [
+            "**提供帮助 Offering help**",
+            "界面自解释优先；按 `Field description → Tooltip（含快捷键） → Popover` 就地分层；`Tooltip` 不承载交互按钮或长段文",
+            "`Tooltip` / `Popover` / `Field` / `Callout`",
+          ],
+          [
+            "**用户引导 Onboarding**",
+            "尽快进入真实产品价值，**严禁强制多页引导墙**；引导简短可跳过且不再强弹；优先采用情境微提示（对标 TipKit）",
+            "`Popover` / `Empty` / `Callout`（规划轻量化 `Tip`）",
+          ],
+          [
+            "**多任务处理 Multitasking**",
+            "半屏/窄屏无横向溢出；侧栏/正文/检查器独立滚动、窄屏自动转 `Drawer`；切视图保留滚动与草稿；尊重 `⌘+Click` 新标签打开",
+            "`GlassSidebar` / `GlassToolbar` / `Drawer` / `GlassTabs`",
+          ],
+          [
+            "**协作和共享 Collaboration**",
+            "共享权限档位直白无歧义，复制链接即时轻反馈；`Avatar` + `Mention` 清晰区分本人实心主色与他人柔淡底色",
+            "`Avatar` / `Mention` / `GlassMention` / `Popover`",
+          ],
+        ],
+      },
+      { type: "h", id: "scene-patterns", text: "二、场景化桌面体验模式（8 项）" },
+      {
+        type: "list",
+        items: [
+          "**数据图表化（Charting data）**：数据优先于网格装饰；色盲友好（颜色 + 形状/图例/悬停数值）；坐标与读数必开 `tabular-nums`；提供文本摘要或数据表无障碍替代。",
+          "**全屏显示（Going full screen）**：平滑进入/退出并永远支持 `Esc` 退出；沉浸浏览自动淡出非必要工具栏，鼠标移至边缘唤出。",
+          "**启动（Launching）**：拒绝纯品牌静态开屏页阻塞首屏；首屏骨架与真实界面拓扑同构，尽快恢复上次工作上下文。",
+          "**管理账户（Managing accounts）**：优先延迟登录；严格配置 `autocomplete`（`username` / `current-password` / `webauthn`）兼容密码管理器与 Passkey；最小化必填字段。",
+          "**播放音频 & 播放视频（Playing audio / video）**：禁止未经交互的有声自动播放；提供完整键盘控制（空格/方向键/静音/字幕/全屏）；播放中自动淡出控件；遵守 `prefers-reduced-motion`。",
+          "**打印（Printing）**：可打印视图通过 `@media print` 隐藏液态玻璃壳层/侧栏/按钮，切换高对比浅色排版，对卡片与表格行设 `break-inside: avoid`。",
+          "**评分和评论（Ratings and reviews）**：禁冷启动、报错后或专注任务中途弹窗；仅在正向里程碑后克制触发，并记住拒绝选择不反复打扰。",
+        ],
+      },
+      { type: "h", id: "native-boundaries", text: "三、原生硬件与垂类模式边界（3 项）" },
+      {
+        type: "list",
+        items: [
+          "**提供触感反馈（Playing haptics）**：Web 桌面端无 Taptic Engine，使用 `0ms` 按压微压缩（`@mixin pressable`）、物理弹簧落位与光学脉动构建「视觉触感（Visual Haptics）」替代；移动端避免滥用 `navigator.vibrate`。",
+          "**直播观看 App（Live-viewing apps）**：流媒体直播垂类场景；若业务涉及实时流，遵循清晰 `Live` 语义徽标 + 控制层自动收起 + 低干扰叠加。",
+          "**体能训练（Workouts）**：watchOS / HealthKit 专属硬件健康模式，对桌面 Web 组件库标注为 **N/A（不适用）**。",
         ],
       },
     ],
@@ -169,43 +293,43 @@ export const SPEC_PAGES: DocPage[] = [
     title: "动画与物理规范（Fluid Motion）",
     tag: "流体动效",
     signature:
-      "基于 Apple Fluid Interfaces 的零延迟响应、全程可打断、物理弹簧参数、橡胶筋边界与无障碍降级规范。",
+      "基于 Apple Fluid Interfaces 的零延迟响应、全程可打断、统一物理弹簧标尺、橡胶筋边界与无障碍降级规范。",
     description:
-      "优秀的界面动画不是“播放一段预设的补间视频”，而是“用户与物理对象之间的实时对话”。本规范定义了全库 CSS 轻量过渡与 WebGL2 流体物理的统一参数基准。",
+      "优秀的界面动画不是“播放一段预设的补间视频”，而是“用户与物理对象之间的实时对话”。本规范定义了全库 CSS 轻量过渡与 WebGL2 流体物理的统一权威标尺。",
     blocks: [
       { type: "h", id: "five-laws", text: "一、流体交互五大铁律" },
       {
         type: "list",
         items: [
-          "**1. 零延迟响应（Instant Response）**：交互反馈必须在 `pointerdown` 瞬间触发（`0ms` 延迟），严禁等到 `click` 抬起才给视觉反馈；拖拽控件必须 1:1 跟随指针并保留抓取偏移量（grab offset）。",
-          "**2. 全程可打断（Interruptibility）**：任何动画进行中都可以被再次点击、反向拖回或按 `Esc` 立即接管，且必须从当前屏幕实时值（presentation value）无缝起步并继承速度，绝不锁死输入。",
-          "**3. 空间一致性（Spatial Consistency）**：从右侧滑入的 `Drawer` 必须向右滑出；所有浮层以触发器作为 `transform-origin` 原点展开，建立清晰因果空间关系。",
+          "**1. 零延迟响应与视觉触感（Instant Response）**：交互反馈必须在 `pointerdown` 瞬间触发（`0ms` 延迟），严禁等到 `click` 抬起才给视觉反馈；拖拽控件必须 1:1 跟随指针并保留抓取偏移量（grab offset）。",
+          "**2. 全程可打断、绝不阻塞（Interruptibility）**：任何动画进行中都可以被再次点击、反向拖回或按 `Esc` 立即接管，且必须从当前屏幕实时值（presentation value）无缝起步并继承速度，绝不因动画拖慢用户操作。",
+          "**3. 空间一致性（Spatial Consistency）**：从右侧滑入的 `Drawer` 必须向右滑出；所有浮层以触发器作为 `transform-origin` 原点展开并按 `[data-side]` 偏移 `4–6px` 浮现。",
           "**4. 软边界橡胶筋（Rubber-Banding）**：拖出边界时施加渐进阻力而非生硬卡死，让用户感到「响应正常，但已经到头了」。",
           "**5. 仅动画合成层属性**：CSS 动效优先仅操作 `transform / translate / scale / opacity`；WebGL 液态引擎由 `requestAnimationFrame` 与显示器刷新率同步，静止时自动停机零消耗。",
         ],
       },
-      { type: "h", id: "curves-springs", text: "二、标准缓动曲线与弹簧参数表" },
+      { type: "h", id: "curves-springs", text: "二、全库统一缓动曲线与弹簧标尺" },
       {
         type: "table",
         columns: ["动效层级", "曲线 / 弹簧参数", "推荐时长 / Response", "典型应用场景"],
         rows: [
           [
-            "**瞬时微反馈**",
+            "**瞬时按压 / 轻退场**",
             "`--lg-ease-out` (`cubic-bezier(0.23, 1, 0.32, 1)`)",
-            "`100ms ~ 150ms`",
-            "非玻璃按钮按压 `scale(0.97)`、输入框边框与焦点环",
+            "按压 `85ms` / 轻退场 `145–160ms`",
+            "`@mixin pressable` 下沉、浮层关闭、颜色与焦点环切换",
           ],
           [
-            "**轻量浮层进出**",
-            "`--lg-ease-out`",
-            "进 `150~180ms` / 出 `120~150ms`",
-            "`Tooltip` 缩放渐显、`Dialog` 轻升渐现（退场略快于进场）",
-          ],
-          [
-            "**大面板与堆栈**",
+            "**浮层 / 滑块 / FLIP**",
             "`--lg-ease-drawer` (`cubic-bezier(0.32, 0.72, 0, 1)`)",
-            "`260ms ~ 360ms`",
-            "`Drawer` 边缘滑入、`Toast` 堆栈折叠与展开",
+            "浮层/滑块 `220–260ms`；抽屉/堆栈 `260–360ms`",
+            "浮层展开、滑动指示块、页码 FLIP、箭头旋转、`Drawer` 边缘滑入",
+          ],
+          [
+            "**轻弹性回弹**",
+            "`--lg-ease-spring` (`cubic-bezier(0.34, 1.4, 0.64, 1)`)",
+            "`200–240ms`",
+            "松手回弹、Radio 白点/勾选/清除按钮弹入",
           ],
           [
             "**默认临界弹簧**",
@@ -215,7 +339,7 @@ export const SPEC_PAGES: DocPage[] = [
           ],
           [
             "**手势惯性弹簧**",
-            "`damping: 0.8`, `response: 0.3~0.4s`（轻度回弹）",
+            "`damping: ~0.8`, `response: 0.3~0.4s`（轻度回弹）",
             "物理自然收敛",
             "**仅限带初速度的手势释放**：`GlassButton` 拖拽松手、`GlassSwitch` 甩动、`Drawer` 甩动吸附",
           ],
@@ -268,12 +392,12 @@ export function rubberband(overshoot: number, dimension: number, constant = 0.55
           [
             "**降低透明度**",
             "`@media (prefers-reduced-transparency: reduce)`",
-            "玻璃与半透明顶栏不透明度提升至 `>= 0.96` 近实色，关闭模糊并强化 `1px` 边界",
+            "玻璃与半透明顶栏不透明度提升至 `>= 0.96` 近实色，关闭模糊并强化 `1px` 边界（兼容系统暗色与显式暗色）",
           ],
           [
             "**增强对比度**",
             "`@media (prefers-contrast: more)`",
-            "加深文字与边框对比度、焦点环自动加粗至 `2.5px`、为玻璃宿主补足清晰外框",
+            "加深文字、品牌色与边框对比度、焦点环自动加粗至 `2.5px`、为玻璃宿主补足清晰外框（兼容系统暗色与显式暗色）",
           ],
         ],
       },

@@ -263,10 +263,10 @@ const REGION_OPTIONS = [
 ] as const;
 
 const OWNER_OPTIONS = [
-  { value: "linjiazheng", label: "林佳政（@linjiazheng.theo）" },
-  { value: "tangxin", label: "唐欣（@tangxin.llec）" },
-  { value: "wangshuo", label: "王硕（@wangshuo.cddy）" },
-  { value: "lizijia", label: "李子佳（@lizijia.dev）" },
+  { value: "chenmingyuan", label: "陈明远（@chen.my）" },
+  { value: "suwanqing", label: "苏晚晴（@su.wanqing）" },
+  { value: "zhouxubai", label: "周叙白（@zhou.xb）" },
+  { value: "guqingyan", label: "顾清晏（@gu.qy）" },
 ] as const;
 
 function FormHeroDemo() {
@@ -278,7 +278,7 @@ function FormHeroDemo() {
       name: "",
       region: "cn-east",
       budget: 24000,
-      owner: "linjiazheng",
+      owner: "chenmingyuan",
       scheduleRange: ["2026-12-01", "2026-12-31"],
       enableCustomDomain: true,
       customDomain: "orbit.lec.space",
@@ -697,8 +697,8 @@ function PlainBadgeDemo() {
             消息
           </Button>
         </Badge>
-        <Badge dot pulse tone="success" placement="bottom-right" ring>
-          <Avatar fallback="林" size="md" />
+        <Badge dot pulse tone="success" placement="bottom-right" overlap="circular" ring>
+          <Avatar fallback="陈" size="md" />
         </Badge>
         <Badge content="新" tone="brand" size="sm" ring>
           <Button size="sm">工作台</Button>
@@ -740,8 +740,8 @@ export function Example() {
       <Badge count={3} ring>
         <Button icon={<Bell size={15} />}>通知</Button>
       </Badge>
-      <Badge dot pulse tone="success" placement="bottom-right" ring>
-        <Avatar fallback="林" />
+      <Badge dot pulse tone="success" placement="bottom-right" overlap="circular" ring>
+        <Avatar fallback="陈" />
       </Badge>
       <Badge count={128} max={99} />
     </>

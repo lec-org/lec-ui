@@ -1,7 +1,33 @@
-import { Globe, Info, Plus, Trash2, Trophy, Zap } from "lucide-react";
+import {
+  Copy,
+  FileText,
+  FolderOpen,
+  Globe,
+  Info,
+  MoreHorizontal,
+  Palette,
+  Pencil,
+  Plus,
+  Search,
+  Settings,
+  Share2,
+  Sparkles,
+  Trash2,
+  Trophy,
+  Zap,
+} from "lucide-react";
 import { useState } from "react";
 import { GlassCard } from "../../src/glass/card";
 import { GlassSwitch } from "../../src/glass/switch";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+  Disclosure,
+  DisclosureContent,
+  DisclosureTrigger,
+} from "../../src/primitives/accordion";
 import {
   Alert,
   AlertAction,
@@ -35,6 +61,33 @@ import {
   ComboboxTrigger,
 } from "../../src/primitives/combobox";
 import {
+  Command,
+  CommandEmpty,
+  CommandFooter,
+  CommandGroup,
+  CommandGroupLabel,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandPalette,
+  CommandSeparator,
+} from "../../src/primitives/command-palette";
+import {
+  ContextMenu,
+  ContextMenuCheckboxItem,
+  ContextMenuContent,
+  ContextMenuGroup,
+  ContextMenuItem,
+  ContextMenuLabel,
+  ContextMenuRadioGroup,
+  ContextMenuRadioItem,
+  ContextMenuSeparator,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
+  ContextMenuTrigger,
+} from "../../src/primitives/context-menu";
+import {
   Dialog,
   DialogBackdrop,
   DialogClose,
@@ -45,6 +98,21 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "../../src/primitives/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from "../../src/primitives/dropdown-menu";
 import {
   Drawer,
   DrawerBackdrop,
@@ -93,12 +161,12 @@ import {
   ProgressLabel,
   ProgressTrack,
   ProgressValue,
-  Skeleton,
   Spinner,
 } from "../../src/primitives/progress";
 import { RadioGroup, RadioItem } from "../../src/primitives/radio";
 import { SegmentedControl } from "../../src/primitives/segmented-control";
 import { Separator } from "../../src/primitives/separator";
+import { Skeleton, SkeletonGroup } from "../../src/primitives/skeleton";
 import { Statistic } from "../../src/primitives/statistic";
 import { Stepper } from "../../src/primitives/stepper";
 import {
@@ -726,7 +794,7 @@ function PrimitiveCalloutBasicDemo() {
         </Button>
       )}
       <Callout tone="danger" title="当前账号无权管理排班">
-        仅工作室队长与管理员可修改值日生轮换表。
+        仅项目负责人与管理员可修改值日生轮换表。
       </Callout>
     </div>
   );
@@ -757,15 +825,15 @@ function PrimitiveEmptyBasicDemo() {
 }
 
 const MEMBERS = [
-  { id: "tangxin", name: "唐欣", meta: "@tangxin.llec · 2026 级" },
-  { id: "lizijia", name: "李子佳", meta: "@lizijia.lzj123 · 2026 级" },
-  { id: "linjiazheng", name: "林佳政", meta: "@linjiazheng.theo · 2025 级" },
-  { id: "zhaoyikang", name: "赵亦康", meta: "@zhaoyikang.patri · 2025 级" },
-  { id: "wangshuo", name: "王硕", meta: "@wangshuo.cddy · 2025 级" },
+  { id: "suwanqing", name: "苏晚晴", meta: "@su.wanqing · 2026 级" },
+  { id: "guqingyan", name: "顾清晏", meta: "@gu.qy · 2026 级" },
+  { id: "chenmingyuan", name: "陈明远", meta: "@chen.my · 2025 级" },
+  { id: "xuzhiwei", name: "许知微", meta: "@xu.zw · 2025 级" },
+  { id: "zhouxubai", name: "周叙白", meta: "@zhou.xb · 2025 级" },
 ];
 
 function PrimitiveComboboxBasicDemo() {
-  const [selected, setSelected] = useState<string | null>("tangxin");
+  const [selected, setSelected] = useState<string | null>("suwanqing");
   return (
     <div className={styles.col} style={{ maxWidth: 320 }}>
       <Combobox
@@ -889,11 +957,11 @@ function PrimitivePaginationBasicDemo() {
 }
 
 const MENTION_MEMBERS: MentionOption[] = [
-  { id: "tangxin", name: "唐欣", self: true, description: "@tangxin.llec · 2026 级", roleLabel: "前端", keywords: ["tx", "tangxin"] },
-  { id: "lizijia", name: "李子佳", description: "@lizijia.lzj123 · 2026 级", roleLabel: "全栈", keywords: ["lzj", "lizijia"] },
-  { id: "linjiazheng", name: "林佳政", description: "@linjiazheng.theo · 2025 级", roleLabel: "工坊作者", keywords: ["ljz", "theo"] },
-  { id: "wangshuo", name: "王硕", description: "@wangshuo.cddy · 2025 级", roleLabel: "队长", keywords: ["ws", "cddy"] },
-  { id: "zhaoyikang", name: "赵亦康", description: "@zhaoyikang.patri · 2025 级", roleLabel: "客户端", keywords: ["zyk", "patri"] },
+  { id: "suwanqing", name: "苏晚晴", self: true, description: "@su.wanqing · 2026 级", roleLabel: "前端", keywords: ["swq", "suwanqing"] },
+  { id: "guqingyan", name: "顾清晏", description: "@gu.qy · 2026 级", roleLabel: "全栈", keywords: ["gqy", "guqingyan"] },
+  { id: "chenmingyuan", name: "陈明远", description: "@chen.my · 2025 级", roleLabel: "工坊作者", keywords: ["cmy", "chen"] },
+  { id: "zhouxubai", name: "周叙白", description: "@zhou.xb · 2025 级", roleLabel: "队长", keywords: ["zxb", "zhou"] },
+  { id: "xuzhiwei", name: "许知微", description: "@xu.zw · 2025 级", roleLabel: "客户端", keywords: ["xzw", "xu"] },
 ];
 
 const MENTION_APPS: MentionOption[] = [
@@ -904,11 +972,11 @@ const MENTION_APPS: MentionOption[] = [
 ];
 
 const MENTION_GROUP_DEMO: MentionGroupItem[] = [
-  { id: "tangxin", name: "唐欣", self: true },
-  { id: "linjiazheng", name: "林佳政" },
-  { id: "wangshuo", name: "王硕" },
-  { id: "lizijia", name: "李子佳" },
-  { id: "zhaoyikang", name: "赵亦康" },
+  { id: "suwanqing", name: "苏晚晴", self: true },
+  { id: "chenmingyuan", name: "陈明远" },
+  { id: "zhouxubai", name: "周叙白" },
+  { id: "guqingyan", name: "顾清晏" },
+  { id: "xuzhiwei", name: "许知微" },
   { id: "liangzhaokai", name: "梁朝凯" },
 ];
 
@@ -917,16 +985,16 @@ function PrimitiveMentionInputDemo() {
   const [val, setVal] = useState<TokenInputValue>([
     {
       type: "mention",
-      value: "tangxin",
-      label: "唐欣",
-      data: { name: "唐欣", self: true, tone: "accent", prefix: "" },
+      value: "suwanqing",
+      label: "苏晚晴",
+      data: { name: "苏晚晴", self: true, tone: "accent", prefix: "" },
     },
     " ",
     {
       type: "mention",
-      value: "linjiazheng",
-      label: "林佳政",
-      data: { name: "林佳政", tone: "accent", prefix: "" },
+      value: "chenmingyuan",
+      label: "陈明远",
+      data: { name: "陈明远", tone: "accent", prefix: "" },
     },
     " 你好，请帮忙验收 ",
     {
@@ -1005,19 +1073,19 @@ function PrimitiveMentionInputDemo() {
 
 function PrimitiveMentionPillsDemo() {
   const [expanded, setExpanded] = useState(false);
-  const [reviewers, setReviewers] = useState(["林佳政", "唐欣", "王硕"]);
+  const [reviewers, setReviewers] = useState(["陈明远", "苏晚晴", "周叙白"]);
 
   return (
     <div className={styles.col}>
       <p style={{ margin: 0, fontSize: 15, lineHeight: 1.85, color: "var(--lg-fg)" }}>
         <Mention
-          name="唐欣"
+          name="苏晚晴"
           self
           onClick={() => toast.info("点击了自己的提及胶囊")}
         />{" "}
         <Mention
-          name="林佳政"
-          onClick={() => toast.info("打开 林佳政 的工作室名片")}
+          name="陈明远"
+          onClick={() => toast.info("打开 陈明远 的成员名片")}
         />{" "}
         你好，今晚 8 点前同步一下{" "}
         <Mention
@@ -1051,12 +1119,374 @@ function PrimitiveMentionPillsDemo() {
           <Button
             size="sm"
             variant="ghost"
-            onClick={() => setReviewers(["林佳政", "唐欣", "王硕"])}
+            onClick={() => setReviewers(["陈明远", "苏晚晴", "周叙白"])}
           >
             恢复审阅人
           </Button>
         )}
       </div>
+    </div>
+  );
+}
+
+function PrimitiveSkeletonDemo() {
+  const [loading, setLoading] = useState(true);
+  return (
+    <div className={styles.panel} style={{ maxWidth: 460 }}>
+      <div className={styles.row} style={{ justifyContent: "space-between" }}>
+        <Text size="sm" tone="muted">
+          切换加载占位与真实内容（自动声明 aria-busy）
+        </Text>
+        <Button size="sm" variant="secondary" onClick={() => setLoading((v) => !v)}>
+          {loading ? "展示已加载内容" : "重新模拟加载"}
+        </Button>
+      </div>
+      <Card>
+        <CardContent>
+          <SkeletonGroup
+            loading={loading}
+            label="正在加载文档摘要"
+            fallback={
+              <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                  <Skeleton variant="circle" width={40} height={40} />
+                  <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 6 }}>
+                    <Skeleton variant="text" width="42%" height={14} />
+                    <Skeleton variant="text" width="28%" height={12} />
+                  </div>
+                </div>
+                <Skeleton variant="text" lines={3} />
+                <Skeleton variant="rect" height={88} />
+              </div>
+            }
+          >
+            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                <Avatar size="md" fallback="陈" />
+                <div>
+                  <Text weight="medium">macOS 桌面设计规范 2.0</Text>
+                  <Text size="caption" tone="muted">
+                    刚刚更新 · 3 位协作者
+                  </Text>
+                </div>
+              </div>
+              <Text size="sm" tone="muted">
+                严格对标 Apple HIG 加载模式：优先呈现结构化占位轮廓，避免长时间白屏和加载完成后的剧烈布局跳动。
+              </Text>
+              <div
+                style={{
+                  height: 88,
+                  borderRadius: 12,
+                  background:
+                    "linear-gradient(135deg, color-mix(in srgb, var(--lg-brand) 16%, var(--lg-muted)), var(--lg-muted))",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  color: "var(--lg-fg-muted)",
+                  fontSize: 13,
+                }}
+              >
+                预览封面已加载完成
+              </div>
+            </div>
+          </SkeletonGroup>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function PrimitiveAccordionDemo() {
+  return (
+    <div className={styles.panel} style={{ maxWidth: 500 }}>
+      <Accordion defaultValue={["appearance"]} variant="bordered">
+        <AccordionItem value="appearance">
+          <AccordionTrigger meta="跟随系统">外观与深色模式</AccordionTrigger>
+          <AccordionContent>
+            默认跟随操作系统外观设置，支持浅色、深色与 Display P3 广色域渐进增强，并自动响应降低透明度与增强对比度。
+          </AccordionContent>
+        </AccordionItem>
+        <AccordionItem value="shortcuts">
+          <AccordionTrigger meta="已启用 12 组">键盘与全局快捷键</AccordionTrigger>
+          <AccordionContent>
+            使用 <Kbd>⌘K</Kbd> 呼出全局命令面板，<Kbd>⌘Z</Kbd> 撤销最近操作，<Kbd>Esc</Kbd> 安全退出浮层并将焦点回还至触发器。
+          </AccordionContent>
+        </AccordionItem>
+        <AccordionItem value="privacy">
+          <AccordionTrigger meta="仅本机">隐私与同步策略</AccordionTrigger>
+          <AccordionContent>
+            所有敏感凭据均以掩码方式处理且不预填，系统权限仅在你触发对应能力时按需请求。
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
+
+      <Disclosure bordered>
+        <DisclosureTrigger meta="单节独立披露">高级开发者选项</DisclosureTrigger>
+        <DisclosureContent>
+          当界面只需展开或收起单一区块（例如右侧 Inspector 检查器小节）时，直接使用 <code>Disclosure</code> 即可，无需维护数组状态。
+        </DisclosureContent>
+      </Disclosure>
+    </div>
+  );
+}
+
+function PrimitiveDropdownMenuDemo() {
+  const [showRuler, setShowRuler] = useState(true);
+  const [sortBy, setSortBy] = useState("updated");
+  return (
+    <div className={styles.row}>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <Button variant="secondary" size="md">
+              <MoreHorizontal size={16} aria-hidden="true" />
+              文档操作
+            </Button>
+          }
+        />
+        <DropdownMenuContent align="start">
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>编辑</DropdownMenuLabel>
+            <DropdownMenuItem
+              icon={<Pencil size={15} />}
+              shortcutHint="⌘R"
+              onSelect={() => toast.info("已进入重命名模式")}
+            >
+              重命名文档
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              icon={<Copy size={15} />}
+              shortcutHint="⌘D"
+              onSelect={() => toast.success("已创建文档副本")}
+            >
+              创建副本
+            </DropdownMenuItem>
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger icon={<FolderOpen size={15} />}>
+                移动到文件夹
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent>
+                <DropdownMenuItem onSelect={() => toast.success("已移至「设计资产」")}>
+                  设计资产
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => toast.success("已移至「项目归档」")}>
+                  项目归档
+                </DropdownMenuItem>
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+          </DropdownMenuGroup>
+          <DropdownMenuSeparator />
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>视图偏好</DropdownMenuLabel>
+            <DropdownMenuCheckboxItem
+              value="show-ruler"
+              checked={showRuler}
+              onCheckedChange={(v) => setShowRuler(Boolean(v))}
+              shortcutHint="⇧R"
+            >
+              显示标尺
+            </DropdownMenuCheckboxItem>
+            <DropdownMenuRadioGroup value={sortBy} onValueChange={setSortBy}>
+              <DropdownMenuRadioItem value="updated">按最近修改</DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="name">按名称排序</DropdownMenuRadioItem>
+            </DropdownMenuRadioGroup>
+          </DropdownMenuGroup>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            destructive
+            icon={<Trash2 size={15} />}
+            shortcutHint="⌘⌫"
+            onSelect={() =>
+              toast.info("已将文档移到废纸篓", {
+                action: {
+                  label: "撤销",
+                  onAction: () => toast.success("已恢复文档"),
+                },
+              })
+            }
+          >
+            移到废纸篓
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  );
+}
+
+function PrimitiveContextMenuDemo() {
+  const [pinned, setPinned] = useState(false);
+  const [tagColor, setTagColor] = useState("blue");
+  return (
+    <div className={styles.panel} style={{ maxWidth: 420 }}>
+      <ContextMenu>
+        <ContextMenuTrigger>
+          <div
+            tabIndex={0}
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 8,
+              padding: "28px 20px",
+              borderRadius: 14,
+              border: "1px dashed var(--lg-border-strong)",
+              background: "var(--lg-surface)",
+              textAlign: "center",
+              cursor: "context-menu",
+            }}
+          >
+            <FileText size={24} style={{ color: "var(--lg-brand)" }} aria-hidden="true" />
+            <Text weight="medium">在此卡片上点击鼠标右键（或按 Shift+F10）</Text>
+            <Text size="caption" tone="muted">
+              当前状态：{pinned ? "已置顶" : "未置顶"} · 标签色：{tagColor}
+            </Text>
+          </div>
+        </ContextMenuTrigger>
+        <ContextMenuContent>
+          <ContextMenuItem
+            icon={<Share2 size={15} />}
+            shortcutHint="⇧⌘C"
+            onSelect={() => toast.success("分享链接已复制到剪贴板")}
+          >
+            复制共享链接
+          </ContextMenuItem>
+          <ContextMenuCheckboxItem
+            value="pin-workspace"
+            checked={pinned}
+            onCheckedChange={(v) => setPinned(Boolean(v))}
+          >
+            置顶到工作区
+          </ContextMenuCheckboxItem>
+          <ContextMenuSub>
+            <ContextMenuSubTrigger icon={<Palette size={15} />}>
+              标记颜色
+            </ContextMenuSubTrigger>
+            <ContextMenuSubContent>
+              <ContextMenuRadioGroup value={tagColor} onValueChange={setTagColor}>
+                <ContextMenuRadioItem value="blue">海洋蓝</ContextMenuRadioItem>
+                <ContextMenuRadioItem value="green">森林绿</ContextMenuRadioItem>
+                <ContextMenuRadioItem value="amber">琥珀黄</ContextMenuRadioItem>
+              </ContextMenuRadioGroup>
+            </ContextMenuSubContent>
+          </ContextMenuSub>
+          <ContextMenuSeparator />
+          <ContextMenuGroup>
+            <ContextMenuLabel>危险操作</ContextMenuLabel>
+            <ContextMenuItem
+              destructive
+              icon={<Trash2 size={15} />}
+              shortcutHint="⌘⌫"
+              onSelect={() =>
+                toast.info("已删除所选卡片", {
+                  action: {
+                    label: "撤销",
+                    onAction: () => toast.success("已撤销删除"),
+                  },
+                })
+              }
+            >
+              删除卡片
+            </ContextMenuItem>
+          </ContextMenuGroup>
+        </ContextMenuContent>
+      </ContextMenu>
+    </div>
+  );
+}
+
+function PrimitiveCommandPaletteDemo() {
+  const [open, setOpen] = useState(false);
+  const [lastCmd, setLastCmd] = useState<string>("尚未执行命令");
+
+  const runAction = (val: string) => {
+    setLastCmd(val);
+    toast.success(`已执行命令：${val}`);
+  };
+
+  return (
+    <div className={styles.panel} style={{ maxWidth: 520 }}>
+      <div className={styles.row} style={{ justifyContent: "space-between" }}>
+        <Button variant="primary" onClick={() => setOpen(true)}>
+          <Search size={15} aria-hidden="true" />
+          打开命令面板（Spotlight）
+        </Button>
+        <Text size="caption" tone="muted">
+          最近执行：{lastCmd}
+        </Text>
+      </div>
+
+      {/* 文档内演示禁掉全局 mod+k 避免与文档站顶部搜索冲突；业务项目保持默认 shortcut="mod+k" */}
+      <CommandPalette
+        open={open}
+        onOpenChange={setOpen}
+        shortcut={false}
+        onAction={runAction}
+      >
+        <CommandInput placeholder="输入关键词搜索命令、页面或操作…" />
+        <CommandList>
+          <CommandGroup>
+            <CommandGroupLabel>快捷创建</CommandGroupLabel>
+            <CommandItem
+              value="新建设计文档"
+              icon={<FileText size={16} />}
+              description="在当前工作区创建空白文档"
+              shortcutHint="⌘N"
+            />
+            <CommandItem
+              value="新建项目文件夹"
+              icon={<FolderOpen size={16} />}
+              description="按主题归档文件与附件"
+              shortcutHint="⇧⌘N"
+            />
+          </CommandGroup>
+          <CommandSeparator />
+          <CommandGroup>
+            <CommandGroupLabel>工作区与偏好</CommandGroupLabel>
+            <CommandItem
+              value="切换深浅色外观"
+              icon={<Sparkles size={16} />}
+              keywords={["dark", "light", "theme", "主题"]}
+              shortcutHint="⇧⌘L"
+            />
+            <CommandItem
+              value="打开偏好设置"
+              icon={<Settings size={16} />}
+              keywords={["settings", "preferences", "配置"]}
+              shortcutHint="⌘,"
+            />
+          </CommandGroup>
+        </CommandList>
+        <CommandEmpty />
+        <CommandFooter />
+      </CommandPalette>
+
+      <Command embedded onAction={runAction}>
+        <CommandInput showEscHint={false} placeholder="内嵌模式预览：试试输入「外观」或「文档」…" />
+        <CommandList style={{ maxHeight: 200 }}>
+          <CommandGroup>
+            <CommandGroupLabel>推荐命令</CommandGroupLabel>
+            <CommandItem
+              value="新建设计文档"
+              icon={<FileText size={16} />}
+              shortcutHint="⌘N"
+            />
+            <CommandItem
+              value="切换深浅色外观"
+              icon={<Sparkles size={16} />}
+              keywords={["dark", "theme", "主题"]}
+              shortcutHint="⇧⌘L"
+            />
+            <CommandItem
+              value="打开偏好设置"
+              icon={<Settings size={16} />}
+              keywords={["settings", "配置"]}
+              shortcutHint="⌘,"
+            />
+          </CommandGroup>
+        </CommandList>
+        <CommandEmpty />
+      </Command>
     </div>
   );
 }
@@ -1510,7 +1940,7 @@ export function Example() {
 
 export function Example() {
   return (
-    <Combobox defaultValue="tangxin">
+    <Combobox defaultValue="suwanqing">
       <ComboboxControl>
         <ComboboxInput placeholder="搜索成员姓名…" />
         <ComboboxClear />
@@ -1518,8 +1948,8 @@ export function Example() {
       </ComboboxControl>
       <ComboboxContent>
         <ComboboxList>
-          <ComboboxItem value="tangxin" label="唐欣">
-            <ComboboxItemText>唐欣</ComboboxItemText>
+          <ComboboxItem value="suwanqing" label="苏晚晴">
+            <ComboboxItemText>苏晚晴</ComboboxItemText>
             <ComboboxItemIndicator />
           </ComboboxItem>
         </ComboboxList>
@@ -1583,9 +2013,9 @@ export function Example() {
 import { MentionInput, toText, type TokenInputValue } from "@lec-space/ui/mention";
 
 const MEMBERS = [
-  { id: "tangxin", name: "唐欣", description: "@tangxin.llec", roleLabel: "前端" },
-  { id: "linjiazheng", name: "林佳政", description: "@linjiazheng.theo", roleLabel: "作者" },
-  { id: "wangshuo", name: "王硕", description: "@wangshuo.cddy", roleLabel: "队长" },
+  { id: "suwanqing", name: "苏晚晴", description: "@su.wanqing", roleLabel: "前端" },
+  { id: "chenmingyuan", name: "陈明远", description: "@chen.my", roleLabel: "作者" },
+  { id: "zhouxubai", name: "周叙白", description: "@zhou.xb", roleLabel: "队长" },
 ];
 
 export function Example() {
@@ -1608,18 +2038,152 @@ export function Example() {
 export function Example() {
   return (
     <>
-      <Mention name="林佳政" roleLabel="负责人" onClick={() => {}} />
+      <Mention name="陈明远" roleLabel="负责人" onClick={() => {}} />
       <MentionGroup
         maxVisible={4}
         items={[
-          { id: "1", name: "林佳政", roleLabel: "作者" },
-          { id: "2", name: "唐欣", tone: "success" },
-          { id: "3", name: "王硕", tone: "warning" },
-          { id: "4", name: "李子佳" },
-          { id: "5", name: "赵亦康", tone: "neutral" },
+          { id: "1", name: "陈明远", roleLabel: "作者" },
+          { id: "2", name: "苏晚晴", tone: "success" },
+          { id: "3", name: "周叙白", tone: "warning" },
+          { id: "4", name: "顾清晏" },
+          { id: "5", name: "许知微", tone: "neutral" },
         ]}
       />
     </>
+  );
+}`,
+  },
+  "primitive-skeleton": {
+    Component: PrimitiveSkeletonDemo,
+    source: `import { Skeleton, SkeletonGroup } from "@lec-space/ui/skeleton";
+
+export function Example({ loading }: { loading: boolean }) {
+  return (
+    <SkeletonGroup
+      loading={loading}
+      label="正在加载文档摘要"
+      fallback={
+        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          <Skeleton variant="circle" width={40} height={40} />
+          <Skeleton variant="text" lines={3} />
+          <Skeleton variant="rect" height={88} />
+        </div>
+      }
+    >
+      <p>已加载完成的真实内容</p>
+    </SkeletonGroup>
+  );
+}`,
+  },
+  "primitive-accordion": {
+    Component: PrimitiveAccordionDemo,
+    source: `import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+  Disclosure,
+  DisclosureContent,
+  DisclosureTrigger,
+} from "@lec-space/ui/accordion";
+
+export function Example() {
+  return (
+    <>
+      <Accordion defaultValue={["appearance"]} variant="bordered">
+        <AccordionItem value="appearance">
+          <AccordionTrigger meta="跟随系统">外观与深色模式</AccordionTrigger>
+          <AccordionContent>支持浅色、深色与 Display P3 渐进增强。</AccordionContent>
+        </AccordionItem>
+      </Accordion>
+      <Disclosure bordered>
+        <DisclosureTrigger>高级开发者选项</DisclosureTrigger>
+        <DisclosureContent>单节独立折叠内容。</DisclosureContent>
+      </Disclosure>
+    </>
+  );
+}`,
+  },
+  "primitive-dropdown-menu": {
+    Component: PrimitiveDropdownMenuDemo,
+    source: `import { Button } from "@lec-space/ui/plain-button";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@lec-space/ui/plain-dropdown-menu";
+
+export function Example() {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<Button variant="secondary">文档操作</Button>} />
+      <DropdownMenuContent align="start">
+        <DropdownMenuItem shortcutHint="⌘R" onSelect={() => {}}>重命名文档</DropdownMenuItem>
+        <DropdownMenuCheckboxItem defaultChecked>显示标尺</DropdownMenuCheckboxItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem destructive shortcutHint="⌘⌫" onSelect={() => {}}>移到废纸篓</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}`,
+  },
+  "primitive-context-menu": {
+    Component: PrimitiveContextMenuDemo,
+    source: `import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuSeparator,
+  ContextMenuTrigger,
+} from "@lec-space/ui/context-menu";
+
+export function Example() {
+  return (
+    <ContextMenu>
+      <ContextMenuTrigger>
+        <div>在此区域点击右键或按 Shift+F10</div>
+      </ContextMenuTrigger>
+      <ContextMenuContent>
+        <ContextMenuItem shortcutHint="⇧⌘C" onSelect={() => {}}>复制共享链接</ContextMenuItem>
+        <ContextMenuSeparator />
+        <ContextMenuItem destructive shortcutHint="⌘⌫" onSelect={() => {}}>删除卡片</ContextMenuItem>
+      </ContextMenuContent>
+    </ContextMenu>
+  );
+}`,
+  },
+  "primitive-command-palette": {
+    Component: PrimitiveCommandPaletteDemo,
+    source: `import { useState } from "react";
+import {
+  CommandEmpty,
+  CommandFooter,
+  CommandGroup,
+  CommandGroupLabel,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandPalette,
+} from "@lec-space/ui/command-palette";
+
+export function Example() {
+  const [open, setOpen] = useState(false);
+  return (
+    <CommandPalette open={open} onOpenChange={setOpen} shortcut="mod+k" onAction={console.log}>
+      <CommandInput placeholder="搜索命令、页面或操作…" />
+      <CommandList>
+        <CommandGroup>
+          <CommandGroupLabel>快捷操作</CommandGroupLabel>
+          <CommandItem value="新建设计文档" shortcutHint="⌘N" />
+          <CommandItem value="打开偏好设置" shortcutHint="⌘," />
+        </CommandGroup>
+      </CommandList>
+      <CommandEmpty />
+      <CommandFooter />
+    </CommandPalette>
   );
 }`,
   },
