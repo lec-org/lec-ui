@@ -1,0 +1,370 @@
+@use "../../styles/mixins" as mixins;
+
+@layer lg.components {
+  /* ===== Apple HIG 选择与输入 · ColorPicker / ColorWell（零 WebGL） ===== */
+  .panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-sizing: border-box;
+    width: 248px;
+    max-width: 100%;
+    color: var(--lg-fg);
+    font-family: var(--lg-font-sans);
+    user-select: none;
+
+    &[data-disabled] {
+      opacity: 0.48;
+      pointer-events: none;
+    }
+  }
+
+  .bordered {
+    padding: 12px;
+    border: 1px solid var(--lg-border);
+    border-radius: var(--lg-radius-md);
+    background: var(--lg-surface);
+    box-shadow: inset 0 1px 0 var(--lg-surface-highlight);
+  }
+
+  .popoverContent {
+    width: auto;
+    padding: 12px;
+  }
+
+  /* 2D 饱和度 / 明度取色画板 */
+  .area {
+    position: relative;
+    width: 100%;
+    height: 148px;
+    border-radius: var(--lg-radius-sm);
+    background: var(--color-area-background);
+    box-shadow: inset 0 0 0 1px var(--lg-border);
+    cursor: crosshair;
+  }
+
+  .areaThumb {
+    box-sizing: border-box;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--lg-brand-fg);
+    border-radius: var(--lg-radius-pill);
+    background: var(--color-picker-color, transparent);
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / 0.28),
+      0 2px 6px rgb(0 0 0 / 0.28);
+    transform: translate(-50%, -50%);
+    cursor: grab;
+    transition: scale 160ms var(--lg-ease-spring);
+
+    :dir(rtl) & {
+      transform: translate(50%, -50%);
+    }
+
+    &:focus-visible {
+      outline: var(--lg-ring-width, 2px) solid var(--lg-ring);
+      outline-offset: 2px;
+    }
+
+    &:active {
+      cursor: grabbing;
+      scale: 1.15;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+
+      &:active {
+        scale: 1;
+      }
+    }
+  }
+
+  .sliders {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .slider {
+    position: relative;
+    width: 100%;
+    height: 12px;
+    border-radius: var(--lg-radius-pill);
+    background: var(--color-slider-background);
+    box-shadow: inset 0 0 0 1px var(--lg-border);
+    cursor: pointer;
+  }
+
+  /* Alpha 滑块透底棋盘格 */
+  .alphaSlider {
+    background-image:
+      var(--color-slider-background),
+      repeating-conic-gradient(var(--lg-border-strong) 0 25%, transparent 0 50%);
+    background-size:
+      100% 100%,
+      8px 8px;
+  }
+
+  .sliderThumb {
+    top: 50%;
+    box-sizing: border-box;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--lg-brand-fg);
+    border-radius: var(--lg-radius-pill);
+    background: var(--lg-brand-fg);
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / 0.24),
+      0 2px 4px rgb(0 0 0 / 0.2);
+    transform: translate(-50%, -50%);
+    cursor: grab;
+    transition: scale 160ms var(--lg-ease-spring);
+
+    :dir(rtl) & {
+      transform: translate(50%, -50%);
+    }
+
+    &:focus-visible {
+      outline: var(--lg-ring-width, 2px) solid var(--lg-ring);
+      outline-offset: 2px;
+    }
+
+    &:active {
+      cursor: grabbing;
+      scale: 1.12;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+
+      &:active {
+        scale: 1;
+      }
+    }
+  }
+
+  .inputRow {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .previewSwatch {
+    position: relative;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    overflow: hidden;
+    border-radius: var(--lg-radius-xs);
+    background-image: repeating-conic-gradient(
+      var(--lg-border-strong) 0 25%,
+      transparent 0 50%
+    );
+    background-size: 8px 8px;
+    box-shadow: inset 0 0 0 1px var(--lg-border-strong);
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--color-picker-color);
+    }
+  }
+
+  .input {
+    @include mixins.focus-ring;
+
+    flex: 1 1 0;
+    min-width: 0;
+    height: 28px;
+    padding-inline: 8px;
+    border: 1px solid var(--lg-border-strong);
+    border-radius: var(--lg-radius-xs);
+    background: var(--lg-surface);
+    color: var(--lg-fg);
+    font-family: var(--lg-font-mono);
+    font-size: var(--lg-text-caption);
+    font-variant-numeric: tabular-nums;
+    direction: ltr;
+    transition: border-color 140ms var(--lg-ease-out);
+
+    &:focus-visible {
+      border-color: var(--lg-ring);
+      outline-offset: 0;
+    }
+  }
+
+  .eyeDropper {
+    @include mixins.focus-ring;
+    @include mixins.pressable;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--lg-border-strong);
+    border-radius: var(--lg-radius-xs);
+    background: var(--lg-surface);
+    color: var(--lg-fg-muted);
+    cursor: pointer;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not([disabled]) {
+        background: var(--lg-muted);
+        color: var(--lg-fg);
+      }
+    }
+
+    &[data-unsupported] {
+      display: none;
+    }
+  }
+
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+    padding-top: 2px;
+  }
+
+  .swatchItem {
+    @include mixins.focus-ring;
+    @include mixins.pressable;
+
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    padding: 0;
+    border: 0;
+    border-radius: var(--lg-radius-xs);
+    background: var(--color-picker-color);
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14);
+    cursor: pointer;
+    transition:
+      scale 180ms var(--lg-ease-spring),
+      box-shadow 140ms var(--lg-ease-out);
+
+    &[data-selected] {
+      box-shadow:
+        0 0 0 2px var(--lg-surface),
+        0 0 0 3.5px var(--lg-ring);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        scale: 1.08;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: box-shadow 120ms linear;
+
+      &:hover {
+        scale: 1;
+      }
+    }
+  }
+
+  /* ===== ColorWell 触发器（对标 Apple HIG Color Well） ===== */
+  .wellTrigger {
+    @include mixins.focus-ring;
+    @include mixins.pressable;
+
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 8px;
+    box-sizing: border-box;
+    width: fit-content;
+    height: var(--lg-cw-h, 32px);
+    padding: 3px;
+    padding-inline-end: 10px;
+    border: 1px solid var(--lg-border-strong);
+    border-radius: var(--lg-radius-sm);
+    background: var(--lg-surface);
+    box-shadow:
+      inset 0 1px 0 var(--lg-surface-highlight),
+      0 1px 2px rgb(0 0 0 / 0.04);
+    color: var(--lg-fg);
+    font-family: var(--lg-font-sans);
+    cursor: pointer;
+    transition:
+      border-color 140ms var(--lg-ease-out),
+      scale 200ms var(--lg-ease-spring);
+
+    &:not(:has(.wellText)) {
+      padding-inline-end: 3px;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not([disabled]) {
+        border-color: color-mix(in srgb, var(--lg-fg) 28%, var(--lg-border-strong));
+      }
+    }
+
+    &[disabled] {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  }
+
+  .well_sm {
+    --lg-cw-h: 26px;
+  }
+
+  .well_md {
+    --lg-cw-h: 32px;
+  }
+
+  .well_lg {
+    --lg-cw-h: 38px;
+  }
+
+  .wellCircle {
+    border-radius: var(--lg-radius-pill);
+  }
+
+  .wellChip {
+    position: relative;
+    display: block;
+    width: calc(var(--lg-cw-h, 32px) - 8px);
+    height: calc(var(--lg-cw-h, 32px) - 8px);
+    overflow: hidden;
+    border-radius: 5px;
+    background-image: repeating-conic-gradient(
+      var(--lg-border-strong) 0 25%,
+      transparent 0 50%
+    );
+    background-size: 8px 8px;
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14);
+  }
+
+  .wellChipCircle {
+    border-radius: var(--lg-radius-pill);
+  }
+
+  .wellFill {
+    position: absolute;
+    inset: 0;
+  }
+
+  .wellText {
+    color: var(--lg-fg);
+    font-family: var(--lg-font-mono);
+    font-size: var(--lg-text-caption);
+    font-variant-numeric: tabular-nums;
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  @media (prefers-contrast: more) {
+    .wellTrigger,
+    .bordered {
+      border-color: var(--lg-border-strong);
+    }
+  }
+}

@@ -2175,4 +2175,191 @@ export const PRIMITIVE_PAGES: DocPage[] = [
       },
     ],
   },
+  {
+    slug: "plain-slider",
+    group: "primitives",
+    title: "滑块 Slider",
+    exportName: "Slider",
+    subpath: "plain-slider",
+    tag: "无玻璃",
+    signature: "内容区零 WebGL 滑块原语，原生支持单值与双滑块区间（Range）、水平/垂直方向与刻度标记。",
+    description:
+      "基于 `@ui-sdk/react/slider` 构建，专为表单、属性检查器、音视频进度与价格区间筛选设计；内置扩展触控热区、键盘方向键与 `PageUp/PageDown` 大步进微调以及 RTL 镜像。",
+    hero: { id: "primitive-slider", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "install",
+        subpath: "plain-slider",
+        imports: ["Slider"],
+      },
+      {
+        type: "when",
+        use: [
+          "设置表单、属性检查器、媒体音量与预算/时间区间双滑块调节",
+        ],
+        avoid: [
+          "需要液态玻璃折射微距手感的主控台滑块请使用 `@lec-space/ui/slider`（`GlassSlider`）",
+          "需要精确键入具体数值请使用 `NumberInput` 或 `Stepper`",
+        ],
+      },
+      {
+        type: "props",
+        rows: [
+          { name: "value / defaultValue / onValueChange", type: "number | number[]", description: "传入单个数字渲染单滑块，传入 `[min, max]` 数组自动渲染双滑块区间" },
+          { name: "min / max / step / minStepsBetweenThumbs", type: "number", default: "0 / 100 / 1 / 0", description: "数值上下限、步进与双滑块最小间距" },
+          { name: "size / tone / orientation", type: '"sm" | "md" | "lg" / "brand" | "success" | "warning" | "danger" / "horizontal" | "vertical"', default: '"md" / "brand" / "horizontal"', description: "轨道滑块尺寸、强调色与排列轴向" },
+          { name: "label / showValue / format / marks", type: "ReactNode / boolean / fn / SliderMark[]", description: "顶栏标题、实时等宽读数、数值格式化与底部刻度标记" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "toggle",
+    group: "primitives",
+    title: "开关按钮 Toggle",
+    exportName: "Toggle / ToggleGroup",
+    subpath: "toggle",
+    tag: "HIG 按钮开关",
+    signature: "对标 Apple HIG Toggles（按钮态）的无玻璃开关与工具条按钮组，以 aria-pressed 表达持续按下态。",
+    description:
+      "基于 `@ui-sdk/react/toggle` 构建，与表单 `Switch`（开/关设置项）及 `SegmentedControl`（单选互斥视图）互补，支持独立按钮开关、单选或多选工具条及方向键游走。",
+    hero: { id: "primitive-toggle", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "install",
+        subpath: "toggle",
+        imports: ["Toggle", "ToggleGroup", "ToggleIcon"],
+      },
+      {
+        type: "when",
+        use: [
+          "编辑器格式工具栏（加粗/斜体/下划线/对齐）、收藏/置顶/静音开关与多选筛选按钮组",
+        ],
+        avoid: [
+          "系统设置页「开/关某项功能」请使用 `Switch` 或 `GlassSwitch`",
+          "互斥面板视图切换请使用 `SegmentedControl` 或 `Tabs`",
+        ],
+      },
+      {
+        type: "props",
+        rows: [
+          { name: "pressed / defaultPressed / onPressedChange", type: "boolean", description: "（Toggle）独立使用时受控或非受控按下态" },
+          { name: "variant / size / pill / icon", type: '"subtle" | "outline" | "soft" / "sm" | "md" | "lg" / boolean / ReactNode', default: '"subtle" / "md" / false', description: "（Toggle）外观变体、尺寸档位、胶囊圆角与前导图标" },
+          { name: "value / defaultValue / onValueChange / multiple", type: "string[] / boolean", description: "（ToggleGroup）分组受控选中值数组与是否启用多选模式" },
+          { name: "layout / orientation", type: '"attached" | "spaced" / "horizontal" | "vertical"', default: '"attached" / "horizontal"', description: "（ToggleGroup）macOS 连体凹槽工具条或独立间距排布" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "gauge",
+    group: "primitives",
+    title: "仪表盘 Gauge",
+    exportName: "Gauge / ActivityRings",
+    subpath: "gauge",
+    tag: "HIG 状态量表",
+    signature: "对标 Apple HIG Gauges 与 Activity Rings 的量表状态原语，严格区别于 Progress 任务进度。",
+    description:
+      "基于 `@ui-sdk/react/meter`（`role=\"meter\"`）构建，提供横向刻度条（`linear`）、240° 开口仪表弧（`arc`）、360° 闭合环（`ring`）与同心多环 `ActivityRings`，支持按 `low / high / optimum` 阈值自动呈现健康/警戒/危险三段色。",
+    hero: { id: "primitive-gauge", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "install",
+        subpath: "gauge",
+        imports: ["Gauge", "ActivityRings"],
+      },
+      {
+        type: "when",
+        use: [
+          "磁盘/云空间占用、CPU/额度水位、电量健康度、多维度日常目标达成环等静态区间读数",
+        ],
+        avoid: [
+          "文件上传、构建导出等随时间推进的任务进度请使用 `@lec-space/ui/progress`（`Progress`）",
+        ],
+      },
+      {
+        type: "props",
+        rows: [
+          { name: "variant / size / tone", type: '"linear" | "arc" | "ring" / "sm" | "md" | "lg" / "auto" | "brand" | "success" | "warning" | "danger"', default: '"linear" / "md" / "auto"', description: "（Gauge）外观形态、尺寸档位与语义着色策略" },
+          { name: "value / min / max / low / high / optimum", type: "number", default: "min=0 / max=100", description: "（Gauge）当前读数、区间范围与自动阈值分界" },
+          { name: "label / valueText / minLabel / maxLabel", type: "ReactNode", description: "（Gauge）标题、自定义读数文案与起止刻度标尺" },
+          { name: "rings / size / showLegend", type: "ActivityRingItem[] / number / boolean", default: "size=96 / showLegend=false", description: "（ActivityRings）同心环数据集、外环直径与右侧图例开关" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "color-picker",
+    group: "primitives",
+    title: "颜色选择器 ColorPicker / ColorWell",
+    exportName: "ColorWell / ColorPicker",
+    subpath: "color-picker",
+    tag: "HIG 取色盘",
+    signature: "对标 Apple HIG Color Wells 的零 WebGL 取色原语，提供紧凑色块触发器与完整 2D 色盘/透明度/吸管/预设色板。",
+    description:
+      "基于 `@ui-sdk/react/color-picker` 与无玻璃 `Popover` 构建：`ColorWell` 以精巧色块呈现当前色并按需弹出色盘，`ColorPicker` 支持直接嵌入属性检查器，原生兼容 HEX/CSS 直输与浏览器 `EyeDropper` 屏幕吸管。",
+    hero: { id: "primitive-color-picker", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "install",
+        subpath: "color-picker",
+        imports: ["ColorWell", "ColorPicker", "APPLE_COLOR_SWATCHES"],
+      },
+      {
+        type: "when",
+        use: [
+          "主题强调色定制、标签/分类染色、画布图形与个人主页配色选择",
+        ],
+        avoid: [
+          "仅需从 3~5 个固定语义色中单选时，直接使用带色点的 `RadioGroup` 或 `Select` 更轻巧",
+        ],
+      },
+      {
+        type: "props",
+        rows: [
+          { name: "value / defaultValue / onValueChange / onValueCommit", type: "string", default: '"#007aff"', description: "受控或非受控 CSS 颜色字符串与实时/松手回调" },
+          { name: "showAlpha / showInput / swatches", type: "boolean / boolean / string[]", default: "false / true / Apple 12 色", description: "透明度滑块、HEX 输入框与预设色板配置" },
+          { name: "size / shape / showValue", type: '"sm" | "md" | "lg" / "rounded" | "circle" / boolean', default: '"md" / "rounded" / false', description: "（ColorWell）色块触发器尺寸、形态与旁侧色值显示" },
+          { name: "bordered", type: "boolean", default: "true", description: "（ColorPicker）独立嵌入页面时是否渲染外框表面" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "time-input",
+    group: "primitives",
+    title: "时间输入 TimeInput",
+    exportName: "TimeInput",
+    subpath: "time-input",
+    tag: "HIG 时间选择",
+    signature: "对标 macOS 系统时钟控件的分段键盘时间输入原语，零 WebGL、支持数字直输自动跳段与 12h/24h 制。",
+    description:
+      "基于 `@ui-sdk/react/time-input` 构建，与 `DatePicker` 和 `Input` 共享统一 26/32/38px 高度阶梯；聚焦各时间段自动以品牌胶囊高亮，支持 `↑↓` 方向键微调与精确到秒的粒度配置。",
+    hero: { id: "primitive-time-input", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "install",
+        subpath: "time-input",
+        imports: ["TimeInput", "TimeInputSegment"],
+      },
+      {
+        type: "when",
+        use: [
+          "会议开始时间、日程提醒、营业时段与定时任务等需要精确到分/秒的表单输入",
+        ],
+        avoid: [
+          "选择年/月/日日期请使用 `@lec-space/ui/date-picker`（`DatePicker`）",
+        ],
+      },
+      {
+        type: "props",
+        rows: [
+          { name: "value / defaultValue / onValueChange", type: "string | null", description: "受控或非受控 ISO 24 小时时间串（如 `\"14:30\"` 或 `\"09:15:30\"`）" },
+          { name: "granularity / hourCycle", type: '"hour" | "minute" | "second" / 12 | 24', default: '"minute" / locale 默认', description: "时间精度与 12/24 小时显示制" },
+          { name: "min / max", type: "string", description: "允许输入的最小/最大时间边界" },
+          { name: "size / invalid / showIcon / disabled / readOnly", type: '"sm" | "md" | "lg" / boolean', default: '"md" / false / true', description: "输入框尺寸档位、校验错误态、前导时钟图标与禁用/只读态" },
+        ],
+      },
+    ],
+  },
 ];

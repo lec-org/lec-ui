@@ -1,0 +1,204 @@
+@use "../../styles/mixins" as mixins;
+
+@layer lg.components {
+  /* ===== Apple HIG 选择与输入 · Toggle / ToggleGroup（按钮式开关，零 WebGL） ===== */
+  .toggle {
+    @include mixins.focus-ring;
+    @include mixins.pressable;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-sizing: border-box;
+    min-width: 0;
+    height: var(--lg-tg-h, 32px);
+    padding-inline: var(--lg-tg-px, 11px);
+    border: 1px solid transparent;
+    border-radius: var(--lg-tg-radius, var(--lg-radius-sm));
+    background: transparent;
+    color: var(--lg-fg-muted);
+    font-family: var(--lg-font-sans);
+    font-size: var(--lg-tg-fs, var(--lg-text-ui));
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color 150ms var(--lg-ease-out),
+      border-color 150ms var(--lg-ease-out),
+      color 150ms var(--lg-ease-out),
+      box-shadow 150ms var(--lg-ease-out),
+      scale 200ms var(--lg-ease-spring);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not([data-disabled], [data-pressed]) {
+        background: var(--lg-well);
+        color: var(--lg-fg);
+      }
+
+      &:hover[data-pressed]:not([data-disabled]) {
+        background: color-mix(in srgb, var(--lg-brand) 20%, transparent);
+      }
+    }
+
+    &[data-pressed] {
+      border-color: color-mix(in srgb, var(--lg-brand) 28%, transparent);
+      background: color-mix(in srgb, var(--lg-brand) 14%, transparent);
+      color: var(--lg-brand);
+    }
+
+    &[data-disabled] {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: background-color 120ms linear, color 120ms linear;
+    }
+  }
+
+  .outline {
+    border-color: var(--lg-border-strong);
+    background: var(--lg-surface);
+    color: var(--lg-fg);
+    box-shadow: inset 0 1px 0 var(--lg-surface-highlight);
+
+    &[data-pressed] {
+      border-color: color-mix(in srgb, var(--lg-brand) 44%, transparent);
+      background: color-mix(in srgb, var(--lg-brand) 14%, var(--lg-surface));
+      color: var(--lg-brand);
+    }
+  }
+
+  .soft {
+    background: var(--lg-muted);
+    color: var(--lg-fg);
+
+    &[data-pressed] {
+      border-color: transparent;
+      background: var(--lg-brand);
+      color: var(--lg-brand-fg);
+
+      @media (hover: hover) and (pointer: fine) {
+        &:hover:not([data-disabled]) {
+          background: color-mix(in srgb, var(--lg-brand) 88%, var(--lg-fg));
+        }
+      }
+    }
+  }
+
+  .sm {
+    --lg-tg-h: 26px;
+    --lg-tg-px: 8px;
+    --lg-tg-fs: var(--lg-text-caption);
+    --lg-tg-radius: var(--lg-radius-xs);
+  }
+
+  .md {
+    --lg-tg-h: 32px;
+    --lg-tg-px: 11px;
+    --lg-tg-fs: var(--lg-text-ui);
+    --lg-tg-radius: var(--lg-radius-sm);
+  }
+
+  .lg {
+    --lg-tg-h: 38px;
+    --lg-tg-px: 14px;
+    --lg-tg-fs: var(--lg-text-body-sm);
+    --lg-tg-radius: var(--lg-radius-sm);
+  }
+
+  .iconOnly {
+    width: var(--lg-tg-h, 32px);
+    padding-inline: 0;
+  }
+
+  .pill {
+    border-radius: var(--lg-radius-pill);
+  }
+
+  .icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    svg {
+      width: 15px;
+      height: 15px;
+    }
+  }
+
+  .mirror {
+    :dir(rtl) & {
+      transform: scaleX(-1);
+    }
+  }
+
+  .label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ===== ToggleGroup 容器 ===== */
+  .group {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    max-width: 100%;
+
+    &[data-orientation="vertical"] {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+
+  /* macOS 紧凑工具条凹槽（外 10px / 内 7px 同心圆角） */
+  .attached {
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--lg-border);
+    border-radius: 10px;
+    background: var(--lg-well);
+
+    .toggle {
+      --lg-tg-radius: 7px;
+
+      height: calc(var(--lg-tg-h, 32px) - 4px);
+    }
+
+    .iconOnly {
+      width: calc(var(--lg-tg-h, 32px) - 4px);
+    }
+
+    .toggle[data-pressed] {
+      border-color: var(--lg-border);
+      background: var(--lg-surface-elevated);
+      box-shadow:
+        inset 0 1px 0 var(--lg-surface-highlight),
+        0 1px 2px rgb(0 0 0 / 0.08);
+      color: var(--lg-fg);
+    }
+  }
+
+  .spaced {
+    flex-wrap: wrap;
+    gap: var(--lg-space-2);
+  }
+
+  @media (prefers-contrast: more) {
+    .toggle[data-pressed] {
+      border-color: var(--lg-brand);
+    }
+
+    .attached {
+      border-color: var(--lg-border-strong);
+
+      .toggle[data-pressed] {
+        border-color: var(--lg-fg);
+      }
+    }
+  }
+}

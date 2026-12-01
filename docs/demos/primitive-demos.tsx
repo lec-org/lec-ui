@@ -1,4 +1,9 @@
 import {
+  AlignCenter,
+  AlignLeft,
+  AlignRight,
+  Bold,
+  Bookmark,
   Copy,
   FileCode2,
   FileText,
@@ -8,6 +13,7 @@ import {
   HelpCircle,
   Home,
   Info,
+  Italic,
   Layers,
   MoreHorizontal,
   Palette,
@@ -20,7 +26,9 @@ import {
   Sparkles,
   Trash2,
   Trophy,
+  Underline,
   Undo2,
+  VolumeX,
   Zap,
 } from "lucide-react";
 import { useState } from "react";
@@ -72,6 +80,7 @@ import {
   CarouselPrevious,
   CarouselViewport,
 } from "../../src/primitives/carousel";
+import { ColorWell } from "../../src/primitives/color-picker";
 import {
   Combobox,
   ComboboxClear,
@@ -160,6 +169,7 @@ import {
   FieldLegend,
   FieldSet,
 } from "../../src/primitives/field";
+import { ActivityRings, Gauge } from "../../src/primitives/gauge";
 import { FormRow, GroupBox } from "../../src/primitives/group-box";
 import {
   Input,
@@ -206,6 +216,7 @@ import {
   Tip,
 } from "../../src/primitives/popover";
 import { Skeleton, SkeletonGroup } from "../../src/primitives/skeleton";
+import { Slider } from "../../src/primitives/slider";
 import { SplitHandle, SplitPane, SplitView } from "../../src/primitives/split-view";
 import { Statistic } from "../../src/primitives/statistic";
 import { Stepper } from "../../src/primitives/stepper";
@@ -225,7 +236,9 @@ import {
   TabsTrigger,
 } from "../../src/primitives/tabs";
 import { Tag, TagGroup } from "../../src/primitives/tag";
+import { TimeInput } from "../../src/primitives/time-input";
 import { toast } from "../../src/primitives/toast";
+import { Toggle, ToggleGroup } from "../../src/primitives/toggle";
 import {
   Tooltip,
   TooltipContent,
@@ -1694,7 +1707,7 @@ function PrimitiveTreeDemo() {
                 value="primitives"
                 title="primitives"
                 icon={<Folder size={15} />}
-                meta="48"
+                meta="53"
               >
                 <TreeItem value="command-palette" title="command-palette.tsx" icon={<FileCode2 size={15} />} />
                 <TreeItem value="context-menu" title="context-menu.tsx" icon={<FileCode2 size={15} />} />
@@ -2183,6 +2196,290 @@ function PrimitiveUndoDemo() {
         贯彻 Apple HIG「能撤销就不弹窗」：删除直接生效并弹出带撤销按钮的 Toast，同时支持{" "}
         <Kbd>⌘Z</Kbd> / <Kbd>⇧⌘Z</Kbd>。
       </Text>
+    </div>
+  );
+}
+
+function PrimitiveSliderDemo() {
+  const [volume, setVolume] = useState(64);
+  const [priceRange, setPriceRange] = useState<number[]>([20, 76]);
+
+  return (
+    <div className={styles.panel} style={{ width: "100%", maxWidth: 440, gap: 22 }}>
+      <Slider
+        label="系统媒体音量"
+        value={volume}
+        onValueChange={(next) => {
+          if (typeof next === "number") setVolume(next);
+        }}
+        showValue
+        format={(v) => `${v}%`}
+        marks={[
+          { value: 0, label: "静音" },
+          { value: 50, label: "50%" },
+          { value: 100, label: "最大" },
+        ]}
+      />
+
+      <Separator />
+
+      <Slider
+        label="筛选区间（双滑块 Range）"
+        value={priceRange}
+        onValueChange={(next) => {
+          if (Array.isArray(next)) setPriceRange(next);
+        }}
+        minStepsBetweenThumbs={5}
+        showValue
+        format={(v) => `¥${v}`}
+        thumbLabels={["最低预算", "最高预算"]}
+      />
+    </div>
+  );
+}
+
+function PrimitiveToggleDemo() {
+  const [marks, setMarks] = useState<string[]>(["bold"]);
+  const [align, setAlign] = useState<string[]>(["left"]);
+  const [bookmarked, setBookmarked] = useState(true);
+  const [muted, setMuted] = useState(false);
+
+  return (
+    <div className={styles.panel} style={{ width: "100%", maxWidth: 460, gap: 16 }}>
+      <div className={styles.row} style={{ justifyContent: "flex-start", gap: 12, flexWrap: "wrap" }}>
+        <ToggleGroup
+          multiple
+          value={marks}
+          onValueChange={(next) => setMarks(next)}
+          aria-label="文本样式（多选）"
+        >
+          <Toggle value="bold" icon={<Bold />} aria-label="加粗" />
+          <Toggle value="italic" icon={<Italic />} aria-label="斜体" />
+          <Toggle value="underline" icon={<Underline />} aria-label="下划线" />
+        </ToggleGroup>
+
+        <ToggleGroup
+          value={align}
+          onValueChange={(next) => {
+            if (next.length) setAlign(next);
+          }}
+          aria-label="对齐方式（单选）"
+        >
+          <Toggle value="left" icon={<AlignLeft />} aria-label="左对齐" />
+          <Toggle value="center" icon={<AlignCenter />} aria-label="居中对齐" />
+          <Toggle value="right" icon={<AlignRight />} aria-label="右对齐" />
+        </ToggleGroup>
+      </div>
+
+      <Separator />
+
+      <div className={styles.row} style={{ justifyContent: "flex-start", gap: 10, flexWrap: "wrap" }}>
+        <Toggle
+          variant="outline"
+          pill
+          icon={<Bookmark />}
+          pressed={bookmarked}
+          onPressedChange={(next) => setBookmarked(next)}
+        >
+          {bookmarked ? "已收藏" : "收藏文档"}
+        </Toggle>
+        <Toggle
+          variant="soft"
+          icon={<VolumeX />}
+          pressed={muted}
+          onPressedChange={(next) => setMuted(next)}
+        >
+          {muted ? "已静音" : "静音通知"}
+        </Toggle>
+      </div>
+
+      <Text size="caption" tone="muted">
+        已选样式：{marks.length ? marks.join(" / ") : "无"} · 对齐：{align[0] ?? "无"}
+      </Text>
+    </div>
+  );
+}
+
+function PrimitiveGaugeDemo() {
+  const [storage, setStorage] = useState(74);
+
+  return (
+    <div className={styles.panel} style={{ width: "100%", maxWidth: 500, gap: 20 }}>
+      <Gauge
+        label="团队云空间配额"
+        value={storage}
+        min={0}
+        max={100}
+        low={60}
+        high={85}
+        optimum={0}
+        valueText={`${storage} / 100 GB`}
+        minLabel="0 GB"
+        maxLabel="100 GB"
+      />
+
+      <div className={styles.row} style={{ justifyContent: "flex-start", gap: 8 }}>
+        {[38, 74, 92].map((val) => (
+          <Button
+            key={val}
+            size="sm"
+            variant={storage === val ? "primary" : "ghost"}
+            onClick={() => setStorage(val)}
+          >
+            切至 {val} GB
+          </Button>
+        ))}
+      </div>
+
+      <Separator />
+
+      <div
+        className={styles.row}
+        style={{ justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 20 }}
+      >
+        <Gauge
+          variant="arc"
+          size="md"
+          label="CPU 负载"
+          value={storage}
+          valueText={`${storage}%`}
+          minLabel="0"
+          maxLabel="100"
+        />
+        <Gauge
+          variant="ring"
+          size="md"
+          tone="brand"
+          label="本周达标"
+          value={82}
+          valueText="82%"
+        />
+        <ActivityRings
+          size={92}
+          showLegend
+          rings={[
+            { label: "开发", value: 88, tone: "danger" },
+            { label: "评审", value: 72, tone: "success" },
+            { label: "沉淀", value: 64, tone: "brand" },
+          ]}
+        />
+      </div>
+    </div>
+  );
+}
+
+function PrimitiveColorPickerDemo() {
+  const [accent, setAccent] = useState("#007aff");
+  const [surface, setSurface] = useState("#af52de");
+
+  return (
+    <div className={styles.panel} style={{ width: "100%", maxWidth: 460, gap: 16 }}>
+      <div className={styles.row} style={{ justifyContent: "flex-start", gap: 16, flexWrap: "wrap" }}>
+        <Field>
+          <FieldLabel>主题强调色（支持 Alpha 透明度）</FieldLabel>
+          <ColorWell
+            value={accent}
+            onValueChange={(next) => setAccent(next)}
+            showValue
+            showAlpha
+            aria-label="选择主题强调色"
+          />
+        </Field>
+        <Field>
+          <FieldLabel>徽章圆色块</FieldLabel>
+          <ColorWell
+            value={surface}
+            onValueChange={(next) => setSurface(next)}
+            shape="circle"
+            aria-label="选择徽章配色"
+          />
+        </Field>
+      </div>
+
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 12,
+          padding: "12px 14px",
+          borderRadius: "var(--lg-radius-md)",
+          border: "1px solid var(--lg-border)",
+          background: "var(--lg-surface)",
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <span
+            style={{
+              width: 14,
+              height: 14,
+              borderRadius: 9999,
+              background: accent,
+              boxShadow: "inset 0 0 0 1px rgb(0 0 0 / 0.12)",
+            }}
+          />
+          <Text size="ui" weight="medium">
+            实时主题色预览
+          </Text>
+        </div>
+        <span
+          style={{
+            padding: "3px 10px",
+            borderRadius: 9999,
+            background: surface,
+            color: "#ffffff",
+            fontSize: "var(--lg-text-caption)",
+            fontWeight: 600,
+          }}
+        >
+          标签样例
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function PrimitiveTimeInputDemo() {
+  const [meetingTime, setMeetingTime] = useState<string | null>("14:30");
+  const [alarmTime, setAlarmTime] = useState<string | null>("09:15:30");
+
+  return (
+    <div className={styles.panel} style={{ width: "100%", maxWidth: 440, gap: 16 }}>
+      <div className={styles.row} style={{ justifyContent: "flex-start", gap: 16, flexWrap: "wrap" }}>
+        <Field>
+          <FieldLabel>会议开始时间（24 小时制）</FieldLabel>
+          <TimeInput
+            value={meetingTime}
+            onValueChange={setMeetingTime}
+            hourCycle={24}
+            aria-label="会议开始时间"
+          />
+        </Field>
+
+        <Field>
+          <FieldLabel>提醒时间（12 小时制）</FieldLabel>
+          <TimeInput
+            defaultValue="09:30"
+            hourCycle={12}
+            aria-label="提醒时间"
+          />
+        </Field>
+      </div>
+
+      <Field>
+        <FieldLabel>精确到秒（granularity=&quot;second&quot;）</FieldLabel>
+        <TimeInput
+          size="lg"
+          granularity="second"
+          hourCycle={24}
+          value={alarmTime}
+          onValueChange={setAlarmTime}
+          aria-label="精确计时时间"
+        />
+        <FieldDescription>
+          当前值：{meetingTime ?? "未设置"} · 精确计时：{alarmTime ?? "未设置"}（支持键盘数字直输与 ↑↓ 微调）
+        </FieldDescription>
+      </Field>
     </div>
   );
 }
@@ -3120,6 +3417,80 @@ export function Example() {
       ))}
     </>
   );
+}`,
+  },
+  "primitive-slider": {
+    Component: PrimitiveSliderDemo,
+    source: `import { useState } from "react";
+import { Slider } from "@lec-space/ui/plain-slider";
+
+export function Example() {
+  const [range, setRange] = useState<number[]>([20, 76]);
+  return (
+    <Slider
+      label="筛选区间"
+      value={range}
+      onValueChange={(next) => Array.isArray(next) && setRange(next)}
+      showValue
+      format={(v) => \`¥\${v}\`}
+    />
+  );
+}`,
+  },
+  "primitive-toggle": {
+    Component: PrimitiveToggleDemo,
+    source: `import { Bold, Italic, Underline } from "lucide-react";
+import { Toggle, ToggleGroup } from "@lec-space/ui/toggle";
+
+export function Example() {
+  return (
+    <ToggleGroup multiple defaultValue={["bold"]} aria-label="文本样式">
+      <Toggle value="bold" icon={<Bold />} aria-label="加粗" />
+      <Toggle value="italic" icon={<Italic />} aria-label="斜体" />
+      <Toggle value="underline" icon={<Underline />} aria-label="下划线" />
+    </ToggleGroup>
+  );
+}`,
+  },
+  "primitive-gauge": {
+    Component: PrimitiveGaugeDemo,
+    source: `import { ActivityRings, Gauge } from "@lec-space/ui/gauge";
+
+export function Example() {
+  return (
+    <>
+      <Gauge label="团队云空间" value={74} low={60} high={85} valueText="74 / 100 GB" />
+      <Gauge variant="arc" label="CPU 负载" value={74} valueText="74%" />
+      <ActivityRings
+        showLegend
+        rings={[
+          { label: "开发", value: 88, tone: "danger" },
+          { label: "评审", value: 72, tone: "success" },
+          { label: "沉淀", value: 64, tone: "brand" },
+        ]}
+      />
+    </>
+  );
+}`,
+  },
+  "primitive-color-picker": {
+    Component: PrimitiveColorPickerDemo,
+    source: `import { useState } from "react";
+import { ColorWell } from "@lec-space/ui/color-picker";
+
+export function Example() {
+  const [color, setColor] = useState("#007aff");
+  return <ColorWell value={color} onValueChange={setColor} showValue showAlpha />;
+}`,
+  },
+  "primitive-time-input": {
+    Component: PrimitiveTimeInputDemo,
+    source: `import { useState } from "react";
+import { TimeInput } from "@lec-space/ui/time-input";
+
+export function Example() {
+  const [time, setTime] = useState<string | null>("14:30");
+  return <TimeInput value={time} onValueChange={setTime} hourCycle={24} />;
 }`,
   },
 };
