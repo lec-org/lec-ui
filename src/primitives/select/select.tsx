@@ -112,7 +112,7 @@ export function Select<T extends string = string>({
 
       <SdkSelectContent
         sideOffset={6}
-        className={cx(styles.content, contentClassName)}
+        className={cx(styles.content, styles[size], contentClassName)}
       >
         {options.map((opt) => (
           <SdkSelectItem

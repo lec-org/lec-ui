@@ -9,28 +9,20 @@
     margin: 0;
     padding: 0;
     border: 0;
-    background: rgb(0 0 0 / 0.34);
-    -webkit-backdrop-filter: blur(2px);
-    backdrop-filter: blur(2px);
-    transition:
-      opacity 180ms var(--lg-ease-out),
-      backdrop-filter 180ms var(--lg-ease-out);
+    background: rgb(0 0 0 / 0.42);
+    transition: opacity 180ms var(--lg-ease-out);
 
-    &:is([data-starting-style], [data-ending-style]) {
+    &[data-starting-style] {
       opacity: 0;
-      -webkit-backdrop-filter: blur(0px);
-      backdrop-filter: blur(0px);
     }
 
-    @media (prefers-reduced-transparency: reduce) {
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
+    &[data-ending-style] {
+      opacity: 0;
+      transition-duration: 150ms;
     }
 
     @media (prefers-reduced-motion: reduce) {
       transition: opacity 110ms linear;
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
     }
   }
 
@@ -63,7 +55,7 @@
       scale 240ms var(--lg-ease-spring);
 
     &::backdrop {
-      background: rgb(0 0 0 / 0.34);
+      background: transparent;
     }
 
     &[data-starting-style] {
@@ -202,7 +194,7 @@
 
   .actionPrimary {
     background: var(--lg-brand);
-    color: #ffffff;
+    color: var(--lg-brand-fg);
 
     @media (hover: hover) and (pointer: fine) {
       &:hover:not(:disabled) {
@@ -213,11 +205,34 @@
 
   .actionDestructive {
     background: var(--lg-danger);
-    color: #ffffff;
+    color: var(--lg-brand-fg);
 
     @media (hover: hover) and (pointer: fine) {
       &:hover:not(:disabled) {
         background: color-mix(in srgb, var(--lg-danger) 88%, #000);
+      }
+    }
+
+    /* 深色模式下 --lg-danger 偏亮适配文字，实心危险动作按钮改用高对比深红底满足 WCAG AA (>= 4.5:1) */
+    :where([data-theme="dark"]) & {
+      background: #c82838;
+
+      @media (hover: hover) and (pointer: fine) {
+        &:hover:not(:disabled) {
+          background: #b0202f;
+        }
+      }
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :where(:root:not([data-theme="light"])) & {
+        background: #c82838;
+
+        @media (hover: hover) and (pointer: fine) {
+          &:hover:not(:disabled) {
+            background: #b0202f;
+          }
+        }
       }
     }
   }

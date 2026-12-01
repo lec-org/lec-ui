@@ -1,8 +1,21 @@
 import { FORM_PAGES } from "./form-pages";
 import { GLASS_PAGES } from "./glass-pages";
-import { PRIMITIVE_PAGES } from "./primitive-pages";
+import { PRIMITIVE_PAGES as RAW_PRIMITIVE_PAGES } from "./primitive-pages";
 import { SPEC_PAGES } from "./spec-pages";
-import { DOC_GROUPS, type DocPage } from "./types";
+import {
+  DOC_GROUPS,
+  HIG_CATEGORIES,
+  higCategoryMeta,
+  type DocPage,
+} from "./types";
+
+/** 按 Apple HIG 官方七大类顺序聚合排序后的基础原子文档列表 */
+const PRIMITIVE_PAGES: DocPage[] = [
+  ...HIG_CATEGORIES.flatMap((cat) =>
+    RAW_PRIMITIVE_PAGES.filter((p) => p.category === cat.id),
+  ),
+  ...RAW_PRIMITIVE_PAGES.filter((p) => !p.category),
+];
 
 const START_PAGES: DocPage[] = [
   {
@@ -10,7 +23,7 @@ const START_PAGES: DocPage[] = [
     group: "start",
     title: "介绍与组件总览",
     signature:
-      "LEC 平台统一 UI 组件库：21 组单共享 WebGL2 液态玻璃原子 + 57 组零 WebGL 内容区原语 + 31 组统一矢量图标集 + @lec-space/ui/form 表单方案。",
+      "LEC 平台统一 UI 组件库：21 组单共享 WebGL2 液态玻璃原子 + 67 组零 WebGL 内容区原语 + 32 组统一矢量图标集 + @lec-space/ui/form 表单方案。",
     description:
       "`@lec-space/ui` 是面向 macOS 27 / 桌面与 Web 应用的双层设计系统：内部清晰划分为 `@lec-space/ui/glass`（液态玻璃壳层与交互焦点）与 `@lec-space/ui/primitives`（克制清晰的内容区无玻璃原语），零 Tailwind、零 Three.js。",
     blocks: [
@@ -201,6 +214,10 @@ export function pageToMarkdown(page: DocPage): string {
   }
   if (page.subpath) {
     lines.push(`- 子路径导入：\`@lec-space/ui/${page.subpath}\``);
+    if (page.category) {
+      const cat = higCategoryMeta(page.category);
+      if (cat) lines.push(`- Apple HIG 分类：${cat.title}（${cat.enTitle}）`);
+    }
     if (page.verb) lines.push(`- 交互隐喻：${page.verb}`);
     lines.push("");
   }
@@ -268,5 +285,19 @@ export function pageToMarkdown(page: DocPage): string {
   return lines.join("\n").trim() + "\n";
 }
 
-export { DOC_GROUPS, FORM_PAGES, GLASS_PAGES, PRIMITIVE_PAGES };
-export type { DocBlock, DocGroup, DocPage, PropRow, StageBackdrop } from "./types";
+export {
+  DOC_GROUPS,
+  FORM_PAGES,
+  GLASS_PAGES,
+  HIG_CATEGORIES,
+  higCategoryMeta,
+  PRIMITIVE_PAGES,
+};
+export type {
+  DocBlock,
+  DocGroup,
+  DocPage,
+  HigCategory,
+  PropRow,
+  StageBackdrop,
+} from "./types";

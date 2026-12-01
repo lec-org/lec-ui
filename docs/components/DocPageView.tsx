@@ -22,10 +22,13 @@ import {
   adjacentPages,
   FORM_PAGES,
   GLASS_PAGES,
+  HIG_CATEGORIES,
+  higCategoryMeta,
   pageToMarkdown,
   PRIMITIVE_PAGES,
   type DocBlock,
   type DocPage,
+  type HigCategory,
 } from "../data/content";
 import { DEMOS } from "../demos";
 import { CodeBlock } from "./CodeBlock";
@@ -33,9 +36,9 @@ import { ColorPillsBackdrop } from "./ColorPillsBackdrop";
 import { DemoPreview } from "./DemoPreview";
 import styles from "./DocPageView.module.scss";
 
-/** 解析文本中的 `行内代码` 与 **加粗** 标记 */
+/** 解析文本中的 `行内代码` 与 **加粗** 标记（允许加粗内容内含单个 `*`，如 `*.module.scss`） */
 function InlineText({ text }: { text: string }) {
-  const parts = text.split(/(`[^`]+`|\*\*[^*]+\*\*)/g);
+  const parts = text.split(/(`[^`]+`|\*\*(?:(?!\*\*).)+\*\*)/g);
   return (
     <>
       {parts.map((part, idx): ReactNode => {
@@ -55,23 +58,14 @@ function InlineText({ text }: { text: string }) {
   );
 }
 
-/** 需要占满整行的宽幅演示组件（表单方案、卡片双栏、工具栏、表格等） */
-const WIDE_SLUGS = new Set(["form", "button", "card", "toolbar", "table"]);
+/** 需要占满整行的宽幅演示组件（表单方案、卡片双栏、工具栏、表格、应用壳层等） */
+const WIDE_SLUGS = new Set(["form", "button", "card", "toolbar", "table", "app-shell"]);
 
-/** 介绍页可交互组件实时 Bento 画廊：筛选项与角标均由本库 SegmentedControl / Tag 自举 */
-function ComponentCatalog({ onNavigate }: { onNavigate: (slug: string) => void }) {
-  const [filter, setFilter] = useState<"all" | "form" | "glass" | "primitives">("all");
-  const list =
-    filter === "form"
-      ? FORM_PAGES
-      : filter === "glass"
-        ? GLASS_PAGES
-        : filter === "primitives"
-          ? PRIMITIVE_PAGES
-          : [...FORM_PAGES, ...GLASS_PAGES, ...PRIMITIVE_PAGES];
-
-  // 计算每个瓦片是否占满 2 列，同时保证最后一项不会孤立留白
-  const spans = list.map((item, idx) => idx === 0 || WIDE_SLUGS.has(item.slug));
+/** 计算 Bento 两列网格每张瓦片是否占满整行，保证每段末尾不会孤立留白 */
+function computeTileSpans(items: DocPage[], firstWide: boolean): boolean[] {
+  const spans = items.map(
+    (item, idx) => (firstWide && idx === 0) || WIDE_SLUGS.has(item.slug),
+  );
   let colOffset = 0;
   for (let i = 0; i < spans.length; i++) {
     if (spans[i]) {
@@ -86,6 +80,114 @@ function ComponentCatalog({ onNavigate }: { onNavigate: (slug: string) => void }
   if (colOffset === 1 && spans.length > 0) {
     spans[spans.length - 1] = true;
   }
+  return spans;
+}
+
+/** 渲染单段组件 Bento 网格 */
+function CatalogGrid({
+  items,
+  firstWide,
+  onNavigate,
+}: {
+  items: DocPage[];
+  firstWide: boolean;
+  onNavigate: (slug: string) => void;
+}) {
+  const spans = computeTileSpans(items, firstWide);
+  return (
+    <div className={styles.catalogGrid}>
+      {items.map((item, idx) => {
+        const demo = item.hero ? DEMOS[item.hero.id] : undefined;
+        const DemoComp = demo?.Component;
+        const backdrop = item.hero?.backdrop ?? "neutral";
+        const isWide = spans[idx];
+        const catMeta = higCategoryMeta(item.category);
+        const badgeLabel =
+          item.verb ??
+          (item.group === "primitives" && catMeta
+            ? catMeta.title
+            : (item.tag ?? "原子"));
+
+        return (
+          <article
+            key={item.slug}
+            className={cx(
+              styles.tile,
+              backdrop === "neutral" && styles.tileNeutral,
+              isWide && styles.tileWide,
+            )}
+          >
+            <div
+              className={styles.tileStage}
+              data-glass-live={backdrop === "orbs" ? "" : undefined}
+            >
+              {backdrop === "orbs" && (
+                <div className={styles.tileOrbs} aria-hidden="true">
+                  <ColorPillsBackdrop compact />
+                </div>
+              )}
+              {backdrop === "words" && (
+                <div className={styles.tileWords} aria-hidden="true">
+                  <span>LIQUID GLASS</span>
+                  <span>REFRACTION</span>
+                </div>
+              )}
+              <div className={styles.tileDemoWrap}>
+                {DemoComp ? <DemoComp /> : null}
+              </div>
+            </div>
+
+            <a
+              href={`/docs/${item.slug}`}
+              className={styles.tileFooter}
+              aria-label={`查看 ${item.title} 文档`}
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate(item.slug);
+              }}
+            >
+              <span className={styles.tileMeta}>
+                <span className={styles.tileTitleRow}>
+                  <span className={styles.tileTitle}>{item.title}</span>
+                  <Tag
+                    size="sm"
+                    tone={item.group === "glass" ? "brand" : "neutral"}
+                  >
+                    {badgeLabel}
+                  </Tag>
+                </span>
+                <span className={styles.tileDesc}>{item.signature}</span>
+              </span>
+              <span className={styles.tileArrow} aria-hidden="true">
+                <ArrowRight size={15} />
+              </span>
+            </a>
+          </article>
+        );
+      })}
+    </div>
+  );
+}
+
+/** 介绍页可交互组件实时 Bento 画廊：支持按层筛选 + 基础原子 Apple HIG 七大类分段筛选 */
+function ComponentCatalog({ onNavigate }: { onNavigate: (slug: string) => void }) {
+  const [filter, setFilter] = useState<"all" | "form" | "glass" | "primitives">("all");
+  const [higFilter, setHigFilter] = useState<"all" | HigCategory>("all");
+
+  const flatList =
+    filter === "form"
+      ? FORM_PAGES
+      : filter === "glass"
+        ? GLASS_PAGES
+        : [...FORM_PAGES, ...GLASS_PAGES, ...PRIMITIVE_PAGES];
+
+  const primitiveSections = HIG_CATEGORIES.map((cat) => ({
+    cat,
+    items: PRIMITIVE_PAGES.filter((p) => p.category === cat.id),
+  })).filter(
+    (sec) =>
+      sec.items.length > 0 && (higFilter === "all" || sec.cat.id === higFilter),
+  );
 
   return (
     <div className={styles.catalogWrap}>
@@ -111,71 +213,73 @@ function ComponentCatalog({ onNavigate }: { onNavigate: (slug: string) => void }
         />
       </div>
 
-      <div className={styles.catalogGrid}>
-        {list.map((item, idx) => {
-          const demo = item.hero ? DEMOS[item.hero.id] : undefined;
-          const DemoComp = demo?.Component;
-          const backdrop = item.hero?.backdrop ?? "neutral";
-          const isWide = spans[idx];
-
-          return (
-            <article
-              key={item.slug}
-              className={cx(
-                styles.tile,
-                backdrop === "neutral" && styles.tileNeutral,
-                isWide && styles.tileWide,
-              )}
-            >
-              <div
-                className={styles.tileStage}
-                data-glass-live={backdrop === "orbs" ? "" : undefined}
+      {filter === "primitives" && (
+        <div
+          className={styles.higFilterRow}
+          role="group"
+          aria-label="按 Apple HIG 分类筛选基础原子"
+        >
+          <button
+            type="button"
+            className={cx(
+              styles.higChip,
+              higFilter === "all" && styles.higChipActive,
+            )}
+            aria-pressed={higFilter === "all"}
+            onClick={() => setHigFilter("all")}
+          >
+            <span>全部分类</span>
+            <span className={styles.higChipCount}>{PRIMITIVE_PAGES.length}</span>
+          </button>
+          {HIG_CATEGORIES.map((cat) => {
+            const count = PRIMITIVE_PAGES.filter((p) => p.category === cat.id).length;
+            if (count === 0) return null;
+            const active = higFilter === cat.id;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                className={cx(styles.higChip, active && styles.higChipActive)}
+                aria-pressed={active}
+                onClick={() => setHigFilter(cat.id)}
               >
-                {backdrop === "orbs" && (
-                  <div className={styles.tileOrbs} aria-hidden="true">
-                    <ColorPillsBackdrop compact />
-                  </div>
-                )}
-                {backdrop === "words" && (
-                  <div className={styles.tileWords} aria-hidden="true">
-                    <span>LIQUID GLASS</span>
-                    <span>REFRACTION</span>
-                  </div>
-                )}
-                <div className={styles.tileDemoWrap}>
-                  {DemoComp ? <DemoComp /> : null}
+                <span>{cat.title}</span>
+                <span className={styles.higChipCount}>{count}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {filter === "primitives" ? (
+        <div className={styles.catalogSections}>
+          {primitiveSections.map(({ cat, items }) => (
+            <section key={cat.id} className={styles.catalogSection}>
+              <header className={styles.catalogSectionHead}>
+                <div className={styles.catalogSectionTitleRow}>
+                  <h3 className={styles.catalogSectionTitle}>{cat.title}</h3>
+                  <span className={styles.catalogSectionEn}>{cat.enTitle}</span>
+                  <Tag size="sm" tone="neutral">
+                    {items.length}
+                  </Tag>
                 </div>
-              </div>
-
-              <a
-                href={`/docs/${item.slug}`}
-                className={styles.tileFooter}
-                aria-label={`查看 ${item.title} 文档`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigate(item.slug);
-                }}
-              >
-                <span className={styles.tileMeta}>
-                  <span className={styles.tileTitleRow}>
-                    <span className={styles.tileTitle}>{item.title}</span>
-                    <Tag
-                      size="sm"
-                      tone={item.group === "glass" ? "brand" : "neutral"}
-                    >
-                      {item.verb ?? item.tag ?? "原子"}
-                    </Tag>
-                  </span>
-                  <span className={styles.tileDesc}>{item.signature}</span>
-                </span>
-                <span className={styles.tileArrow} aria-hidden="true">
-                  <ArrowRight size={15} />
-                </span>
-              </a>
-            </article>
-          );
-        })}
-      </div>
+                <p className={styles.catalogSectionDesc}>{cat.description}</p>
+              </header>
+              <CatalogGrid
+                items={items}
+                firstWide={false}
+                onNavigate={onNavigate}
+              />
+            </section>
+          ))}
+        </div>
+      ) : (
+        <CatalogGrid
+          items={flatList}
+          firstWide={true}
+          onNavigate={onNavigate}
+        />
+      )}
     </div>
   );
 }
@@ -332,13 +436,16 @@ export type DocPageViewProps = {
 /** 渲染单篇文档正文（头部元数据、Hero 预览、结构化块与页底翻页，全量由本库原语自举） */
 export function DocPageView({ page, onNavigate }: DocPageViewProps) {
   const { prev, next } = adjacentPages(page.slug);
+  const catMeta = higCategoryMeta(page.category);
   const groupText =
     page.group === "form"
       ? "B 端表单方案"
       : page.group === "glass"
         ? "液态玻璃原子"
         : page.group === "primitives"
-          ? "基础无玻璃原子"
+          ? catMeta
+            ? `基础无玻璃原子 · ${catMeta.title}`
+            : "基础无玻璃原子"
           : "指南";
 
   const handleCopyMarkdown = async () => {
@@ -383,7 +490,11 @@ export function DocPageView({ page, onNavigate }: DocPageViewProps) {
         <Heading as="h1" size="display">
           {page.title}
         </Heading>
-        {page.signature && <p className={styles.signature}>{page.signature}</p>}
+        {page.signature && (
+          <p className={styles.signature}>
+            <InlineText text={page.signature} />
+          </p>
+        )}
         <p className={styles.description}>
           <InlineText text={page.description} />
         </p>

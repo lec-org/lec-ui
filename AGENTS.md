@@ -1,5 +1,9 @@
 # @lec-space/ui 架构与 Apple HIG / Liquid Glass 设计开发规范
 
+> **受众分流提示**：
+> - **如果你是在业务项目中使用 `@lec-space/ui` 构建页面**（消费侧 AI）：请勿通读本文件，直接加载随包提供的消费侧 Skill [skills/lec-ui/SKILL.md](skills/lec-ui/SKILL.md)（完整子路径速查见 [skills/lec-ui/REFERENCE.md](skills/lec-ui/REFERENCE.md)），并结合包根目录 [llms.txt](llms.txt) 检索全部 97 篇组件入口。
+> - **如果你正在修改、扩展或验收 `@lec-space/ui` 自身源码**（维护侧 AI）：请严格遵守下文全部规范与 `.agents/skills/` 仓库级三件套 Skill。
+
 本包是 LEC 平台统一 UI 原子组件库，完整遵循 **Apple HIG（Human Interface Guidelines · macOS 基准）** 的**「基础 Foundations」（18 项）**、**「模式 Patterns」（25 项）**以及官方 **《Adopting Liquid Glass》采用指南（含 HIG Materials & Applying Liquid Glass to Custom Views）**：
 - **液态玻璃壳层 `@lec-space/ui/glass`**（`src/glass/`）：共享全页唯一原生 WebGL2 光学引擎的焦点交互与导航壳层。
 - **基础无玻璃原语 `@lec-space/ui/primitives`**（`src/primitives/`）：零 WebGL、纯 `*.module.scss` + `@ui-sdk/react` 的内容区与表单原子。
@@ -7,7 +11,11 @@
 - **表单方案 `@lec-space/ui/form`**（`src/form/`）：基于 `@tanstack/react-form` 的受控表单与字段桥接。
 
 > **铁律：今后无论是新增、修改还是重构任何组件（不论液态玻璃、无玻璃基础原语还是表单方案），都必须严格遵守本规范，同等保证交互手感、液态玻璃分层克制、视觉表现、深色模式、键盘可达性、交互模式合规与无障碍降级。**
-> 配套仓库级 Skill 位于 [.agents/skills/apple-hig-design/SKILL.md](.agents/skills/apple-hig-design/SKILL.md)（完整 18+25 项映射、Adopting Liquid Glass 全量工程规范、参数公式与踩坑手册见 [REFERENCE.md](.agents/skills/apple-hig-design/REFERENCE.md)）。
+>
+> **仓库级三件套 Skill 协同契约（缺一不可）**：
+> 1. **规范底座（What）**：[.agents/skills/apple-hig-design/SKILL.md](.agents/skills/apple-hig-design/SKILL.md)（完整 18+25 项映射、Adopting Liquid Glass 工程细则、物理公式与踩坑手册见 [REFERENCE.md](.agents/skills/apple-hig-design/REFERENCE.md)）。
+> 2. **开发 / 更新工作流（Build）**：[.agents/skills/ui-component-author/SKILL.md](.agents/skills/ui-component-author/SKILL.md)——**新增、修改或重构任何组件前必须先加载**，固化层级决策、`@ui-sdk` 内核与本库原语复用、样式编码红线与全链路文档注册。
+> 3. **UI 与交互验收工作流（Audit）**：[.agents/skills/ui-component-audit/SKILL.md](.agents/skills/ui-component-audit/SKILL.md)——**交付前必须执行**，涵盖静态红线脚本（`audit-component.mjs`）、构建与体积门禁，以及**真实浏览器浅/深色/交互态截图 + 主 Agent 亲自逐张肉眼审图**，绝不允许仅凭“功能跑通 / 无控制台报错”放行。
 
 ---
 
@@ -142,4 +150,4 @@
 - **受控三件套**：`value / defaultValue / onValueChange`、`open / defaultOpen / onOpenChange`、`checked / defaultChecked / onCheckedChange`。
 - **统一状态属性**：`data-open`、`data-pending`、`data-disabled`、`data-invalid`、`data-highlighted`、`data-glass-tone="light|dark"`，禁用 `data-state`。
 - **文档站自举（Dogfooding）**：`docs/` 自身导航、切换、卡片、提示与 Toast 优先用本库组件自举；动态舞台使用克制的双向滑动胶囊色块（`ColorPillsBackdrop`）+ `data-glass-live`。
-- **交付前必跑**：同步更新 `package.json` exports、`vite.config.ts`、`size-budget.json` 与 `docs/`，并通过 `pnpm typecheck`、`pnpm build`（全量体积门禁）与 `pnpm docs:build`（同步刷新 `llms.txt` / `llms-full.txt`）；UI/样式/动效修改须在真实浏览器完成深浅色截图验收。
+- **交付前必跑**：同步更新 `package.json` exports、`vite.config.ts`、`size-budget.json` 与 `docs/`，并严格执行 [.agents/skills/ui-component-audit/SKILL.md](.agents/skills/ui-component-audit/SKILL.md) 四道闸门：静态红线脚本、全量 `pnpm typecheck` / `pnpm build` / `pnpm docs:build`（同步刷新 `llms.txt` / `llms-full.txt`）、真实浏览器浅/深色/交互态截图并**由主 Agent 亲自逐张审图**，任何 P0/P1 视觉与交互缺陷修复后须二次截图复验。

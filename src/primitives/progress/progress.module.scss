@@ -163,6 +163,47 @@
     font-variant-numeric: tabular-nums;
     line-height: 1;
   }
+
+  /* ===== 局部非阻断加载遮罩（LoadingOverlay） ===== */
+  .loadingOverlay {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: color-mix(in srgb, var(--lg-surface) 88%, transparent);
+    color: var(--lg-fg);
+    font-family: var(--lg-font-sans);
+
+    @media (prefers-reduced-transparency: reduce) {
+      background: var(--lg-surface);
+    }
+  }
+
+  .loadingOverlayInheritRadius {
+    border-radius: inherit;
+  }
+
+  .loadingOverlayInner {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 18px;
+    border: 1px solid var(--lg-border);
+    border-radius: var(--lg-radius-sm);
+    background: color-mix(in srgb, var(--lg-surface-elevated, var(--lg-surface)) 94%, transparent);
+    box-shadow: 0 4px 16px rgb(0 0 0 / 0.08);
+    color: var(--lg-brand);
+  }
+
+  .loadingOverlayLabel {
+    color: var(--lg-fg);
+    font-size: var(--lg-text-caption);
+    font-weight: 500;
+    line-height: 1.4;
+  }
 }
 
 @keyframes lg-progress-sweep {

@@ -126,3 +126,67 @@ export type KbdProps = ComponentPropsWithoutRef<"kbd">;
 export function Kbd({ className, ...rest }: KbdProps) {
   return <kbd {...rest} className={cx(styles.kbd, className)} />;
 }
+
+/** 链接语义色调 */
+export type LinkTone = "brand" | "default" | "muted" | "danger";
+
+/** 链接下划线策略 */
+export type LinkUnderline = "hover" | "always" | "never";
+
+export type LinkProps = ComponentPropsWithoutRef<"a"> & {
+  /** 语义色彩，默认 brand */
+  tone?: LinkTone;
+  /** 下划线显示时机，默认 hover */
+  underline?: LinkUnderline;
+  /** 是否为外部链接（自动补齐 target="_blank" 与 rel="noopener noreferrer"） */
+  external?: boolean;
+};
+
+const LINK_TONE_CLASS: Record<LinkTone, string> = {
+  brand: styles.linkBrand,
+  default: styles.linkDefault,
+  muted: styles.linkMuted,
+  danger: styles.linkDanger,
+};
+
+const LINK_UNDERLINE_CLASS: Record<LinkUnderline, string> = {
+  hover: styles.linkUnderlineHover,
+  always: styles.linkUnderlineAlways,
+  never: styles.linkUnderlineNever,
+};
+
+/** Apple HIG 排版链接原子（语义 `<a>`，内置焦点环、下划线策略与外链安全属性） */
+export function Link({
+  tone = "brand",
+  underline = "hover",
+  external = false,
+  target,
+  rel,
+  className,
+  ...rest
+}: LinkProps) {
+  return (
+    <a
+      {...rest}
+      target={target ?? (external ? "_blank" : undefined)}
+      rel={rel ?? (external ? "noopener noreferrer" : undefined)}
+      className={cx(
+        styles.link,
+        LINK_TONE_CLASS[tone],
+        LINK_UNDERLINE_CLASS[underline],
+        className,
+      )}
+    />
+  );
+}
+
+/** `Link` 的语义别名（方便从 Mantine `Anchor` 平滑迁移） */
+export const Anchor = Link;
+export type AnchorProps = LinkProps;
+
+export type VisuallyHiddenProps = ComponentPropsWithoutRef<"span">;
+
+/** 无障碍读屏隐藏原语：视觉上不可见，但对屏幕阅读器保持完整可读 */
+export function VisuallyHidden({ className, ...rest }: VisuallyHiddenProps) {
+  return <span {...rest} className={cx(styles.visuallyHidden, className)} />;
+}

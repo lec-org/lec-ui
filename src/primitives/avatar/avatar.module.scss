@@ -62,4 +62,72 @@
     letter-spacing: 0.02em;
     text-transform: uppercase;
   }
+
+  /* ===== 堆叠头像组（协作者 / 版本贡献者 / 活动参与人） ===== */
+  .group {
+    display: inline-flex;
+    align-items: center;
+    isolation: isolate;
+
+    > * {
+      position: relative;
+      transition: transform 160ms var(--lg-ease-out);
+
+      &:not(:first-child) {
+        margin-inline-start: var(--lg-avatar-overlap, -8px);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        &:hover {
+          z-index: 2;
+          transform: translateY(-2px);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+        transform: none !important;
+      }
+    }
+
+    .avatar,
+    .overflow {
+      box-shadow:
+        0 0 0 2px var(--lg-avatar-ring, var(--lg-surface)),
+        inset 0 0 0 1px var(--lg-border);
+    }
+  }
+
+  .groupSm {
+    --lg-avatar-overlap: -5px;
+  }
+
+  .groupMd {
+    --lg-avatar-overlap: -6px;
+  }
+
+  .groupLg {
+    --lg-avatar-overlap: -8px;
+  }
+
+  .groupXl {
+    --lg-avatar-overlap: -10px;
+  }
+
+  .overflow {
+    position: relative;
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    box-sizing: border-box;
+    width: var(--lg-avatar-size, 36px);
+    height: var(--lg-avatar-size, 36px);
+    border-radius: var(--lg-radius-pill);
+    background: var(--lg-muted);
+    color: var(--lg-fg-muted);
+    font-family: var(--lg-font-sans);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    user-select: none;
+  }
 }

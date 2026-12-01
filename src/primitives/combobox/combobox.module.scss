@@ -120,6 +120,8 @@
 
   /* 浮层选项面板（Top-Layer Popover · 锚定触发边沿定向浮现与回退） */
   .content {
+    @include mixins.thin-scrollbar;
+
     position: fixed;
     inset: auto;
     box-sizing: border-box;
@@ -170,12 +172,14 @@
     display: flex;
     flex-direction: column;
     gap: 1px;
+    outline: none;
   }
 
   .item {
     display: flex;
     align-items: center;
     gap: 8px;
+    box-sizing: border-box;
     min-height: 30px;
     padding: 5px 8px;
     border-radius: var(--lg-radius-xs);
@@ -184,6 +188,7 @@
     line-height: 1.35;
     cursor: pointer;
     user-select: none;
+    outline: none;
     transition:
       background-color 110ms var(--lg-ease-out),
       scale 100ms var(--lg-ease-out);
@@ -235,7 +240,7 @@
     justify-content: center;
     width: 16px;
     height: 16px;
-    margin-left: auto;
+    margin-inline-start: auto;
     color: var(--lg-brand);
     transition:
       opacity 150ms var(--lg-ease-out),

@@ -1,7 +1,15 @@
 export {
   Button,
+  ButtonGroup,
+  CloseButton,
+  IconButton,
+  type ButtonGroupOrientation,
+  type ButtonGroupProps,
   type ButtonProps,
   type ButtonShape,
   type ButtonSize,
   type ButtonVariant,
+  type CloseButtonProps,
+  type IconButtonProps,
+  type IconButtonSize,
 } from "./button";

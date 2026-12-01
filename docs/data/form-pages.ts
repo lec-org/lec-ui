@@ -5,7 +5,7 @@ export const FORM_PAGES: DocPage[] = [
   {
     slug: "form",
     group: "form",
-    title: "B 端表单方案 Form",
+    title: "Form B 端表单方案",
     exportName: "useForm / Form / SchemaForm",
     subpath: "form",
     tag: "TanStack Form",

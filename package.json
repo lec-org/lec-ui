@@ -54,10 +54,12 @@
     "./radio": "./src/primitives/radio/index.ts",
     "./segmented-control": "./src/primitives/segmented-control/index.ts",
     "./stepper": "./src/primitives/stepper/index.ts",
+    "./steps": "./src/primitives/steps/index.ts",
     "./group-box": "./src/primitives/group-box/index.ts",
     "./alert": "./src/primitives/alert/index.ts",
     "./plain-card": "./src/primitives/card/index.ts",
     "./tag": "./src/primitives/tag/index.ts",
+    "./tags-input": "./src/primitives/tags-input/index.ts",
     "./callout": "./src/primitives/callout/index.ts",
     "./empty": "./src/primitives/empty/index.ts",
     "./combobox": "./src/primitives/combobox/index.ts",
@@ -71,11 +73,14 @@
     "./number-input": "./src/primitives/number-input/index.ts",
     "./password-input": "./src/primitives/password-input/index.ts",
     "./date-picker": "./src/primitives/date-picker/index.ts",
+    "./calendar": "./src/primitives/calendar/index.ts",
     "./file-input": "./src/primitives/file-input/index.ts",
     "./skeleton": "./src/primitives/skeleton/index.ts",
     "./accordion": "./src/primitives/accordion/index.ts",
+    "./collapse": "./src/primitives/collapse/index.ts",
     "./plain-dropdown-menu": "./src/primitives/dropdown-menu/index.ts",
     "./context-menu": "./src/primitives/context-menu/index.ts",
+    "./copy-button": "./src/primitives/copy-button/index.ts",
     "./command-palette": "./src/primitives/command-palette/index.ts",
     "./plain-popover": "./src/primitives/popover/index.ts",
     "./breadcrumb": "./src/primitives/breadcrumb/index.ts",
@@ -96,7 +101,13 @@
     "./hover-card": "./src/primitives/hover-card/index.ts",
     "./menubar": "./src/primitives/menubar/index.ts",
     "./action-sheet": "./src/primitives/action-sheet/index.ts",
-    "./form": "./src/form/index.ts"
+    "./descriptions": "./src/primitives/descriptions/index.ts",
+    "./multi-select": "./src/primitives/multi-select/index.ts",
+    "./provider": "./src/primitives/provider/index.ts",
+    "./layout": "./src/primitives/layout/index.ts",
+    "./app-shell": "./src/primitives/app-shell/index.ts",
+    "./form": "./src/form/index.ts",
+    "./llms.txt": "./llms.txt"
   },
   "publishConfig": {
     "access": "public",
@@ -268,6 +279,10 @@
         "types": "./dist/types/primitives/stepper/index.d.ts",
         "import": "./dist/primitives/stepper/index.js"
       },
+      "./steps": {
+        "types": "./dist/types/primitives/steps/index.d.ts",
+        "import": "./dist/primitives/steps/index.js"
+      },
       "./group-box": {
         "types": "./dist/types/primitives/group-box/index.d.ts",
         "import": "./dist/primitives/group-box/index.js"
@@ -283,6 +298,10 @@
       "./tag": {
         "types": "./dist/types/primitives/tag/index.d.ts",
         "import": "./dist/primitives/tag/index.js"
+      },
+      "./tags-input": {
+        "types": "./dist/types/primitives/tags-input/index.d.ts",
+        "import": "./dist/primitives/tags-input/index.js"
       },
       "./callout": {
         "types": "./dist/types/primitives/callout/index.d.ts",
@@ -336,6 +355,10 @@
         "types": "./dist/types/primitives/date-picker/index.d.ts",
         "import": "./dist/primitives/date-picker/index.js"
       },
+      "./calendar": {
+        "types": "./dist/types/primitives/calendar/index.d.ts",
+        "import": "./dist/primitives/calendar/index.js"
+      },
       "./file-input": {
         "types": "./dist/types/primitives/file-input/index.d.ts",
         "import": "./dist/primitives/file-input/index.js"
@@ -348,6 +371,10 @@
         "types": "./dist/types/primitives/accordion/index.d.ts",
         "import": "./dist/primitives/accordion/index.js"
       },
+      "./collapse": {
+        "types": "./dist/types/primitives/collapse/index.d.ts",
+        "import": "./dist/primitives/collapse/index.js"
+      },
       "./plain-dropdown-menu": {
         "types": "./dist/types/primitives/dropdown-menu/index.d.ts",
         "import": "./dist/primitives/dropdown-menu/index.js"
@@ -355,6 +382,10 @@
       "./context-menu": {
         "types": "./dist/types/primitives/context-menu/index.d.ts",
         "import": "./dist/primitives/context-menu/index.js"
+      },
+      "./copy-button": {
+        "types": "./dist/types/primitives/copy-button/index.d.ts",
+        "import": "./dist/primitives/copy-button/index.js"
       },
       "./command-palette": {
         "types": "./dist/types/primitives/command-palette/index.d.ts",
@@ -436,14 +467,37 @@
         "types": "./dist/types/primitives/action-sheet/index.d.ts",
         "import": "./dist/primitives/action-sheet/index.js"
       },
+      "./descriptions": {
+        "types": "./dist/types/primitives/descriptions/index.d.ts",
+        "import": "./dist/primitives/descriptions/index.js"
+      },
+      "./multi-select": {
+        "types": "./dist/types/primitives/multi-select/index.d.ts",
+        "import": "./dist/primitives/multi-select/index.js"
+      },
+      "./provider": {
+        "types": "./dist/types/primitives/provider/index.d.ts",
+        "import": "./dist/primitives/provider/index.js"
+      },
+      "./layout": {
+        "types": "./dist/types/primitives/layout/index.d.ts",
+        "import": "./dist/primitives/layout/index.js"
+      },
+      "./app-shell": {
+        "types": "./dist/types/primitives/app-shell/index.d.ts",
+        "import": "./dist/primitives/app-shell/index.js"
+      },
       "./form": {
         "types": "./dist/types/form/index.d.ts",
         "import": "./dist/form/index.js"
-      }
+      },
+      "./llms.txt": "./llms.txt"
     }
   },
   "files": [
     "dist",
+    "skills",
+    "llms.txt",
     "AGENTS.md",
     "LICENSE",
     "README.md"
@@ -467,7 +521,7 @@
     "docs:build": "node scripts/generate-llms.mjs && vite build --config vite.docs.config.ts",
     "typecheck": "tsc --noEmit",
     "build": "vite build && tsc -p tsconfig.build.json && node scripts/check-size.mjs",
-    "prepack": "pnpm build",
+    "prepack": "pnpm docs:llms && pnpm build",
     "check:size": "node scripts/check-size.mjs"
   },
   "dependencies": {

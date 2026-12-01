@@ -318,6 +318,15 @@ export const FileIcon = /*#__PURE__*/ createIcon(
   </>,
 );
 
+/** 复制图标（双页叠放，SF Symbols 光学对齐） */
+export const CopyIcon = /*#__PURE__*/ createIcon(
+  "CopyIcon",
+  <>
+    <rect x="9" y="9" width="11" height="11" rx="2.25" />
+    <path d="M6 15H5.75A1.75 1.75 0 0 1 4 13.25V5.75A1.75 1.75 0 0 1 5.75 4h7.5A1.75 1.75 0 0 1 15 5.75V6" />
+  </>,
+);
+
 /** 播放键（实心，遵循 Apple HIG RTL 规范：保持正向不翻转） */
 export const PlayIcon = /*#__PURE__*/ createIcon(
   "PlayIcon",

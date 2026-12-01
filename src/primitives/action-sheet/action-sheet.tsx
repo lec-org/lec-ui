@@ -7,8 +7,9 @@ import {
   DrawerTitle as SdkDrawerTitle,
   DrawerTrigger as SdkDrawerTrigger,
 } from "@ui-sdk/react/drawer";
-import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import { useEffect, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { cx, mergeClassName } from "../../utils/cx";
+import { useOverlayRegistration } from "../provider";
 import styles from "./action-sheet.module.scss";
 
 export type ActionSheetProps = Omit<
@@ -19,10 +20,39 @@ export type ActionSheetProps = Omit<
 /**
  * Apple HIG 呈现 · 操作表（Action Sheet，基于 @ui-sdk/react/drawer，零 WebGL）。
  * 经典双卡结构：上方圆角操作组（标题/说明 + 发丝线分隔大热区选项 + 危险项语义红）+ 下方独立加粗「取消」卡；
- * 原生 Top Layer 叠层，支持向下拖拽手势、Esc 退出与完整焦点回还。
+ * 原生 Top Layer 叠层，支持向下拖拽手势、Esc 退出与完整焦点回还，打开时自动向 UIProvider 注册浮层活跃数。
  */
-export function ActionSheet(props: ActionSheetProps) {
-  return <SdkDrawer {...props} side="bottom" />;
+export function ActionSheet({
+  open,
+  defaultOpen,
+  onOpenChange,
+  onOpenChangeComplete,
+  ...rest
+}: ActionSheetProps) {
+  const [overlayActive, setOverlayActive] = useState(
+    Boolean(open ?? defaultOpen),
+  );
+  useEffect(() => {
+    if (open) setOverlayActive(true);
+  }, [open]);
+  useOverlayRegistration(Boolean(open || overlayActive));
+
+  return (
+    <SdkDrawer
+      {...rest}
+      side="bottom"
+      open={open}
+      defaultOpen={defaultOpen}
+      onOpenChange={(next, details) => {
+        if (next) setOverlayActive(true);
+        onOpenChange?.(next, details);
+      }}
+      onOpenChangeComplete={(next) => {
+        if (!next) setOverlayActive(false);
+        onOpenChangeComplete?.(next);
+      }}
+    />
+  );
 }
 
 export type ActionSheetTriggerProps = ComponentPropsWithoutRef<

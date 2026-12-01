@@ -197,6 +197,118 @@
   }
 }
 
+/* Apple HIG 七大分类胶囊筛选条 */
+.higFilterRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.higChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 11px;
+  border: 1px solid var(--lg-border);
+  border-radius: var(--lg-radius-pill);
+  background: var(--lg-surface);
+  color: var(--lg-fg-muted);
+  font-family: var(--lg-font-sans);
+  font-size: var(--lg-text-caption);
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    background-color 140ms var(--lg-ease-out),
+    border-color 140ms var(--lg-ease-out),
+    color 140ms var(--lg-ease-out);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      border-color: var(--lg-border-strong);
+      background: var(--lg-well);
+      color: var(--lg-fg);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--lg-ring);
+    outline-offset: 1px;
+  }
+}
+
+.higChipActive {
+  border-color: color-mix(in srgb, var(--lg-brand) 42%, transparent);
+  background: color-mix(in srgb, var(--lg-brand) 12%, var(--lg-surface));
+  color: var(--lg-brand);
+  font-weight: 600;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      border-color: color-mix(in srgb, var(--lg-brand) 52%, transparent);
+      background: color-mix(in srgb, var(--lg-brand) 16%, var(--lg-surface));
+      color: var(--lg-brand);
+    }
+  }
+}
+
+.higChipCount {
+  opacity: 0.72;
+  font-variant-numeric: tabular-nums;
+}
+
+.catalogSections {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.catalogSection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.catalogSectionHead {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--lg-border);
+}
+
+.catalogSectionTitleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.catalogSectionTitle {
+  margin: 0;
+  color: var(--lg-fg);
+  font-family: var(--lg-font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.catalogSectionEn {
+  color: var(--lg-fg-faint);
+  font-size: var(--lg-text-caption);
+  font-weight: 500;
+}
+
+.catalogSectionDesc {
+  margin: 0;
+  color: var(--lg-fg-muted);
+  font-size: var(--lg-text-caption);
+  line-height: 1.5;
+}
+
 .catalogGrid {
   display: grid;
   grid-template-columns: 1fr;

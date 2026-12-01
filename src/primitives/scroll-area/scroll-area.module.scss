@@ -9,6 +9,13 @@
     font-family: var(--lg-font-sans);
   }
 
+  .autosize {
+    display: flex;
+    flex-direction: column;
+    max-height: var(--lg-scroll-max-h, none);
+    max-width: var(--lg-scroll-max-w, none);
+  }
+
   .bordered {
     border: 1px solid var(--lg-border);
     border-radius: var(--lg-radius-md);
@@ -32,6 +39,12 @@
       outline: var(--lg-ring-width, 2px) solid var(--lg-ring, #2788f5);
       outline-offset: -2px;
     }
+  }
+
+  .viewportAutosize {
+    height: auto;
+    max-height: var(--lg-scroll-max-h, none);
+    max-width: var(--lg-scroll-max-w, none);
   }
 
   /* 可选 macOS Scroll Edge 滚动边缘柔化遮罩（通过 --lg-mask-dir 自动镜像 RTL） */

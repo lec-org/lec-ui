@@ -191,7 +191,10 @@
 
   /* 列表容器：外层 16px - 内距 6px = 内部选项 10px 同心圆角 */
   .list {
+    @include mixins.thin-scrollbar;
+
     flex: 1 1 auto;
+    box-sizing: border-box;
     min-height: 0;
     max-height: 360px;
     padding: 6px;

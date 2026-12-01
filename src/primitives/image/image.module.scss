@@ -274,6 +274,166 @@
     }
   }
 
+  /* ===== 轻量 Top Layer 图片预览灯箱 ===== */
+  .framePreviewable {
+    cursor: zoom-in;
+  }
+
+  .previewTrigger {
+    @include mixins.focus-ring;
+
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--lg-brand-fg);
+    cursor: zoom-in;
+    opacity: 0;
+    transition:
+      opacity 160ms var(--lg-ease-out),
+      background-color 160ms var(--lg-ease-out);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        opacity: 1;
+        background: rgb(0 0 0 / 0.28);
+      }
+    }
+
+    &:focus-visible {
+      opacity: 1;
+      background: rgb(0 0 0 / 0.28);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  .previewHint {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: var(--lg-radius-pill);
+    background: rgb(0 0 0 / 0.62);
+    color: var(--lg-brand-fg);
+    font-family: var(--lg-font-sans);
+    font-size: var(--lg-text-caption);
+    font-weight: 500;
+  }
+
+  .previewDialog {
+    box-sizing: border-box;
+    width: min(92vw, 960px);
+    max-width: 92vw;
+    max-height: 90dvh;
+    padding: 0;
+    border: 1px solid var(--lg-border-strong);
+    border-radius: var(--lg-radius-lg);
+    background: var(--lg-surface-elevated);
+    color: var(--lg-fg);
+    box-shadow: 0 24px 64px rgb(0 0 0 / 0.36);
+    overflow: hidden;
+
+    &::backdrop {
+      background: rgb(0 0 0 / 0.72);
+    }
+  }
+
+  .previewStage {
+    display: flex;
+    flex-direction: column;
+    max-height: 90dvh;
+  }
+
+  .previewToolbar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--lg-border);
+  }
+
+  .previewBtn,
+  .previewCloseBtn {
+    @include mixins.focus-ring;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 30px;
+    border: 1px solid var(--lg-border-strong);
+    border-radius: var(--lg-radius-sm);
+    background: var(--lg-surface);
+    color: var(--lg-fg);
+    font-family: var(--lg-font-sans);
+    font-size: var(--lg-text-caption);
+    font-weight: 500;
+    cursor: pointer;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: var(--lg-well);
+      }
+    }
+  }
+
+  .previewBtn {
+    padding: 0 10px;
+  }
+
+  .previewCloseBtn {
+    width: 30px;
+    padding: 0;
+  }
+
+  .previewMediaWrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: auto;
+    padding: 16px;
+    max-height: calc(90dvh - 104px);
+    background: var(--lg-muted);
+    @include mixins.thin-scrollbar;
+  }
+
+  .previewImg {
+    display: block;
+    max-width: 100%;
+    max-height: calc(90dvh - 140px);
+    object-fit: contain;
+    border-radius: var(--lg-radius-sm);
+    cursor: zoom-in;
+    transition: transform 200ms var(--lg-ease-out);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  .previewImgZoomed {
+    transform: scale(1.6);
+    transform-origin: center;
+    cursor: zoom-out;
+  }
+
+  .previewCaption {
+    margin: 0;
+    padding: 10px 14px;
+    border-top: 1px solid var(--lg-border);
+    color: var(--lg-fg-muted);
+    font-family: var(--lg-font-sans);
+    font-size: var(--lg-text-caption);
+    text-align: center;
+  }
+
   @media (prefers-contrast: more) {
     .frame,
     .cropperViewport,

@@ -70,7 +70,7 @@
     font-family: inherit;
     font-size: var(--lg-text-ui);
     font-variant-numeric: tabular-nums;
-    text-align: right;
+    text-align: end;
     outline: none;
 
     &:disabled {
@@ -84,12 +84,12 @@
     display: flex;
     flex-direction: column;
     width: 20px;
-    border-left: 1px solid var(--lg-border);
+    border-inline-start: 1px solid var(--lg-border);
     background: color-mix(in srgb, var(--lg-muted) 48%, var(--lg-surface));
   }
 
   .standaloneArrows {
-    border-left: 0;
+    border-inline-start: 0;
     border: 1px solid var(--lg-border-strong);
     border-radius: var(--lg-radius-sm);
     width: 22px;

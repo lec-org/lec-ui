@@ -1,0 +1,268 @@
+@use "../../styles/mixins" as mixins;
+
+@layer lg.components {
+  /* ===== Apple HIG 布局和组织 · AppShell 四栏应用壳层（零 WebGL） ===== */
+  .shell {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--lg-bg);
+    color: var(--lg-fg);
+    font-family: var(--lg-font-sans);
+
+    &[data-resizing] {
+      user-select: none;
+      cursor: col-resize;
+
+      .navbar,
+      .aside {
+        transition: none;
+      }
+    }
+  }
+
+  .embedded {
+    height: 100%;
+    border: 1px solid var(--lg-border);
+    border-radius: var(--lg-radius-md);
+  }
+
+  .header {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex: 0 0 auto;
+    height: var(--lg-shell-header-h, 52px);
+    padding-inline: 14px;
+    border-bottom: 1px solid var(--lg-border);
+    background: var(--lg-surface);
+    z-index: 4;
+  }
+
+  .body {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .navbar {
+    position: relative;
+    box-sizing: border-box;
+    flex: 0 0 var(--lg-shell-navbar-w, 240px);
+    width: var(--lg-shell-navbar-w, 240px);
+    min-height: 0;
+    border-inline-end: 1px solid var(--lg-border);
+    background: var(--lg-surface);
+    transition:
+      flex-basis 200ms var(--lg-ease-out),
+      width 200ms var(--lg-ease-out),
+      opacity 160ms var(--lg-ease-out);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  .navbarCollapsed {
+    flex-basis: 0;
+    width: 0;
+    overflow: hidden;
+    border-inline-end-color: transparent;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .navbarScroll {
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 12px;
+    @include mixins.thin-scrollbar;
+  }
+
+  /* 1px 发丝边界 + 9px 隐形拖拽热区 */
+  .resizeHandle {
+    @include mixins.focus-ring;
+
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: -4px;
+    z-index: 6;
+    width: 9px;
+    cursor: col-resize;
+    touch-action: none;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 4px;
+      width: 2px;
+      border-radius: var(--lg-radius-pill);
+      background: transparent;
+      transition: background-color 140ms var(--lg-ease-out);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover::after {
+        background: var(--lg-brand);
+      }
+    }
+
+    &:focus-visible::after {
+      background: var(--lg-brand);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &::after {
+        transition: none;
+      }
+    }
+  }
+
+  .main {
+    box-sizing: border-box;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--lg-bg);
+    @include mixins.thin-scrollbar;
+  }
+
+  .pad_none {
+    padding: 0;
+  }
+
+  .pad_sm {
+    padding: 12px;
+  }
+
+  .pad_md {
+    padding: 20px;
+  }
+
+  .pad_lg {
+    padding: 28px;
+  }
+
+  .aside {
+    box-sizing: border-box;
+    flex: 0 0 var(--lg-shell-aside-w, 264px);
+    width: var(--lg-shell-aside-w, 264px);
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 14px;
+    border-inline-start: 1px solid var(--lg-border);
+    background: var(--lg-surface);
+    @include mixins.thin-scrollbar;
+    transition:
+      flex-basis 200ms var(--lg-ease-out),
+      width 200ms var(--lg-ease-out),
+      padding 200ms var(--lg-ease-out),
+      opacity 160ms var(--lg-ease-out);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  .asideCollapsed {
+    flex-basis: 0;
+    width: 0;
+    padding-inline: 0;
+    overflow: hidden;
+    border-inline-start-color: transparent;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .footer {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex: 0 0 auto;
+    min-height: 34px;
+    padding: 6px 14px;
+    border-top: 1px solid var(--lg-border);
+    background: var(--lg-surface);
+    color: var(--lg-fg-muted);
+    font-size: var(--lg-text-caption);
+  }
+
+  .mobileBackdrop {
+    display: none;
+  }
+
+  /* 窄屏（<768px）：左侧导航栏自动转为滑出抽屉，右栏折叠以保证主内容可读宽度 */
+  @media (max-width: 767px) {
+    .navbar {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      z-index: 20;
+      width: min(82%, var(--lg-shell-navbar-w, 260px));
+      flex-basis: auto;
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-100%);
+      box-shadow: 0 12px 32px rgb(0 0 0 / 0.24);
+      transition: transform 220ms var(--lg-ease-out);
+
+      :dir(rtl) & {
+        transform: translateX(100%);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
+    }
+
+    .navbarMobileOpen {
+      transform: translateX(0);
+    }
+
+    .resizeHandle {
+      display: none;
+    }
+
+    .aside {
+      display: none;
+    }
+
+    .mobileBackdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 15;
+      display: block;
+      background: rgb(0 0 0 / 0.42);
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    .embedded,
+    .header,
+    .navbar,
+    .aside,
+    .footer {
+      border-color: var(--lg-border-strong);
+    }
+  }
+}

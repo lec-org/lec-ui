@@ -2,6 +2,8 @@ import {
   FlipHorizontalIcon as BaseFlipHorizontalIcon,
   ImageOffIcon,
   RotateCwIcon as BaseRotateCwIcon,
+  SearchIcon,
+  XIcon,
 } from "../../icons";
 import {
   ImageCropper as SdkImageCropper,
@@ -18,11 +20,13 @@ import {
   type ComponentPropsWithoutRef,
   type CSSProperties,
   type ReactNode,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
 } from "react";
 import { cx, mergeClassName } from "../../utils/cx";
+import { useOverlayRegistration } from "../provider";
 import styles from "./image.module.scss";
 
 /** 图片容器圆角档位 */
@@ -43,13 +47,17 @@ export interface ImageProps
   fallback?: ReactNode;
   /** 可选图注文字（使用语义 `<figcaption>`） */
   caption?: ReactNode;
+  /** 是否开启点击放大轻灯箱预览（基于原生 Top Layer `<dialog>`，零外部依赖） */
+  preview?: boolean;
+  /** 可选高清预览图地址（缺省直接复用 src） */
+  previewSrc?: string;
   /** 外层容器自定义类名 */
   wrapperClassName?: string;
 }
 
 /**
  * Apple HIG 内容展示 · 图片视图（Image View，零 WebGL）。
- * 支持显式 `aspectRatio` 杜绝布局抖动、加载中骨架平滑渐显与加载失败优雅兜底。
+ * 支持显式 `aspectRatio` 杜绝布局抖动、加载中骨架平滑渐显、加载失败优雅兜底与可选轻量 Top Layer 放大预览。
  */
 export function Image({
   src,
@@ -59,6 +67,8 @@ export function Image({
   radius = "md",
   fallback,
   caption,
+  preview = false,
+  previewSrc,
   wrapperClassName,
   className,
   style,
@@ -67,9 +77,14 @@ export function Image({
   ...rest
 }: ImageProps) {
   const imgRef = useRef<HTMLImageElement | null>(null);
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
   const [status, setStatus] = useState<"loading" | "loaded" | "error">(
     src ? "loading" : "error",
   );
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [zoomed, setZoomed] = useState(false);
+
+  useOverlayRegistration(previewOpen);
 
   useLayoutEffect(() => {
     if (!src) {
@@ -84,9 +99,37 @@ export function Image({
     }
   }, [src]);
 
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (previewOpen) {
+      if (!dialog.open) dialog.showModal();
+    } else if (dialog.open) {
+      dialog.close();
+    }
+  }, [previewOpen]);
+
+  const canPreview = preview && status === "loaded" && Boolean(previewSrc ?? src);
+
+  const openPreview = () => {
+    if (!canPreview) return;
+    setZoomed(false);
+    setPreviewOpen(true);
+  };
+
+  const closePreview = () => {
+    setPreviewOpen(false);
+    setZoomed(false);
+  };
+
   const frame = (
     <div
-      className={cx(styles.frame, styles[`radius_${radius}`], wrapperClassName)}
+      className={cx(
+        styles.frame,
+        styles[`radius_${radius}`],
+        canPreview && styles.framePreviewable,
+        wrapperClassName,
+      )}
       style={{ aspectRatio, ...style }}
       data-status={status}
     >
@@ -123,6 +166,66 @@ export function Image({
             onError?.(e);
           }}
         />
+      )}
+      {canPreview && (
+        <button
+          type="button"
+          className={styles.previewTrigger}
+          aria-label={alt ? `放大预览 ${alt}` : "放大预览图片"}
+          onClick={openPreview}
+        >
+          <span className={styles.previewHint} aria-hidden="true">
+            <SearchIcon size={15} />
+            <span>预览</span>
+          </span>
+        </button>
+      )}
+      {preview && (
+        <dialog
+          ref={dialogRef}
+          className={styles.previewDialog}
+          aria-label={alt || "图片预览"}
+          onClose={closePreview}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closePreview();
+          }}
+        >
+          {previewOpen && (
+            <div className={styles.previewStage}>
+              <div className={styles.previewToolbar}>
+                <button
+                  type="button"
+                  className={styles.previewBtn}
+                  onClick={() => setZoomed((z) => !z)}
+                >
+                  {zoomed ? "还原 100%" : "放大 160%"}
+                </button>
+                <button
+                  type="button"
+                  className={styles.previewCloseBtn}
+                  aria-label="关闭图片预览"
+                  onClick={closePreview}
+                >
+                  <XIcon size={16} />
+                </button>
+              </div>
+              <div className={styles.previewMediaWrap}>
+                <img
+                  src={previewSrc ?? src}
+                  alt={alt}
+                  className={cx(
+                    styles.previewImg,
+                    zoomed && styles.previewImgZoomed,
+                  )}
+                  onClick={() => setZoomed((z) => !z)}
+                />
+              </div>
+              {(caption || alt) && (
+                <p className={styles.previewCaption}>{caption ?? alt}</p>
+              )}
+            </div>
+          )}
+        </dialog>
       )}
     </div>
   );

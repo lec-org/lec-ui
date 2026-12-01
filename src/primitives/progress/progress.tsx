@@ -6,7 +6,7 @@ import {
   ProgressTrack as SdkProgressTrack,
   ProgressValue as SdkProgressValue,
 } from "@ui-sdk/react/progress";
-import type { ComponentPropsWithoutRef, CSSProperties } from "react";
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { cx, mergeClassName } from "../../utils/cx";
 import styles from "./progress.module.scss";
 
@@ -219,5 +219,55 @@ export function CircularProgress({
         <span className={styles.circularLabel}>{Math.round(pct * 100)}%</span>
       )}
     </span>
+  );
+}
+
+export interface LoadingOverlayProps extends ComponentPropsWithoutRef<"div"> {
+  /** 是否显示局部加载遮罩 */
+  visible: boolean;
+  /** 可选加载提示文案 */
+  label?: ReactNode;
+  /** 加载图标尺寸，默认 md */
+  spinnerSize?: SpinnerSize;
+  /** 外层圆角是否继承父容器，默认 true */
+  inheritRadius?: boolean;
+}
+
+/**
+ * Apple HIG 状态 · 局部非阻断加载遮罩（零 WebGL）。
+ * 放置于 `position: relative` 容器内，局部覆盖加载中的卡片、表格或表单区块，避免全屏阻塞用户其他操作。
+ */
+export function LoadingOverlay({
+  visible,
+  label,
+  spinnerSize = "md",
+  inheritRadius = true,
+  className,
+  ...rest
+}: LoadingOverlayProps) {
+  if (!visible) return null;
+
+  return (
+    <div
+      {...rest}
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+      className={cx(
+        styles.loadingOverlay,
+        inheritRadius && styles.loadingOverlayInheritRadius,
+        className,
+      )}
+    >
+      <div className={styles.loadingOverlayInner}>
+        <Spinner
+          size={spinnerSize}
+          label={typeof label === "string" ? label : "加载中"}
+        />
+        {label != null && (
+          <span className={styles.loadingOverlayLabel}>{label}</span>
+        )}
+      </div>
+    </div>
   );
 }

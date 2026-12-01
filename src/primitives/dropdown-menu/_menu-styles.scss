@@ -57,6 +57,7 @@
       margin: 0;
       padding: var(--lg-space-1);
       overflow-y: auto;
+      @include mixins.thin-scrollbar;
       border: 1px solid var(--lg-border-strong);
       border-radius: var(--lg-radius-md);
       background: var(--lg-surface-elevated, var(--lg-surface));

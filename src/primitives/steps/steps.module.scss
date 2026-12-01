@@ -1,0 +1,309 @@
+@use "../../styles/mixins" as mixins;
+
+@layer lg.components {
+  /* ===== Apple HIG · macOS 27 流程步骤向导（零 WebGL） ===== */
+  .root {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    font-family: var(--lg-font-sans);
+    color: var(--lg-fg);
+
+    --lg-step-dot: 28px;
+    --lg-step-fs: var(--lg-text-ui);
+    --lg-step-desc: var(--lg-text-caption);
+  }
+
+  .sm {
+    --lg-step-dot: 24px;
+    --lg-step-fs: var(--lg-text-caption);
+    --lg-step-desc: var(--lg-text-micro);
+  }
+
+  .list {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .horizontal .list {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .vertical .list {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .item {
+    position: relative;
+    display: flex;
+    min-width: 0;
+  }
+
+  .horizontal .item {
+    flex: 1 1 0;
+    align-items: flex-start;
+
+    &:last-child {
+      flex: 0 0 auto;
+    }
+  }
+
+  .vertical .item {
+    flex-direction: column;
+    align-items: stretch;
+
+    .head {
+      align-self: flex-start;
+    }
+  }
+
+  .head {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+    padding: 2px 4px;
+    border: 0;
+    border-radius: var(--lg-radius-sm);
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    text-align: start;
+  }
+
+  .headInteractive {
+    @include mixins.focus-ring;
+
+    cursor: pointer;
+    transition: background-color 140ms var(--lg-ease-out);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled) {
+        background: var(--lg-well);
+      }
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.48;
+    }
+  }
+
+  .indicator {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: var(--lg-step-dot);
+    height: var(--lg-step-dot);
+    border: 1.5px solid var(--lg-border-strong);
+    border-radius: var(--lg-radius-pill);
+    background: var(--lg-surface);
+    color: var(--lg-fg-muted);
+    font-size: var(--lg-text-caption);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    transition:
+      background-color 180ms var(--lg-ease-out),
+      border-color 180ms var(--lg-ease-out),
+      color 180ms var(--lg-ease-out),
+      box-shadow 180ms var(--lg-ease-out),
+      scale 200ms var(--lg-ease-spring);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: background-color 120ms linear, color 120ms linear;
+      scale: 1 !important;
+    }
+  }
+
+  .item[data-status="current"] .indicator {
+    border-color: var(--lg-brand);
+    background: var(--lg-brand);
+    color: var(--lg-brand-fg);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--lg-brand) 18%, transparent);
+  }
+
+  .item[data-status="completed"] .indicator {
+    border-color: var(--lg-brand);
+    background: color-mix(in srgb, var(--lg-brand) 14%, var(--lg-surface));
+    color: var(--lg-brand);
+  }
+
+  .item[data-status="error"] .indicator {
+    border-color: var(--lg-danger);
+    background: color-mix(in srgb, var(--lg-danger) 14%, var(--lg-surface));
+    color: var(--lg-danger);
+  }
+
+  .item[data-status="loading"] .indicator {
+    border-color: var(--lg-brand);
+    background: var(--lg-surface);
+    color: var(--lg-brand);
+  }
+
+  .text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    padding-block-start: 3px;
+  }
+
+  .title {
+    color: var(--lg-fg-muted);
+    font-size: var(--lg-step-fs);
+    font-weight: 500;
+    line-height: 1.35;
+    transition: color 150ms var(--lg-ease-out);
+  }
+
+  .item[data-status="current"] .title,
+  .item[data-status="completed"] .title {
+    color: var(--lg-fg);
+    font-weight: 600;
+  }
+
+  .item[data-status="error"] .title {
+    color: var(--lg-danger);
+    font-weight: 600;
+  }
+
+  .description {
+    color: var(--lg-fg-faint);
+    font-size: var(--lg-step-desc);
+    line-height: 1.45;
+  }
+
+  /* ===== 连接线（合成层进度填充，兼容 RTL 与减弱动效） ===== */
+  .connector {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--lg-radius-pill);
+    background: var(--lg-border);
+  }
+
+  .connectorFill {
+    position: absolute;
+    inset: 0;
+    background: var(--lg-brand);
+    transition: transform 240ms var(--lg-ease-drawer);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: opacity 140ms linear;
+    }
+  }
+
+  .horizontal .connector {
+    flex: 1 1 24px;
+    min-width: 24px;
+    height: 2px;
+    margin-block-start: calc(var(--lg-step-dot) / 2 + 1px);
+    margin-inline: 10px;
+
+    .connectorFill {
+      transform-origin: left center;
+      transform: scaleX(0);
+    }
+
+    &[data-completed] .connectorFill {
+      transform: scaleX(1);
+    }
+  }
+
+  :dir(rtl) .horizontal .connector .connectorFill {
+    transform-origin: right center;
+  }
+
+  .verticalBody {
+    display: flex;
+    gap: 10px;
+    padding-inline-start: 4px;
+    min-height: 20px;
+  }
+
+  .verticalRail {
+    display: flex;
+    flex-shrink: 0;
+    justify-content: center;
+    width: var(--lg-step-dot);
+    padding-block: 4px;
+  }
+
+  .vertical .connector {
+    width: 2px;
+    min-height: 18px;
+    height: 100%;
+
+    .connectorFill {
+      transform-origin: top center;
+      transform: scaleY(0);
+    }
+
+    &[data-completed] .connectorFill {
+      transform: scaleY(1);
+    }
+  }
+
+  .verticalContent {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-block: 4px 16px;
+  }
+
+  .panel {
+    padding: 16px;
+    border: 1px solid var(--lg-border);
+    border-radius: var(--lg-radius-md);
+    background: var(--lg-surface);
+    animation: lg-steps-fade 180ms var(--lg-ease-out);
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  .spinner {
+    animation: lg-steps-spin 780ms linear infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  @keyframes lg-steps-fade {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes lg-steps-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    .connector {
+      background: var(--lg-border-strong);
+    }
+
+    .item[data-status="completed"] .indicator,
+    .item[data-status="error"] .indicator {
+      border-width: 2px;
+    }
+  }
+}

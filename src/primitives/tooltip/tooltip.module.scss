@@ -78,4 +78,25 @@
     background: inherit;
     transform: rotate(45deg);
   }
+
+  /* ===== OverflowTooltip 溢出截断容器 ===== */
+  .overflowText {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .overflowSingle {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .overflowClamp {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--lg-overflow-lines, 2);
+    line-clamp: var(--lg-overflow-lines, 2);
+  }
 }
