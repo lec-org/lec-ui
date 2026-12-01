@@ -1,0 +1,32 @@
+@layer lg.components {
+  /* ===== Apple HIG · 零框体纯状态驱动平滑折叠容器（CSS Grid 0fr ↔ 1fr） ===== */
+  .collapse {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows 160ms var(--lg-ease-out),
+      opacity 140ms var(--lg-ease-out);
+
+    &[data-open] {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      transition:
+        grid-template-rows 220ms var(--lg-ease-drawer),
+        opacity 180ms var(--lg-ease-out);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: opacity 120ms linear;
+
+      &[data-open] {
+        transition: opacity 140ms linear;
+      }
+    }
+  }
+
+  .inner {
+    overflow: hidden;
+    min-height: 0;
+  }
+}

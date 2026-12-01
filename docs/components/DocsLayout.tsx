@@ -1,6 +1,6 @@
-import { ArrowUp, Menu, Moon, Search, Sun } from "lucide-react";
+import { ArrowUp, ChevronRight, Menu, Moon, Search, Sun } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { GlassBadge } from "../../src/glass/badge";
+import { version as PKG_VERSION } from "../../package.json";
 import { GlassTabs } from "../../src/glass/tabs";
 import { Button } from "../../src/primitives/button";
 import {
@@ -35,7 +35,14 @@ import {
 } from "../../src/primitives/tooltip";
 import { Kbd } from "../../src/primitives/typography";
 import { cx } from "../../src/utils/cx";
-import { DOC_GROUPS, PAGES, type DocPage } from "../data/content";
+import {
+  DOC_GROUPS,
+  HIG_CATEGORIES,
+  higCategoryMeta,
+  PAGES,
+  type DocPage,
+  type HigCategory,
+} from "../data/content";
 import styles from "./DocsLayout.module.scss";
 
 const BASE_PREFIX = (import.meta.env.BASE_URL || "/").replace(/\/+$/, "");
@@ -75,7 +82,7 @@ export type DocsLayoutProps = {
   children: ReactNode;
 };
 
-/** 侧边目录树（桌面吸顶与移动端抽屉共用，标签由本库 Tag 自举） */
+/** 侧边目录树（桌面吸顶与移动端抽屉共用，基础原子按 Apple HIG 七大类分组可折叠） */
 function SidebarNav({
   currentSlug,
   onSelect,
@@ -83,6 +90,39 @@ function SidebarNav({
   currentSlug: string;
   onSelect: (slug: string) => void;
 }) {
+  const [collapsedCats, setCollapsedCats] = useState<Record<string, boolean>>({});
+
+  // 当前激活页面若落在某个已折叠的 HIG 分类下，自动展开该分类
+  useEffect(() => {
+    const activePage = PAGES.find((p) => p.slug === currentSlug);
+    if (activePage?.category) {
+      const cat = activePage.category;
+      setCollapsedCats((prev) => (prev[cat] ? { ...prev, [cat]: false } : prev));
+    }
+  }, [currentSlug]);
+
+  const toggleCategory = (cat: HigCategory) => {
+    setCollapsedCats((prev) => ({ ...prev, [cat]: !prev[cat] }));
+  };
+
+  const renderNavLink = (item: DocPage) => {
+    const active = item.slug === currentSlug;
+    return (
+      <a
+        key={item.slug}
+        href={`${BASE_PREFIX}/docs/${item.slug}`}
+        className={cx(styles.navLink, active && styles.navLinkActive)}
+        aria-current={active ? "page" : undefined}
+        onClick={(e) => {
+          e.preventDefault();
+          onSelect(item.slug);
+        }}
+      >
+        <span className={styles.navLinkLabel}>{item.title}</span>
+      </a>
+    );
+  };
+
   return (
     <nav className={styles.nav} aria-label="组件文档目录">
       {DOC_GROUPS.map((group) => {
@@ -93,32 +133,45 @@ function SidebarNav({
               <span>{group.title}</span>
               <span>{items.length}</span>
             </p>
-            {items.map((item) => {
-              const active = item.slug === currentSlug;
-              return (
-                <a
-                  key={item.slug}
-                  href={`${BASE_PREFIX}/docs/${item.slug}`}
-                  className={cx(styles.navLink, active && styles.navLinkActive)}
-                  aria-current={active ? "page" : undefined}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onSelect(item.slug);
-                  }}
-                >
-                  <span className={styles.navLinkLabel}>{item.title}</span>
-                  {item.tag === "零 Three" ? (
-                    <Tag size="sm" tone="success" className={styles.navTag}>
-                      零 Three
-                    </Tag>
-                  ) : item.verb ? (
-                    <Tag size="sm" tone="neutral" className={styles.navTag}>
-                      {item.verb}
-                    </Tag>
-                  ) : null}
-                </a>
-              );
-            })}
+            {group.id === "primitives" ? (
+              <div className={styles.subGroupStack}>
+                {HIG_CATEGORIES.map((cat) => {
+                  const catItems = items.filter((p) => p.category === cat.id);
+                  if (catItems.length === 0) return null;
+                  const collapsed = Boolean(collapsedCats[cat.id]);
+                  return (
+                    <div key={cat.id} className={styles.subGroup}>
+                      <button
+                        type="button"
+                        className={styles.subGroupTrigger}
+                        aria-expanded={!collapsed}
+                        onClick={() => toggleCategory(cat.id)}
+                      >
+                        <ChevronRight
+                          size={12}
+                          className={cx(
+                            styles.subGroupChevron,
+                            !collapsed && styles.subGroupChevronOpen,
+                          )}
+                          aria-hidden="true"
+                        />
+                        <span className={styles.subGroupTitle}>{cat.title}</span>
+                        <span className={styles.subGroupCount}>
+                          {catItems.length}
+                        </span>
+                      </button>
+                      {!collapsed && (
+                        <div className={styles.subGroupList}>
+                          {catItems.map(renderNavLink)}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              items.map(renderNavLink)
+            )}
           </div>
         );
       })}
@@ -150,7 +203,7 @@ function SidebarNav({
 
 /**
  * 正式文档站三栏响应式壳子（全量由 `@lec-space/ui` 自举）：
- * 吸顶顶栏（GlassBadge + Button ⌘K 检索 + Tooltip llms.txt + GlassTabs 主题切换）
+ * 吸顶顶栏（Tag 版本徽标 + Button ⌘K 检索 + Tooltip llms.txt + GlassTabs 主题切换）
  * + 左目录（Drawer / Tag）+ 中正文 + 右页内 TOC（Button 返回顶部）+ ⌘K Dialog/Input/Empty 检索。
  */
 export function DocsLayout({
@@ -197,11 +250,14 @@ export function DocsLayout({
     const q = query.trim().toLowerCase();
     if (!q) return PAGES;
     return PAGES.filter((p) => {
+      const cat = higCategoryMeta(p.category);
       const hay = [
         p.title,
         p.exportName,
         p.slug,
         p.verb,
+        cat?.title,
+        cat?.enTitle,
         p.signature,
         p.description,
       ]
@@ -244,7 +300,7 @@ export function DocsLayout({
                     <LecUiLogo size={22} />
                     <DrawerTitle>@lec-space/ui</DrawerTitle>
                     <Tag size="sm" tone="brand">
-                      v2 Docs
+                      v{PKG_VERSION}
                     </Tag>
                   </div>
                 </DrawerHeader>
@@ -270,7 +326,9 @@ export function DocsLayout({
               <span className={styles.brandText}>@lec-space/ui</span>
             </a>
             <span className={styles.brandBadge}>
-              <GlassBadge>v2 Docs</GlassBadge>
+              <Tag size="sm" tone="brand">
+                v{PKG_VERSION}
+              </Tag>
             </span>
           </div>
 
@@ -376,7 +434,7 @@ export function DocsLayout({
           <DialogHeader>
             <DialogTitle>快速检索文档</DialogTitle>
             <DialogDescription>
-              输入中文名、英文导出名或交互动词（如 button、拉断、mention）
+              输入中文名、英文导出名、HIG 分类或交互动词（如 button、呈现、选择和输入）
             </DialogDescription>
           </DialogHeader>
 
@@ -419,11 +477,18 @@ export function DocsLayout({
                       {item.signature ?? item.description}
                     </span>
                   </div>
-                  {item.exportName && (
-                    <Tag size="sm" tone="neutral" className={styles.navTag}>
-                      {item.exportName}
-                    </Tag>
-                  )}
+                  <div className={styles.searchItemTags}>
+                    {item.category && (
+                      <Tag size="sm" tone="brand" className={styles.navTag}>
+                        {higCategoryMeta(item.category)?.title}
+                      </Tag>
+                    )}
+                    {item.exportName && (
+                      <Tag size="sm" tone="neutral" className={styles.navTag}>
+                        {item.exportName}
+                      </Tag>
+                    )}
+                  </div>
                 </button>
               ))
             )}

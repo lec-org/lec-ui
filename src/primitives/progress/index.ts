@@ -1,5 +1,6 @@
 export {
   CircularProgress,
+  LoadingOverlay,
   Progress,
   ProgressIndicator,
   ProgressLabel,
@@ -9,6 +10,7 @@ export {
   SkeletonGroup,
   Spinner,
   type CircularProgressProps,
+  type LoadingOverlayProps,
   type ProgressIndicatorProps,
   type ProgressLabelProps,
   type ProgressProps,

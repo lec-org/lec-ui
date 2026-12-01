@@ -1,10 +1,12 @@
 export {
   createTooltipController,
+  OverflowTooltip,
   Tooltip,
   TooltipArrow,
   TooltipContent,
   TooltipShortcut,
   TooltipTrigger,
+  type OverflowTooltipProps,
   type TooltipArrowProps,
   type TooltipContentProps,
   type TooltipProps,

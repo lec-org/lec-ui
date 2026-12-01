@@ -94,16 +94,16 @@
   /* 提及当前用户自己（self）：高对比实色强调胶囊 + 纯白文字 */
   .self {
     background: var(--lg-mt-color);
-    color: #ffffff;
+    color: var(--lg-brand-fg);
 
     .avatar {
       background: rgb(255 255 255 / 0.24);
-      color: #ffffff;
+      color: var(--lg-brand-fg);
     }
 
     .role {
       background: rgb(255 255 255 / 0.2);
-      color: #ffffff;
+      color: var(--lg-brand-fg);
     }
   }
 
@@ -208,7 +208,7 @@
     justify-content: center;
     width: 15px;
     height: 15px;
-    margin-right: -3px;
+    margin-inline-end: -3px;
     padding: 0;
     border: 0;
     border-radius: 999px;
@@ -384,7 +384,7 @@
 
     &.self {
       background: var(--lg-mt-color);
-      color: #ffffff;
+      color: var(--lg-brand-fg);
 
       &[data-selected] {
         background: color-mix(in srgb, var(--lg-mt-color) 88%, #000);
@@ -414,7 +414,7 @@
     justify-content: center;
     width: 14px;
     height: 14px;
-    margin-right: -3px;
+    margin-inline-end: -3px;
     border-radius: 999px;
     color: inherit;
     opacity: 0.6;
@@ -462,6 +462,7 @@
     font-family: var(--lg-font-sans);
     overflow-y: auto;
     overscroll-behavior: contain;
+    @include mixins.thin-scrollbar;
     outline: none;
     transform-origin: top left;
     will-change: transform, opacity;

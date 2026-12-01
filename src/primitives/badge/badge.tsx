@@ -16,7 +16,25 @@ export type BadgePlacement =
   | "top-right"
   | "top-left"
   | "bottom-right"
-  | "bottom-left";
+  | "bottom-left"
+  | "top-end"
+  | "top-start"
+  | "bottom-end"
+  | "bottom-start";
+
+const PLACEMENT_ALIAS: Record<
+  BadgePlacement,
+  "top-end" | "top-start" | "bottom-end" | "bottom-start"
+> = {
+  "top-right": "top-end",
+  "top-end": "top-end",
+  "top-left": "top-start",
+  "top-start": "top-start",
+  "bottom-right": "bottom-end",
+  "bottom-end": "bottom-end",
+  "bottom-left": "bottom-start",
+  "bottom-start": "bottom-start",
+};
 
 export interface BadgeProps
   extends Omit<ComponentPropsWithoutRef<"span">, "content"> {
@@ -121,7 +139,7 @@ export function Badge({
         ring && styles.ring,
         isSingleChar && styles.singleChar,
         children != null && styles.anchored,
-        children != null && styles[placement],
+        children != null && styles[PLACEMENT_ALIAS[placement]],
         children != null && overlap === "circular" && styles.circular,
         children == null && className,
       )}

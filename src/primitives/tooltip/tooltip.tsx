@@ -5,7 +5,15 @@ import {
   TooltipShortcut as SdkTooltipShortcut,
   TooltipTrigger as SdkTooltipTrigger,
 } from "@ui-sdk/react/tooltip";
-import type { ComponentPropsWithoutRef } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentPropsWithoutRef,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { cx, mergeClassName } from "../../utils/cx";
 import styles from "./tooltip.module.scss";
 
@@ -82,6 +90,97 @@ export function TooltipShortcut({ className, ...rest }: TooltipShortcutProps) {
       {...rest}
       className={mergeClassName(styles.shortcut, className)}
     />
+  );
+}
+
+export interface OverflowTooltipProps
+  extends Omit<ComponentPropsWithoutRef<"span">, "children"> {
+  /** 需要展示的文本或行内内容 */
+  children: ReactNode;
+  /** 自定义气泡提示内容（缺省直接复用 children） */
+  label?: ReactNode;
+  /** 最大展示行数，默认 1（单行省略）；大于 1 时启用多行 line-clamp */
+  lines?: number;
+  /** 气泡展开方位，默认 top */
+  side?: TooltipContentProps["side"];
+  /** 气泡外观风格，默认 contrast */
+  tone?: TooltipTone;
+}
+
+/**
+ * Apple HIG 截断兜底 · 溢出自适应文字提示（零 WebGL）。
+ * 自动检测文本是否真实发生横向/纵向溢出截断，仅在内容被截断时才激活 Tooltip 提示，避免未截断文本弹出冗余气泡。
+ */
+export function OverflowTooltip({
+  children,
+  label,
+  lines = 1,
+  side = "top",
+  tone = "contrast",
+  className,
+  style,
+  ...rest
+}: OverflowTooltipProps) {
+  const elRef = useRef<HTMLSpanElement | null>(null);
+  const [overflowing, setOverflowing] = useState(false);
+
+  const measure = useCallback(() => {
+    const el = elRef.current;
+    if (!el) return;
+    const isOverflow =
+      lines > 1
+        ? el.scrollHeight > el.clientHeight + 1
+        : el.scrollWidth > el.clientWidth + 1;
+    setOverflowing(isOverflow);
+  }, [lines]);
+
+  useEffect(() => {
+    measure();
+    const el = elRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [measure, children]);
+
+  const clampStyle: CSSProperties | undefined =
+    lines > 1
+      ? ({ "--lg-overflow-lines": lines, ...style } as CSSProperties)
+      : style;
+
+  const textNode = (
+    <span
+      {...rest}
+      ref={elRef}
+      tabIndex={overflowing ? 0 : undefined}
+      onMouseEnter={(e) => {
+        measure();
+        rest.onMouseEnter?.(e);
+      }}
+      onFocus={(e) => {
+        measure();
+        rest.onFocus?.(e);
+      }}
+      style={clampStyle}
+      className={cx(
+        styles.overflowText,
+        lines > 1 ? styles.overflowClamp : styles.overflowSingle,
+        className,
+      )}
+    >
+      {children}
+    </span>
+  );
+
+  if (!overflowing) return textNode;
+
+  return (
+    <Tooltip>
+      <TooltipTrigger render={textNode} />
+      <TooltipContent side={side} tone={tone}>
+        {label ?? children}
+      </TooltipContent>
+    </Tooltip>
   );
 }
 

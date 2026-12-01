@@ -1,0 +1,138 @@
+# @lec-space/ui
+
+> LEC 平台统一 UI 组件库（Apple HIG · macOS 27）：21 组单共享原生 WebGL2 液态玻璃交互原子（`/glass`）+ 68 篇零 WebGL 内容区无玻璃原语与图标（`/primitives`，按 Apple HIG 七大类组织），零 Tailwind，零 Three.js。
+
+- 样式引入：`import "@lec-space/ui/styles";`
+- 按层导入：`import { GlassDock } from "@lec-space/ui/glass";` / `import { SegmentedControl } from "@lec-space/ui/primitives";`
+- 单组件按需导入：`import { GlassButton } from "@lec-space/ui/button";`
+- 消费侧 AI Skill：`skills/lec-ui/SKILL.md`（完整子路径速查见 `skills/lec-ui/REFERENCE.md`）
+- 全量文档：`/llms-full.txt`（在线：<https://lec-org.github.io/lec-ui/llms-full.txt>）
+
+## 开始使用（架构、HIG 规范与接入）
+
+- [介绍与组件总览](/docs/introduction): LEC 平台统一 UI 组件库：21 组单共享 WebGL2 液态玻璃原子 + 67 组零 WebGL 内容区原语 + 32 组统一矢量图标集 + @lec-space/ui/form 表单方案。
+- [安装与按需导入](/docs/installation): 一条命令安装，一次引入全局 Token，支持按层级汇总或单组件子路径精确按需加载。
+- [设计原则与 AI 指南](/docs/design-principles): 克制使用玻璃、严守性能红线，并同步生成 llms.txt 供 AI 编程工具准确调用。
+- [视觉与基础规范（HIG Foundations）](/docs/visual-spec): 对标 Apple HIG「基础 Foundations」（18 项）的材质分层、颜色、深色模式、排印、同心圆角、图标、图像、RTL、文案与隐私契约。
+- [液态玻璃采用规范（Adopting Liquid Glass）](/docs/liquid-glass-spec): 对标 Apple 官方《Adopting Liquid Glass》指南、HIG Materials 与 Custom Views 的变体选型、工具栏分组、背景延展、模态演进与合批形变规范。
+- [交互模式规范（HIG Patterns）](/docs/patterns-spec): 对标 Apple HIG「模式 Patterns」（25 项）的反馈分级、模态化、数据输入、加载、搜索、撤销、拖放、通知、帮助与引导交互规范。
+- [动画与物理规范（Fluid Motion）](/docs/motion-spec): 基于 Apple Fluid Interfaces 的零延迟响应、全程可打断、统一物理弹簧标尺、橡胶筋边界与无障碍降级规范。
+
+## 表单方案（B 端强类型表单（@lec-space/ui/form））
+
+- [Form B 端表单方案](/docs/form) [`@lec-space/ui/form`]: 底层依托 @tanstack/react-form 无头状态机 + 原生 Standard Schema v1，上层全量自研 macOS 27 表单控件与 B 端能力。
+
+## 液态玻璃（21 组 WebGL2 光学原子与壳层）
+
+- [Button 按钮](/docs/button) [`@lec-space/ui/button`]: 按下时产生橡胶筋形变与近距液桥融合的透明/有色玻璃按钮。
+- [ActionButton 动作按钮](/docs/action-button) [`@lec-space/ui/action-button`]: 末端箭头液滴在点击时融回主体，依次演绎加载与成功对勾。
+- [ButtonGroup 按钮组](/docs/button-group) [`@lec-space/ui/button-group`]: 将一组关联操作收束进同一块液态玻璃胶囊，支持水平与垂直排列。
+- [Tabs 选项卡](/docs/tabs) [`@lec-space/ui/tabs`]: 选中态以一枚透明折射光学透镜在轨道上物理滑行。
+- [Card 卡片](/docs/card) [`@lec-space/ui/card`]: 默认静止零消耗的磨砂玻璃容器，支持开启 live 模式实时折射移动背景。
+- [Badge 徽标](/docs/badge) [`@lec-space/ui/badge`]: 高饱和着霜液态胶囊徽标，支持文字流经透镜与自定义色调。
+- [Select 选择器](/docs/select) [`@lec-space/ui/select`]: 选项面板从触发按钮拉出一段液态颈部，展开后弹性拉断独立悬浮。
+- [Popover 气泡框](/docs/popover) [`@lec-space/ui/popover`]: 触发按钮原位膨胀变形为轻量气泡面板，关闭时文案回流收拢。
+- [DropdownMenu 下拉菜单](/docs/dropdown-menu) [`@lec-space/ui/dropdown-menu`]: 从单个按钮或整条 GlassButtonGroup 末端液态拉出操作列表。
+- [Menu 结构化菜单](/docs/menu) [`@lec-space/ui/menu`]: 完整桌面级结构化玻璃菜单：分组、复选、单选、子菜单与快捷键。
+- [Search 液滴搜索](/docs/search) [`@lec-space/ui/search`]: 聚焦空置后末端萌芽分出数据源液滴，键入即时弹性展开多层检索结果。
+- [SlideToConfirm 滑动确认](/docs/slide-to-confirm) [`@lec-space/ui/slide-to-confirm`]: 将液态玻璃滑块拖拽至轨道末端，以防误触的方式执行关键异步动作。
+- [Switch 开关](/docs/switch) [`@lec-space/ui/switch`]: 按住并横向拖动旋钮时膨胀为透明折射透镜，零 three 原生 WebGL2 绘制。
+- [Slider 滑块](/docs/slider) [`@lec-space/ui/slider`]: 按住拖动手柄时切换为通透宽幅光学透镜并随拖动速度弹性拉伸。
+- [Checkbox 复选框](/docs/checkbox) [`@lec-space/ui/checkbox`]: 覆有一层微距透明玻璃帽的复选框，勾选时对勾描边在玻璃下平滑展开。
+- [Toolbar 悬浮工具栏](/docs/toolbar) [`@lec-space/ui/toolbar`]: 对标 macOS 27 Toolbar：三分区布局 + 无描边工具按钮 + Scroll Edge 滚动边缘渐隐。
+- [Sidebar 悬浮侧边栏](/docs/sidebar) [`@lec-space/ui/sidebar`]: 对标 macOS 27 Sidebars - Composed：圆角独立悬浮玻璃侧栏、分组折叠与窄栏模式。
+- [Dock 悬浮停靠栏](/docs/dock) [`@lec-space/ui/dock`]: 对标 macOS 27 Dock：共享 WebGL2 玻璃底座 + 指针余弦近距波纹放大 + 运行状态点。
+- [GlassToast 液态通知](/docs/glass-toast) [`@lec-space/ui/glass-toast`]: 对标 macOS 27 Liquid Glass - Notification：液态玻璃质感堆栈通知，与无玻璃 toast() 共用同一命令式 API。
+- [GlassCombobox 液态搜索选择](/docs/glass-combobox) [`@lec-space/ui/glass-combobox`]: 共享 WebGL2 液态拉伸引擎（Stretch）：搜索胶囊拉出液态脖颈、扯断回弹并逐项交错浮现选项。
+- [GlassMention 液态提及](/docs/glass-mention) [`@lec-space/ui/glass-mention`]: 共享 WebGL2 液态玻璃 `@提及` 胶囊（GlassMention / GlassMentionGroup）与玻璃光标跟随富输入框（GlassMentionInput）。
+
+## 基础原子（按 Apple HIG 七大类组织的无玻璃原语与图标）
+
+### 内容（Content）
+
+- [Avatar 头像与头像组](/docs/avatar) [`@lec-space/ui/avatar`]: 支持图片防闪烁占位、首字母兜底与堆叠溢出计数（AvatarGroup）的基础头像原语。
+- [Typography 排版](/docs/typography) [`@lec-space/ui/typography`]: 严格对齐 tokens.scss 语义字阶的 Heading、Text、Code 与 Kbd 排版原子。
+- [Table 表格](/docs/table) [`@lec-space/ui/table`]: 零业务逻辑的语义化基础表格，支持横向溢出保护与紧凑密度模式。
+- [Tag 标签与筛选胶囊](/docs/tag) [`@lec-space/ui/tag`]: 零 WebGL 语义状态胶囊与可点选 Filter Chips：6 种语义色、3 种形态与可关闭/筛选模式。
+- [Statistic 指标数值](/docs/statistic) [`@lec-space/ui/statistic`]: 看板核心数字展示原语：tabular-nums 等宽排印、前后缀单位、涨跌趋势胶囊与进度条插槽。
+- [Tree 树形大纲](/docs/tree) [`@lec-space/ui/tree`]: 基于 @ui-sdk/react/tree 的 macOS Finder / Xcode 风格目录大纲原语，单行精准高亮、零 WebGL。
+- [Carousel 轮播视图](/docs/carousel) [`@lec-space/ui/carousel`]: 基于原生 CSS Scroll Snap 与 @ui-sdk/react/carousel 的惯性轮播原语，离屏切片自动 inert 保障无障碍。
+- [Image 图片与裁剪器](/docs/image) [`@lec-space/ui/image`]: 对标 Apple HIG Image Views 与 Image Wells 的图像原语：防 CLS 骨架渐显 + 破图兜底 + 头像/封面拖拽缩放裁剪。
+- [Descriptions 描述列表](/docs/descriptions) [`@lec-space/ui/descriptions`]: 语义化 `<dl>/<dt>/<dd>` 键值描述列表原语，支持多列响应式网格、水平/垂直排布与 macOS 卡片描边态。
+- [Icons 矢量图标集](/docs/icons) [`@lec-space/ui/icons`]: 32 组 SF Symbols 光学对齐 24×24 矢量图标：统一收敛全库共用图标，零外部依赖、全按需 Tree-shaking。
+
+### 布局和组织（Layout and organization）
+
+- [Separator 分割线](/docs/separator) [`@lec-space/ui/separator`]: 极简 1px 发丝分割线（291 B），支持水平与纵向语义分隔。
+- [GroupBox 设置盒](/docs/group-box) [`@lec-space/ui/group-box`]: macOS 27 系统设置标志性圆角分组盒与左右对齐设置行，自动绘制内缩发丝分割线。
+- [Card 内容卡片](/docs/plain-card) [`@lec-space/ui/plain-card`]: 内容区无玻璃卡片原语：默认 / 浮起 / 浅灰三档表面，支持快捷头部与可点击微抬反馈。
+- [Accordion 手风琴与披露](/docs/accordion) [`@lec-space/ui/accordion`]: 基于 @ui-sdk/react/accordion 与 collapsible 的渐进披露折叠原语，支持动态高度可打断展开与 4 种 macOS 外观。
+- [SplitView 可调分栏](/docs/split-view) [`@lec-space/ui/split-view`]: 对标 macOS NSSplitView 的多栏可拖拽分屏容器，1px 发丝线 + 9px 隐形热区，零重渲染 60fps 流畅缩放。
+- [ScrollArea 滚动容器](/docs/scroll-area) [`@lec-space/ui/scroll-area`]: 仿 macOS 悬浮细滚动条容器，隐藏笨重原生滚动条而不牺牲惯性/键盘/页内查找，可选 Scroll Edge 羽化。
+- [Collapse 折叠容器](/docs/collapse) [`@lec-space/ui/collapse`]: 零框体、纯状态驱动的平滑折叠容器（CSS Grid 0fr ↔ 1fr），收起态自动施加 inert 阻断误聚焦。
+- [UIProvider 全局配置](/docs/provider) [`@lec-space/ui/provider`]: 零样式全局配置与宿主协同提供器：统一管理语言区域、明暗主题 Hook 与模态浮层活跃计数回调。
+- [Layout 布局原语](/docs/layout) [`@lec-space/ui/layout`]: 零运行时样式注入的极薄布局原语家族：用 `Stack`、`Group`、`Container`、`SimpleGrid` 与 `Center` 覆盖 90% 日常编排。
+- [AppShell 应用壳层](/docs/app-shell) [`@lec-space/ui/app-shell`]: 对标 macOS 桌面工作台的四栏应用壳层：顶栏 + 可拖拽调宽可折叠左栏 + 主画布 + 右侧检查器栏与状态底栏。
+
+### 菜单和操作（Menus and actions）
+
+- [Button 基础按钮与按钮组](/docs/plain-button) [`@lec-space/ui/plain-button`]: 对标 macOS 27 内容区标准无玻璃按钮家族：含推按钮、纯图标按钮、关闭按钮与无缝贴合按钮组。
+- [DropdownMenu 下拉菜单](/docs/plain-dropdown-menu) [`@lec-space/ui/plain-dropdown-menu`]: 内容区零 WebGL 下拉菜单，支持动作项、复选、单选、二级子菜单、快捷键回显与危险项语义分层。
+- [ContextMenu 右键菜单](/docs/context-menu) [`@lec-space/ui/context-menu`]: 在指针处按右键、长按或键盘 Shift+F10 唤出的桌面级上下文菜单，零 WebGL、支持子菜单与无障碍替代路径。
+- [useUndo 撤销与重做](/docs/undo) [`@lec-space/ui/undo`]: 贯彻 Apple HIG「能撤销就不弹窗」的轻量级状态撤销栈 Hook，内置 ⌘Z/⇧⌘Z 快捷键与 Toast 一键撤销。
+- [Menubar 应用菜单栏](/docs/menubar) [`@lec-space/ui/menubar`]: 对标 macOS 桌面应用顶部菜单栏（文件/编辑/视图/帮助），展开后划过相邻标题丝滑切换，零 WebGL。
+- [CopyButton 复制按钮](/docs/copy-button) [`@lec-space/ui/copy-button`]: 内置非 HTTPS Clipboard 回退与原地图标平滑切换的一键复制原子，同时支持开箱按钮与 Render-Prop 模式。
+
+### 导航和搜索（Navigation and search）
+
+- [Pagination 分页器](/docs/pagination) [`@lec-space/ui/pagination`]: 基于 @ui-sdk/react/pagination：固定槽位长度防跳动、省略号折叠、链接/按钮双模式。
+- [CommandPalette 命令面板](/docs/command-palette) [`@lec-space/ui/command-palette`]: 对标 macOS Spotlight 的全局命令与搜索面板（⌘K），顶部锚定防过滤跳动、自动高亮命中字并支持内嵌模式。
+- [Breadcrumb 面包屑](/docs/breadcrumb) [`@lec-space/ui/breadcrumb`]: 对标 macOS Finder 路径栏的语义面包屑原语，零 WebGL、支持中段折叠省略与 RTL 分隔符镜像。
+- [Tabs 选项卡](/docs/plain-tabs) [`@lec-space/ui/plain-tabs`]: 内容区零 WebGL 选项卡原语，提供发丝底线与凹槽胶囊双变体，内置 StrictMode 安全滑动指示条。
+- [Steps 步骤向导](/docs/steps) [`@lec-space/ui/steps`]: 面向多步向导与审批进度的步骤条原语（区别于数值微调器 Stepper）：支持水平/垂直布局、回点已完成步骤与多态语义图标。
+
+### 呈现（Presentation）
+
+- [Dialog 对话框与浮动面板](/docs/dialog) [`@lec-space/ui/dialog`]: 基于浏览器原生 Top Layer 的纯净模态对话框与非模态浮动面板（FloatingPanel），支持异步关闭与边沿停靠。
+- [Drawer 抽屉](/docs/drawer) [`@lec-space/ui/drawer`]: 四方向边缘滑入抽屉，支持物理跟手拖拽关闭与防露底过冲衬底。
+- [Tooltip 文字提示](/docs/tooltip) [`@lec-space/ui/tooltip`]: 零 WebGL 开销的轻量高对比提示气泡，内置平台自适应快捷键标签。
+- [Toast 轻提示](/docs/toast) [`@lec-space/ui/toast`]: 命令式堆栈轻提示系统：悬浮自动展开、支持手势滑动关闭与 Promise 态。
+- [Alert 确认警告框](/docs/alert) [`@lec-space/ui/alert`]: 对标 macOS 27 居中紧凑确认弹窗：48px 图标位 + 居中标题文案 + 竖向/并排确认动作。
+- [Popover 气泡与情境提示](/docs/plain-popover) [`@lec-space/ui/plain-popover`]: 内容区零 WebGL 轻浮层与对标 Apple TipKit 的情境微提示卡，支持非阻断定位与 localStorage 记忆关闭。
+- [HoverCard 悬停预览卡](/docs/hover-card) [`@lec-space/ui/hover-card`]: 对标 macOS Quick Look 的富媒体悬停预览浮层，零 WebGL、支持延迟开关与指针安全移行。
+- [ActionSheet 操作表](/docs/action-sheet) [`@lec-space/ui/action-sheet`]: 对标 Apple HIG Action Sheets 的经典双卡底部操作单：上方操作组 + 下方独立加粗取消卡，支持手势下滑关闭。
+
+### 选择和输入（Selection and input）
+
+- [Input 输入框与文本域](/docs/input) [`@lec-space/ui/input`]: 纯净高对比单行/多行文本输入原子，支持前后缀组合、一键清空与自适应增高。
+- [Field 表单字段](/docs/field) [`@lec-space/ui/field`]: 自动串联 Label、Control、Description 与 Error 的无障碍表单容器。
+- [RadioGroup 单选组](/docs/radio) [`@lec-space/ui/radio`]: 对标 macOS 27 Toggles - Radio Buttons：蓝色实心圆点选中态与完整方向键循环导航。
+- [SegmentedControl 分段器](/docs/segmented-control) [`@lec-space/ui/segmented-control`]: 对标 macOS 27 内容区无玻璃 Segmented Control：凹槽底板、细竖线分隔与微立体白色滑块。
+- [Stepper 数值步进器](/docs/stepper) [`@lec-space/ui/stepper`]: 完整覆盖 macOS 27 三种 Stepper 形态（内嵌 Inside / 外置 Outside / 独立 Standalone）。
+- [TagsInput 标签输入](/docs/tags-input) [`@lec-space/ui/tags-input`]: 对标 macOS Token Field 的自由文本标签输入原语：支持回车/分隔符即时成片、多行粘贴拆分、去重脉冲与自定义校验。
+- [Combobox 可搜索选择](/docs/combobox) [`@lec-space/ui/combobox`]: 基于 @ui-sdk/react/combobox：即时输入过滤、匹配字 <mark> 高亮、键盘导航、清空与多选 Chips。
+- [Mention 提及与 @ 输入](/docs/mention) [`@lec-space/ui/mention`]: 涵盖 `@提及` 语义胶囊（Mention / MentionGroup）与 `@` / `#` 触发的原子富文本输入框（MentionInput）。
+- [Checkbox 复选框](/docs/plain-checkbox) [`@lec-space/ui/plain-checkbox`]: 内容区零 WebGL 复选框与多选分组原语，支持半选态、瞬时按压回弹与键盘导航。
+- [Switch 开关](/docs/plain-switch) [`@lec-space/ui/plain-switch`]: 内容区零 WebGL 布尔开关，按下拇指呈现 Apple 原生横向拉伸微动效。
+- [Select 下拉选择](/docs/plain-select) [`@lec-space/ui/plain-select`]: 高密度 B 端表单专用零 WebGL 下拉选择器，支持首字检索与触发侧方向浮现。
+- [NumberInput 数字输入](/docs/number-input) [`@lec-space/ui/number-input`]: 支持千分位 Intl 格式化、前后缀单位、范围钳制与 tabular-nums 对齐的数字输入框。
+- [PasswordInput 密码输入](/docs/password-input) [`@lec-space/ui/password-input`]: 切换明文/密文不丢光标位置、提交自动恢复密文的无玻璃密码输入框。
+- [Calendar 内联月历](/docs/calendar) [`@lec-space/ui/calendar`]: 独立可嵌入的 macOS 27 月历原语：支持单选/区间/多选、年月下拉快跳、日程事件标记点与侧栏迷你尺寸。
+- [DatePicker 日期与区间](/docs/date-picker) [`@lec-space/ui/date-picker`]: 零第三方日期库依赖：支持键盘直输解析、双月区间悬停预览与快捷预设。
+- [FileInput 文件上传](/docs/file-input) [`@lec-space/ui/file-input`]: 支持拖拽投放、剪贴板粘贴、类型体积拦截与键盘导航附件列表的文件上传控件。
+- [OTPInput 验证码输入](/docs/otp-input) [`@lec-space/ui/otp-input`]: 对标 Apple HIG 管理账户与隐私规范的一次性验证码分段输入原语，零 WebGL、原生支持短信自动填充与掩码保护。
+- [Rating 星级评分](/docs/rating) [`@lec-space/ui/rating`]: 基于 @ui-sdk/react/rating 的无障碍星级评分原语，线框/实心双重形态区分分值，支持半星与 RTL 裁切。
+- [Slider 滑块](/docs/plain-slider) [`@lec-space/ui/plain-slider`]: 内容区零 WebGL 滑块原语，原生支持单值与双滑块区间（Range）、水平/垂直方向与刻度标记。
+- [Toggle 开关按钮](/docs/toggle) [`@lec-space/ui/toggle`]: 对标 Apple HIG Toggles（按钮态）的无玻璃开关与工具条按钮组，以 aria-pressed 表达持续按下态。
+- [ColorPicker 颜色选择器](/docs/color-picker) [`@lec-space/ui/color-picker`]: 对标 Apple HIG Color Wells 的零 WebGL 取色原语，提供紧凑色块触发器与完整 2D 色盘/透明度/吸管/预设色板。
+- [TimeInput 时间输入](/docs/time-input) [`@lec-space/ui/time-input`]: 对标 macOS 系统时钟控件的分段键盘时间输入原语，零 WebGL、支持数字直输自动跳段与 12h/24h 制。
+- [MultiSelect 多选下拉](/docs/multi-select) [`@lec-space/ui/multi-select`]: 基于 `Combobox` + `ComboboxChips` 封装的开箱即用多选下拉框，内置搜索过滤、上限保护与等宽浮层。
+
+### 状态（Status）
+
+- [Progress 进度与加载](/docs/progress) [`@lec-space/ui/progress`]: 覆盖确定进度、不确定扫描、环形加载与骨架屏占位的一体化加载原子组。
+- [Callout 页内提示横幅](/docs/callout) [`@lec-space/ui/callout`]: 页内常驻状态反馈条（替代旧版内联 Message）：5 种语义色、默认状态图标、操作槽与可关闭。
+- [Empty 空状态](/docs/empty) [`@lec-space/ui/empty`]: 轻量空数据占位原语：图标 + 标题 + 引导文案 + 行动按钮，支持卡片紧凑与整页三档密度。
+- [Badge 角标](/docs/plain-badge) [`@lec-space/ui/plain-badge`]: 从 Dock 拆出的零 WebGL 未读计数与状态红点原语，支持包裹边角定位与独立行内展示。
+- [Skeleton 骨架屏](/docs/skeleton) [`@lec-space/ui/skeleton`]: 对标 Apple HIG 加载模式的结构化占位原语，零 WebGL、纯合成层扫光并内置 aria-busy 语义容器。
+- [Gauge 仪表盘](/docs/gauge) [`@lec-space/ui/gauge`]: 对标 Apple HIG Gauges 与 Activity Rings 的量表状态原语，严格区别于 Progress 任务进度。

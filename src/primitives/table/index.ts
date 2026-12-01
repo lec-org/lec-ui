@@ -15,4 +15,5 @@ export {
   type TableHeadProps,
   type TableProps,
   type TableRowProps,
+  type TableSortDirection,
 } from "./table";

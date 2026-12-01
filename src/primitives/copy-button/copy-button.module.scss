@@ -1,0 +1,166 @@
+@use "../../styles/mixins" as mixins;
+
+@layer lg.components {
+  /* ===== Apple HIG · macOS 27 一键复制按钮（零 WebGL） ===== */
+  .button {
+    @include mixins.focus-ring;
+    @include mixins.pressable;
+
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-sizing: border-box;
+    height: var(--lg-copy-h, 32px);
+    padding-inline: var(--lg-copy-px, 10px);
+    border: 1px solid var(--lg-border-strong);
+    border-radius: var(--lg-copy-radius, var(--lg-radius-sm));
+    background: var(--lg-surface);
+    box-shadow:
+      inset 0 0.5px 0 var(--lg-surface-highlight, rgb(255 255 255 / 0.7)),
+      0 1px 2px rgb(0 0 0 / 0.05);
+    color: var(--lg-fg);
+    font-family: var(--lg-font-sans);
+    font-size: var(--lg-copy-fs, var(--lg-text-ui));
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled) {
+        background: color-mix(in srgb, var(--lg-muted) 70%, var(--lg-surface));
+      }
+    }
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    &[data-copied] {
+      border-color: color-mix(in srgb, var(--lg-success) 38%, transparent);
+      background: color-mix(in srgb, var(--lg-success) 10%, var(--lg-surface));
+      color: var(--lg-success);
+    }
+  }
+
+  .iconOnly {
+    width: var(--lg-copy-h, 32px);
+    padding-inline: 0;
+    gap: 0;
+  }
+
+  .sm {
+    --lg-copy-h: 26px;
+    --lg-copy-px: 8px;
+    --lg-copy-fs: var(--lg-text-caption);
+    --lg-copy-radius: var(--lg-radius-xs);
+    --lg-copy-icon: 13px;
+  }
+
+  .md {
+    --lg-copy-h: 32px;
+    --lg-copy-px: 10px;
+    --lg-copy-fs: var(--lg-text-ui);
+    --lg-copy-radius: var(--lg-radius-sm);
+    --lg-copy-icon: 15px;
+  }
+
+  .lg {
+    --lg-copy-h: 38px;
+    --lg-copy-px: 14px;
+    --lg-copy-fs: var(--lg-text-body-sm);
+    --lg-copy-radius: 10px;
+    --lg-copy-icon: 16px;
+  }
+
+  .pill {
+    --lg-copy-radius: var(--lg-radius-pill);
+  }
+
+  .secondary {
+    border-color: transparent;
+    background: var(--lg-well);
+    box-shadow: none;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled, [data-copied]) {
+        background: color-mix(in srgb, var(--lg-fg) 10%, transparent);
+      }
+    }
+  }
+
+  .ghost {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    color: var(--lg-fg-muted);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled, [data-copied]) {
+        background: var(--lg-well);
+        color: var(--lg-fg);
+      }
+    }
+  }
+
+  /* 双图标原地叠放做平滑缩放交叉切换，零布局抖动 */
+  .iconStack {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--lg-copy-icon, 15px);
+    height: var(--lg-copy-icon, 15px);
+    flex-shrink: 0;
+  }
+
+  .iconSlot {
+    position: absolute;
+    inset: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition:
+      opacity 160ms var(--lg-ease-out),
+      transform 220ms var(--lg-ease-spring);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: opacity 120ms linear;
+      transform: none !important;
+    }
+  }
+
+  .iconVisible {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .iconHidden {
+    opacity: 0;
+    transform: scale(0.65);
+    pointer-events: none;
+  }
+
+  .srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (prefers-contrast: more) {
+    .button[data-copied] {
+      border-color: var(--lg-success);
+    }
+  }
+}

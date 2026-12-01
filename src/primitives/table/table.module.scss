@@ -1,3 +1,5 @@
+@use "../../styles/mixins" as mixins;
+
 @layer lg.components {
   .wrapper {
     width: 100%;
@@ -7,6 +9,11 @@
     background: var(--lg-surface);
   }
 
+  .stickyWrapper {
+    overflow: auto;
+    @include mixins.thin-scrollbar;
+  }
+
   .table {
     width: 100%;
     border-collapse: collapse;
@@ -14,13 +21,31 @@
     font-family: var(--lg-font-sans);
     font-size: var(--lg-text-ui);
     line-height: 1.5;
-    text-align: left;
+    text-align: start;
     font-variant-numeric: tabular-nums;
   }
 
   .header {
     background: color-mix(in srgb, var(--lg-muted) 72%, var(--lg-surface));
     border-bottom: 1px solid var(--lg-border);
+
+    /* 深色模式下提亮表头表面，明确拉开表头与数据行的明暗层级 */
+    :where([data-theme="dark"]) & {
+      background: var(--lg-surface-elevated);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :where(:root:not([data-theme="light"])) & {
+        background: var(--lg-surface-elevated);
+      }
+    }
+  }
+
+  .stickyHeader .header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    box-shadow: inset 0 -1px 0 var(--lg-border);
   }
 
   .body {
@@ -49,16 +74,121 @@
     }
   }
 
+  .rowInteractive {
+    cursor: pointer;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: color-mix(in srgb, var(--lg-well) 92%, transparent);
+      }
+    }
+  }
+
+  .rowSelected {
+    background: color-mix(in srgb, var(--lg-brand) 12%, var(--lg-surface));
+
+    > .cell:first-child {
+      box-shadow: inset 3px 0 0 var(--lg-brand);
+
+      :dir(rtl) & {
+        box-shadow: inset -3px 0 0 var(--lg-brand);
+      }
+    }
+
+    :where([data-theme="dark"]) & {
+      background: color-mix(in srgb, var(--lg-brand) 20%, var(--lg-surface));
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :where(:root:not([data-theme="light"])) & {
+        background: color-mix(in srgb, var(--lg-brand) 20%, var(--lg-surface));
+      }
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: color-mix(in srgb, var(--lg-brand) 18%, var(--lg-surface));
+      }
+    }
+  }
+
   .head {
+    box-sizing: border-box;
     padding: 10px 14px;
     color: var(--lg-fg-muted);
     font-size: var(--lg-text-caption);
     font-weight: 600;
     letter-spacing: 0.01em;
+    text-align: start;
     white-space: nowrap;
   }
 
+  .headSortable {
+    padding: 4px 6px;
+  }
+
+  .sortBtn {
+    @include mixins.focus-ring;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    box-sizing: border-box;
+    padding: 6px 8px;
+    border: none;
+    border-radius: var(--lg-radius-xs);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color 120ms var(--lg-ease-out),
+      color 120ms var(--lg-ease-out);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: color-mix(in srgb, var(--lg-fg) 6%, transparent);
+        color: var(--lg-fg);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  .sortLabel {
+    display: inline-block;
+  }
+
+  .sortIcons {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    line-height: 0;
+  }
+
+  .sortIcon {
+    display: block;
+    margin: -1.5px 0;
+    color: var(--lg-fg-faint);
+    opacity: 0.48;
+    transition:
+      color 120ms var(--lg-ease-out),
+      opacity 120ms var(--lg-ease-out);
+  }
+
+  .sortIconActive {
+    color: var(--lg-brand);
+    opacity: 1;
+  }
+
   .cell {
+    box-sizing: border-box;
     padding: 10px 14px;
     vertical-align: middle;
   }
@@ -68,6 +198,14 @@
     .cell {
       padding: 7px 10px;
     }
+
+    .headSortable {
+      padding: 2px 4px;
+    }
+
+    .sortBtn {
+      padding: 5px 6px;
+    }
   }
 
   .caption {
@@ -76,6 +214,58 @@
     color: var(--lg-fg-muted);
     font-size: var(--lg-text-caption);
     caption-side: bottom;
-    text-align: left;
+    text-align: start;
+  }
+
+  /* 窄屏（<640px）自动折叠为字段-值卡片，消除横向拖拽痛苦 */
+  @media (max-width: 639px) {
+    .responsiveCards {
+      .header {
+        display: none;
+      }
+
+      .body {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 8px;
+      }
+
+      .body .row {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 10px 12px;
+        border: 1px solid var(--lg-border);
+        border-radius: var(--lg-radius-sm);
+        background: var(--lg-surface);
+      }
+
+      .cell {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 0;
+        text-align: end;
+
+        &::before {
+          content: attr(data-label);
+          color: var(--lg-fg-muted);
+          font-size: var(--lg-text-caption);
+          font-weight: 500;
+          text-align: start;
+          flex-shrink: 0;
+        }
+      }
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    .wrapper,
+    .header,
+    .body .row:not(:last-child) {
+      border-color: var(--lg-border-strong);
+    }
   }
 }

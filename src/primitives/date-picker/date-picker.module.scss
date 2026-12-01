@@ -107,15 +107,15 @@
     .input {
       flex: 0 0 auto;
       width: 78px;
-      text-align: left;
+      text-align: start;
     }
 
     .clearBtn {
-      margin-left: auto;
+      margin-inline-start: auto;
     }
 
     .clearBtn[data-empty] + .triggerBtn {
-      margin-left: auto;
+      margin-inline-start: auto;
     }
   }
 
@@ -521,5 +521,110 @@
     @media (prefers-reduced-motion: reduce) {
       transition: none;
     }
+  }
+
+  /* ===== DateTimePicker / WeekPicker 组合触发器与弹层底部栏 ===== */
+  .compositeField {
+    min-width: 224px;
+    padding-inline-end: 8px;
+  }
+
+  .compositeTrigger {
+    @include mixins.focus-ring;
+
+    border-radius: var(--lg-radius-xs);
+
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    padding: 0 2px;
+    border: 0;
+    background: transparent;
+    color: var(--lg-fg);
+    font-family: var(--lg-font-sans);
+    font-size: inherit;
+    font-variant-numeric: tabular-nums;
+    text-align: start;
+    cursor: pointer;
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+  }
+
+  .compositePlaceholder {
+    color: var(--lg-fg-faint);
+  }
+
+  .compositeText {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .triggerStaticIcon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    color: var(--lg-fg-muted);
+    pointer-events: none;
+  }
+
+  .compositePopover {
+    width: auto;
+    max-width: none;
+    padding: 4px;
+  }
+
+  .timeFooter {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 4px 6px 6px;
+    padding-top: 8px;
+    border-top: 1px solid var(--lg-border);
+  }
+
+  .timeInputRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .timeFooterLabel {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--lg-fg-muted);
+    font-size: var(--lg-text-caption);
+    font-weight: 500;
+  }
+
+  .timeFooterActions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .weekFooter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 4px 6px 6px;
+    padding-top: 8px;
+    border-top: 1px solid var(--lg-border);
+  }
+
+  .weekFooterHint {
+    color: var(--lg-fg-muted);
+    font-size: var(--lg-text-caption);
+    font-variant-numeric: tabular-nums;
   }
 }

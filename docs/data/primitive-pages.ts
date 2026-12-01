@@ -1,7 +1,7 @@
 import type { DocPage } from "./types";
 
 /**
- * 11 组基础无玻璃原子文档（单源配置）。
+ * 全部基础无玻璃原语与矢量图标集文档（单源配置，按 Apple HIG 七大类归组）。
  * 纯 CSS Modules（*.module.scss）+ @ui-sdk/react 行为内核，零 WebGL、零重型滤镜，
  * 为表单、弹窗、数据阅读等高信息密度区域提供清晰克制的中性灰底座。
  */
@@ -9,7 +9,8 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "input",
     group: "primitives",
-    title: "Input / Textarea 输入框",
+    category: "selection",
+    title: "Input 输入框与文本域",
     exportName: "Input",
     subpath: "input",
     tag: "无玻璃",
@@ -72,6 +73,7 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "field",
     group: "primitives",
+    category: "selection",
     title: "Field 表单字段",
     exportName: "Field",
     subpath: "field",
@@ -137,24 +139,28 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "dialog",
     group: "primitives",
-    title: "Dialog 对话框",
-    exportName: "Dialog",
+    category: "presentation",
+    title: "Dialog 对话框与浮动面板",
+    exportName: "Dialog / FloatingPanel",
     subpath: "dialog",
     tag: "无玻璃",
-    signature: "基于浏览器原生 Top Layer 的纯净模态对话框，支持异步关闭动作。",
+    signature:
+      "基于浏览器原生 Top Layer 的纯净模态对话框与非模态浮动面板（FloatingPanel），支持异步关闭与边沿停靠。",
     description:
-      "采用纯净高对比表面保障长表单与决策文案零干扰阅读。内建焦点陷阱、Esc 关闭、嵌套缩放及 `DialogClose action` 异步等待保护。",
+      "默认以模态方式呈现并内建焦点陷阱、滚动锁定与 `DialogClose action` 异步等待保护；使用 `FloatingPanel`（或 `<Dialog modal={false}>`）搭配 `placement` 可构建不锁背景滚动的页内查找条、新建评论框等非模态浮窗。",
     hero: { id: "primitive-dialog-basic", backdrop: "neutral" },
     blocks: [
       {
         type: "when",
         use: [
-          "需要打断当前任务并聚焦完成的表单编辑、配置创建、风险确认",
+          "需要打断当前任务并聚焦完成的表单编辑、配置创建、风险确认（默认 `Dialog`）",
+          "编辑器页内查找替换条、选区评论输入、辅助检查器等允许同时操作底层页面的非模态浮窗（`FloatingPanel` + `placement=\"top-end\"`）",
           "可通过 `DialogTrigger render={<GlassButton />}` 与液态玻璃触发器无缝搭配",
         ],
         avoid: [
-          "与触发按钮位置强绑定的轻提示（请使用 `GlassPopover`）",
+          "与触发按钮位置强绑定的轻提示（请使用 `GlassPopover` / `Popover`）",
           "单向非阻断状态反馈（请使用 `Toast`）",
+          "严禁在模态 Dialog 内再嵌套打开模态 Dialog",
         ],
       },
       {
@@ -162,6 +168,7 @@ export const PRIMITIVE_PAGES: DocPage[] = [
         subpath: "dialog",
         imports: [
           "Dialog",
+          "FloatingPanel",
           "DialogTrigger",
           "DialogBackdrop",
           "DialogContent",
@@ -205,6 +212,7 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "drawer",
     group: "primitives",
+    category: "presentation",
     title: "Drawer 抽屉",
     exportName: "Drawer",
     subpath: "drawer",
@@ -273,6 +281,7 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "tooltip",
     group: "primitives",
+    category: "presentation",
     title: "Tooltip 文字提示",
     exportName: "Tooltip",
     subpath: "tooltip",
@@ -324,13 +333,27 @@ export const PRIMITIVE_PAGES: DocPage[] = [
             type: "string",
             description: "（TooltipShortcut）快捷键字符串，例如 `Mod+K`，自动按系统格式化。",
           },
+          {
+            name: "lines / label",
+            type: "number / ReactNode",
+            default: "1 / —",
+            description: "（OverflowTooltip）最大展示行数与自定义气泡文案；仅在文本真实溢出截断时弹出提示。",
+          },
         ],
+      },
+      { type: "h", id: "overflow-tooltip", text: "溢出自适应提示（OverflowTooltip）" },
+      {
+        type: "demo",
+        id: "primitive-overflow-tooltip",
+        title: "仅在文本发生溢出截断时弹出提示气泡",
+        backdrop: "neutral",
       },
     ],
   },
   {
     slug: "toast",
     group: "primitives",
+    category: "presentation",
     title: "Toast 轻提示",
     exportName: "ToastRegion",
     subpath: "toast",
@@ -381,35 +404,49 @@ export const PRIMITIVE_PAGES: DocPage[] = [
             type: "(promise, { loading, success, error })",
             description: "自动追踪异步 Promise 生命周期并原地平滑切换文案与状态图标。",
           },
+          {
+            name: "toast.loading / toast.update",
+            type: "(title, options?) => id / (id, options) => boolean",
+            description: "手动发起常驻加载通知并按返回 `id` 原地更新为成功/失败态，适合导入任务等异步流。",
+          },
         ],
+      },
+      { type: "h", id: "toast-update", text: "按 ID 原地更新（loading → success）" },
+      {
+        type: "demo",
+        id: "primitive-toast-update",
+        title: "先返回 loading ID，任务完成后按 ID 原地更新",
+        backdrop: "neutral",
       },
     ],
   },
   {
     slug: "avatar",
     group: "primitives",
-    title: "Avatar 头像",
-    exportName: "Avatar",
+    category: "content",
+    title: "Avatar 头像与头像组",
+    exportName: "Avatar / AvatarGroup",
     subpath: "avatar",
     tag: "无玻璃",
-    signature: "支持图片加载防闪烁与首字母兜底占位的基础头像原子。",
+    signature: "支持图片防闪烁占位、首字母兜底与堆叠溢出计数（AvatarGroup）的基础头像原语。",
     description:
-      "基于 `@ui-sdk/react/avatar`，图片在完全加载就绪前保持隐藏并自动展示 `fallback`，同时支持快捷属性写法与子组件组合写法。",
+      "基于 `@ui-sdk/react/avatar`，图片在完全加载就绪前保持隐藏并自动展示 `fallback`，配合 `AvatarGroup` 可一键呈现协作者/贡献者堆叠头像与 `+N` 折叠计数。",
     hero: { id: "primitive-avatar-basic", backdrop: "neutral" },
     blocks: [
       {
         type: "when",
         use: [
           "用户账号头像、协作者列表、评论作者标识",
+          "文档版本贡献者、日程参与人与页面验证人堆叠头像展示（`AvatarGroup`）",
         ],
         avoid: [
-          "展示大幅封面图或商品海报（请使用原生 `<img>` 与明确宽高比）",
+          "展示大幅封面图或商品海报（请使用 `@lec-space/ui/image` 并声明明确宽高比）",
         ],
       },
       {
         type: "install",
         subpath: "avatar",
-        imports: ["Avatar", "AvatarImage", "AvatarFallback"],
+        imports: ["Avatar", "AvatarGroup", "AvatarImage", "AvatarFallback"],
       },
       { type: "h", id: "props", text: "API 属性" },
       {
@@ -444,6 +481,7 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "separator",
     group: "primitives",
+    category: "layout",
     title: "Separator 分割线",
     exportName: "Separator",
     subpath: "separator",
@@ -481,7 +519,8 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "progress",
     group: "primitives",
-    title: "Progress / Spinner / Skeleton",
+    category: "status",
+    title: "Progress 进度与加载",
     exportName: "Progress",
     subpath: "progress",
     tag: "无玻璃",
@@ -541,13 +580,27 @@ export const PRIMITIVE_PAGES: DocPage[] = [
             default: '"rect"',
             description: "（Skeleton）骨架块形状与快捷尺寸。",
           },
+          {
+            name: "visible / label / spinnerSize",
+            type: 'boolean / ReactNode / "sm" | "md" | "lg"',
+            default: '— / — / "md"',
+            description: "（LoadingOverlay）局部非阻断加载遮罩显隐、提示文案与图标规格。",
+          },
         ],
+      },
+      { type: "h", id: "loading-overlay", text: "局部非阻断加载遮罩（LoadingOverlay）" },
+      {
+        type: "demo",
+        id: "primitive-loading-overlay",
+        title: "覆盖卡片或表格局部区域，不阻塞页面其他操作",
+        backdrop: "neutral",
       },
     ],
   },
   {
     slug: "typography",
     group: "primitives",
+    category: "content",
     title: "Typography 排版",
     exportName: "Heading",
     subpath: "typography",
@@ -589,13 +642,32 @@ export const PRIMITIVE_PAGES: DocPage[] = [
             type: "原生 code / kbd 属性",
             description: "分别渲染行内等宽代码徽章与带微立体底边的快捷键键帽。",
           },
+          {
+            name: "Link / Anchor",
+            type: 'tone / underline / external',
+            default: '"brand" / "hover" / false',
+            description: "语义超链接原语，内置焦点环、下划线策略与外链安全属性。",
+          },
+          {
+            name: "VisuallyHidden",
+            type: "ComponentPropsWithoutRef<'span'>",
+            description: "无障碍读屏可见、视觉隐藏原语。",
+          },
         ],
+      },
+      { type: "h", id: "links-a11y", text: "链接（Link / Anchor）与读屏隐藏（VisuallyHidden）" },
+      {
+        type: "demo",
+        id: "primitive-typography-links",
+        title: "语义链接色调、下划线策略与无障碍读屏辅助",
+        backdrop: "neutral",
       },
     ],
   },
   {
     slug: "table",
     group: "primitives",
+    category: "content",
     title: "Table 表格",
     exportName: "Table",
     subpath: "table",
@@ -629,6 +701,13 @@ export const PRIMITIVE_PAGES: DocPage[] = [
           "TableCaption",
         ],
       },
+      { type: "h", id: "table-interactive", text: "粘性表头、列排序与选中行" },
+      {
+        type: "demo",
+        id: "primitive-table-interactive",
+        title: "支持点击列头排序、点击行高亮与窄屏 data-label 折叠卡片",
+        backdrop: "neutral",
+      },
       { type: "h", id: "props", text: "API 属性" },
       {
         type: "props",
@@ -638,6 +717,30 @@ export const PRIMITIVE_PAGES: DocPage[] = [
             type: "boolean",
             default: "false",
             description: "开启紧凑单元格内边距（7px 10px），适合高密度参数对照。",
+          },
+          {
+            name: "stickyHeader / maxHeight",
+            type: "boolean / number | string",
+            default: "false",
+            description: "开启粘性吸顶表头并限定容器滚动最大高度。",
+          },
+          {
+            name: "responsiveCards",
+            type: "boolean",
+            default: "false",
+            description: "窄屏 `<640px` 自动依据 `TableCell` 的 `label` / `data-label` 折叠为纵排卡片。",
+          },
+          {
+            name: "sortable / sortDirection / onSort",
+            type: 'boolean / "asc" | "desc" | false / () => void',
+            default: "false",
+            description: "（TableHead）列排序按钮、排序箭头高亮与 `aria-sort` 语义标注。",
+          },
+          {
+            name: "interactive / selected",
+            type: "boolean",
+            default: "false",
+            description: "（TableRow）可点击行态与选中高亮态。",
           },
           {
             name: "wrapperClassName",
@@ -651,29 +754,32 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "plain-button",
     group: "primitives",
-    title: "Button 基础按钮",
-    exportName: "Button",
+    category: "menus",
+    title: "Button 基础按钮与按钮组",
+    exportName: "Button / IconButton / CloseButton / ButtonGroup",
     subpath: "plain-button",
     tag: "macOS 27",
     signature:
-      "对标 macOS 27 内容区标准无玻璃推按钮：微立体描边、系统强调蓝与内置异步加载小圈。",
+      "对标 macOS 27 内容区标准无玻璃按钮家族：含推按钮、纯图标按钮、关闭按钮与无缝贴合按钮组。",
     description:
-      "基于 `@ui-sdk/react/button`，提供 `default` / `primary` / `secondary` / `destructive` / `ghost` 五种变体及 `26 / 32 / 38px` 桌面紧凑尺寸，与 `Input`、`Stepper` 严丝合缝水平齐平。",
+      "基于 `@ui-sdk/react/button`，零 WebGL，提供 `Button`、`IconButton`（强制 `aria-label` 与 `active` 激活态）、`CloseButton` 以及 `ButtonGroup`（水平/垂直拼接），适用于表单、表格行操作与富文本固定工具栏。",
     hero: { id: "primitive-button-basic", backdrop: "neutral" },
     blocks: [
       {
         type: "when",
         use: [
           "表单内部提交/取消、表格行内操作、弹窗按钮与高密度设置页控件",
+          "富文本工具栏、对齐切换、撤销重做等需要内容区零 WebGL 按钮组的场景（`ButtonGroup` + `IconButton`）",
         ],
         avoid: [
-          "悬浮于彩色画布或页面核心焦点入口的液态主按钮（请使用 `GlassButton`）",
+          "悬浮于彩色画布或页面核心焦点入口的液态主按钮（请使用 `GlassButton` / `GlassButtonGroup`）",
+          "同一个 `ButtonGroup` 内不要混排纯图标按钮与纯文字按钮",
         ],
       },
       {
         type: "install",
         subpath: "plain-button",
-        imports: ["Button"],
+        imports: ["Button", "IconButton", "CloseButton", "ButtonGroup"],
       },
       { type: "h", id: "props", text: "API 属性" },
       {
@@ -709,6 +815,7 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "radio",
     group: "primitives",
+    category: "selection",
     title: "RadioGroup 单选组",
     exportName: "RadioGroup",
     subpath: "radio",
@@ -751,6 +858,7 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "segmented-control",
     group: "primitives",
+    category: "selection",
     title: "SegmentedControl 分段器",
     exportName: "SegmentedControl",
     subpath: "segmented-control",
@@ -794,6 +902,7 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "stepper",
     group: "primitives",
+    category: "selection",
     title: "Stepper 数值步进器",
     exportName: "Stepper",
     subpath: "stepper",
@@ -836,7 +945,8 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "group-box",
     group: "primitives",
-    title: "GroupBox / FormRow 设置盒",
+    category: "layout",
+    title: "GroupBox 设置盒",
     exportName: "GroupBox",
     subpath: "group-box",
     tag: "macOS 27",
@@ -872,6 +982,7 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "alert",
     group: "primitives",
+    category: "presentation",
     title: "Alert 确认警告框",
     exportName: "Alert",
     subpath: "alert",
@@ -925,6 +1036,7 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "plain-card",
     group: "primitives",
+    category: "layout",
     title: "Card 内容卡片",
     exportName: "Card",
     subpath: "plain-card",
@@ -989,8 +1101,53 @@ export const PRIMITIVE_PAGES: DocPage[] = [
     ],
   },
   {
+    slug: "tags-input",
+    group: "primitives",
+    category: "selection",
+    title: "TagsInput 标签输入",
+    exportName: "TagsInput",
+    subpath: "tags-input",
+    tag: "Token Field",
+    signature:
+      "对标 macOS Token Field 的自由文本标签输入原语：支持回车/分隔符即时成片、多行粘贴拆分、去重脉冲与自定义校验。",
+    description:
+      "零 WebGL、纯 CSS Modules 构建，适用于批量邮箱邀请、SSO 允许域名、考勤 IP/CIDR 列表与自由关键词录入。完整保护中文 IME 组合选词阶段，空输入框支持 `Backspace` / 左右方向键游走删改标签。",
+    hero: { id: "primitive-tags-input", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "install",
+        subpath: "tags-input",
+        imports: ["TagsInput"],
+      },
+      {
+        type: "when",
+        use: [
+          "批量录入自由文本项（成员邀请邮箱、允许域名、IP/CIDR 网段、自定义文章标签）",
+          "需要直接粘贴逗号、分号、Tab 或换行分隔列表并一次性校验拆分的表单字段",
+        ],
+        avoid: [
+          "仅允许从已知固定候选集多选时，请优先使用带下拉检索的 `Combobox`（`ComboboxChips`）",
+        ],
+      },
+      {
+        type: "props",
+        rows: [
+          { name: "value / defaultValue / onValueChange", type: "string[]", description: "受控或非受控标签数组" },
+          { name: "size", type: '"sm" | "md" | "lg"', default: '"md"', description: "最小高度阶梯（26px / 32px / 38px），换行自然撑高" },
+          { name: "maxTags", type: "number", description: "最多可添加的标签数量（传入时自动显示右侧计数）" },
+          { name: "allowDuplicates", type: "boolean", default: "false", description: "是否允许重复项；关闭时重复输入会对已有标签脉冲提示" },
+          { name: "splitChars", type: "readonly string[]", default: '[",", "，", ";", "；"]', description: "键入时自动提交标签的分隔符集合" },
+          { name: "acceptPasteSplit / addOnBlur", type: "boolean", default: "true", description: "粘贴多段文本自动拆分；失焦自动提交当前草稿" },
+          { name: "validate / onReject", type: "fn", description: "自定义格式校验（返回 true 或错误文案）及拒绝回调" },
+          { name: "clearable / disabled / readOnly / invalid", type: "boolean", description: "一键清空、禁用、只读与校验异常态" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "tag",
     group: "primitives",
+    category: "content",
     title: "Tag 标签与筛选胶囊",
     exportName: "Tag",
     subpath: "tag",
@@ -1045,6 +1202,7 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "callout",
     group: "primitives",
+    category: "status",
     title: "Callout 页内提示横幅",
     exportName: "Callout",
     subpath: "callout",
@@ -1087,6 +1245,7 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "empty",
     group: "primitives",
+    category: "status",
     title: "Empty 空状态",
     exportName: "Empty",
     subpath: "empty",
@@ -1134,6 +1293,7 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "combobox",
     group: "primitives",
+    category: "selection",
     title: "Combobox 可搜索选择",
     exportName: "Combobox",
     subpath: "combobox",
@@ -1188,6 +1348,7 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "statistic",
     group: "primitives",
+    category: "content",
     title: "Statistic 指标数值",
     exportName: "Statistic",
     subpath: "statistic",
@@ -1245,6 +1406,7 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "pagination",
     group: "primitives",
+    category: "navigation",
     title: "Pagination 分页器",
     exportName: "Pagination",
     subpath: "pagination",
@@ -1288,6 +1450,7 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "mention",
     group: "primitives",
+    category: "selection",
     title: "Mention 提及与 @ 输入",
     exportName: "Mention",
     subpath: "mention",
@@ -1357,7 +1520,8 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "plain-checkbox",
     group: "primitives",
-    title: "复选框 Checkbox",
+    category: "selection",
+    title: "Checkbox 复选框",
     exportName: "Checkbox / CheckboxGroup",
     subpath: "plain-checkbox",
     tag: "无玻璃",
@@ -1381,7 +1545,8 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "plain-switch",
     group: "primitives",
-    title: "开关 Switch",
+    category: "selection",
+    title: "Switch 开关",
     exportName: "Switch",
     subpath: "plain-switch",
     tag: "无玻璃",
@@ -1405,7 +1570,8 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "plain-select",
     group: "primitives",
-    title: "下拉选择 Select",
+    category: "selection",
+    title: "Select 下拉选择",
     exportName: "Select",
     subpath: "plain-select",
     tag: "无玻璃",
@@ -1430,7 +1596,8 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "number-input",
     group: "primitives",
-    title: "数字输入 NumberInput",
+    category: "selection",
+    title: "NumberInput 数字输入",
     exportName: "NumberInput",
     subpath: "number-input",
     tag: "无玻璃",
@@ -1454,7 +1621,8 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "password-input",
     group: "primitives",
-    title: "密码输入 PasswordInput",
+    category: "selection",
+    title: "PasswordInput 密码输入",
     exportName: "PasswordInput",
     subpath: "password-input",
     tag: "无玻璃",
@@ -1476,9 +1644,58 @@ export const PRIMITIVE_PAGES: DocPage[] = [
     ],
   },
   {
+    slug: "calendar",
+    group: "primitives",
+    category: "selection",
+    title: "Calendar 内联月历",
+    exportName: "Calendar",
+    subpath: "calendar",
+    tag: "嵌入式日历",
+    signature:
+      "独立可嵌入的 macOS 27 月历原语：支持单选/区间/多选、年月下拉快跳、日程事件标记点与侧栏迷你尺寸。",
+    description:
+      "基于 `@ui-sdk/react/calendar` 构建，零 WebGL 与零第三方日期库；单 Tab 焦点、方向键跨月漫游与 `tabular-nums` 对齐，既可作为侧栏常驻迷你月历（`size=\"sm\"`），也可配合 `bordered={false}` 直接嵌入多维表格或自定义 Popover。",
+    hero: { id: "primitive-calendar", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "install",
+        subpath: "calendar",
+        imports: ["Calendar", "createCalendarController"],
+      },
+      {
+        type: "when",
+        use: [
+          "日程侧栏常驻迷你月历（`size=\"sm\"` + `markers` 日程小圆点提示）",
+          "嵌入多维表格单元格、筛选弹层或排期看板的日期/区间选择（`bordered={false}`）",
+          "跨年份快速跳转场景（`captionLayout=\"dropdown\"` + `showTodayButton`）",
+        ],
+        avoid: [
+          "常规表单输入日期请优先使用带键盘输入与弹出层的 `DatePicker` / `DateRangePicker`",
+          "复杂课程表或 24 小时多人排班画布属于垂类日程模块，不应强行塞入基础月历原语",
+        ],
+      },
+      {
+        type: "props",
+        rows: [
+          { name: "mode", type: '"single" | "range" | "multiple"', default: '"single"', description: "选择模式：单日、日期区间或多日" },
+          { name: "value / defaultValue / onValueChange", type: "CalendarValue", description: "受控或非受控选中值（ISO 日期字符串、区间元组或字符串数组）" },
+          { name: "month / defaultMonth / onMonthChange", type: "string", description: "受控或非受控展示月份（`YYYY-MM`）" },
+          { name: "captionLayout", type: '"label" | "dropdown"', default: '"label"', description: "头部导航形态：纯年月标题或复用本库 Select 的带物理动效年月下拉快跳" },
+          { name: "size", type: '"sm" | "md"', default: '"md"', description: "紧凑迷你月历（sm）或标准月历（md）" },
+          { name: "bordered", type: "boolean", default: "true", description: "是否展示卡片描边；嵌入外部 Popover 时可关闭" },
+          { name: "months", type: "number", default: "1", description: "并排展示的月份数量（1~3）" },
+          { name: "markers", type: "Record<string, CalendarDayMarkerInput>", description: "按 `YYYY-MM-DD` 挂载 1~3 枚日程语义圆点（支持语义 tone 或自定义 color）" },
+          { name: "showTodayButton / footer", type: "boolean / ReactNode", default: "false", description: "底部「今天」快捷跳转按钮及自定义扩展内容插槽" },
+          { name: "renderDay", type: "(cell: CalendarGridCell) => ReactNode", description: "自定义日格内容渲染钩子" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "date-picker",
     group: "primitives",
-    title: "日期与区间 DatePicker",
+    category: "selection",
+    title: "DatePicker 日期与区间",
     exportName: "DatePicker / DateRangePicker",
     subpath: "date-picker",
     tag: "无玻璃",
@@ -1487,14 +1704,27 @@ export const PRIMITIVE_PAGES: DocPage[] = [
       "基于 `@ui-sdk/react/date-picker` 封装，输出标准无时区偏移的 ISO 字符串（`YYYY-MM-DD` 或 `[startISO, endISO]`），默认中文区域与 `tabular-nums` 等宽数字对齐。",
     hero: { id: "primitive-date-picker", backdrop: "neutral" },
     blocks: [
-      { type: "install", subpath: "date-picker", imports: ["DatePicker", "DateRangePicker"] },
+      {
+        type: "install",
+        subpath: "date-picker",
+        imports: ["DatePicker", "DateRangePicker", "DateTimePicker", "WeekPicker"],
+      },
+      { type: "h", id: "datetime-week", text: "日期时间（DateTimePicker）与周选择（WeekPicker）" },
+      {
+        type: "demo",
+        id: "primitive-date-time-week",
+        title: "替代原生 datetime-local 与 week 输入框",
+        backdrop: "neutral",
+      },
       {
         type: "props",
         rows: [
-          { name: "value / onValueChange", type: "string | null 或 [string, string] | null", description: "单日 ISO 字符串或起止区间元组" },
+          { name: "value / onValueChange", type: "string | null 或 [string, string] | null", description: "单日 ISO 字符串、起止区间、`YYYY-MM-DDTHH:mm` 或 ISO 周 `YYYY-Www`" },
           { name: "min / max / unavailable", type: "string / DateMatchers", description: "最小/最大可选日期与禁用日期规则（支持周末、区间、函数）" },
           { name: "presets", type: "DatePickerPresetItem[]", description: "面板底部的快捷日期/区间预设按钮" },
           { name: "months", type: "1 | 2", default: "2", description: "（DateRangePicker）并排显示的月份数" },
+          { name: "granularity", type: '"minute" | "second"', default: '"minute"', description: "（DateTimePicker）时间精度" },
+          { name: "formatLabel", type: "(info: IsoWeekInfo) => string", description: "（WeekPicker）自定义已选周次的展示文案，支持回传起止周一/周日" },
         ],
       },
     ],
@@ -1502,7 +1732,8 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "plain-badge",
     group: "primitives",
-    title: "角标 Badge",
+    category: "status",
+    title: "Badge 角标",
     exportName: "Badge",
     subpath: "plain-badge",
     tag: "无玻璃",
@@ -1531,7 +1762,7 @@ export const PRIMITIVE_PAGES: DocPage[] = [
           { name: "dot / pulse", type: "boolean", default: "false", description: "纯圆点模式与呼吸脉冲光环（自动响应 `prefers-reduced-motion`）" },
           { name: "tone", type: '"danger" | "brand" | "success" | "warning" | "neutral"', default: '"danger"', description: "语义色调，默认与 Dock 角标一致采用 `--lg-danger`" },
           { name: "size", type: '"sm" | "md"', default: '"md"', description: "尺寸阶梯：`sm`（16px，对齐 Dock）或 `md`（18px）" },
-          { name: "placement / overlap / offset / ring", type: '"top-right" | "top-left" | "bottom-right" | "bottom-left" / "rectangular" | "circular" / [number, number] / boolean', default: '"top-right" / "rectangular"', description: "包裹子元素时的锚定角位、外轮廓几何（圆形头像传 `circular` 自动贴合圆周 45°）、像素微调与 `2px` 表面裁切隔离环" },
+          { name: "placement / overlap / offset / ring", type: '"top-end" | "top-start" | "bottom-end" | "bottom-start"（兼容 top-right 等） / "rectangular" | "circular" / [number, number] / boolean', default: '"top-end" / "rectangular"', description: "包裹子元素时的逻辑锚定角位（兼容 RTL）、外轮廓几何（圆形头像传 `circular` 自动贴合圆周 45°）、像素微调与 `2px` 表面裁切隔离环" },
         ],
       },
     ],
@@ -1539,7 +1770,8 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "file-input",
     group: "primitives",
-    title: "文件上传 FileInput",
+    category: "selection",
+    title: "FileInput 文件上传",
     exportName: "FileInput",
     subpath: "file-input",
     tag: "无玻璃",
@@ -1563,7 +1795,8 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "skeleton",
     group: "primitives",
-    title: "骨架屏 Skeleton",
+    category: "status",
+    title: "Skeleton 骨架屏",
     exportName: "Skeleton / SkeletonGroup",
     subpath: "skeleton",
     tag: "HIG 加载",
@@ -1599,7 +1832,8 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "accordion",
     group: "primitives",
-    title: "手风琴与披露 Accordion",
+    category: "layout",
+    title: "Accordion 手风琴与披露",
     exportName: "Accordion / Disclosure",
     subpath: "accordion",
     tag: "HIG 渐进披露",
@@ -1646,7 +1880,8 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "plain-dropdown-menu",
     group: "primitives",
-    title: "下拉菜单 DropdownMenu",
+    category: "menus",
+    title: "DropdownMenu 下拉菜单",
     exportName: "DropdownMenu",
     subpath: "plain-dropdown-menu",
     tag: "无玻璃",
@@ -1698,7 +1933,8 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "context-menu",
     group: "primitives",
-    title: "右键菜单 ContextMenu",
+    category: "menus",
+    title: "ContextMenu 右键菜单",
     exportName: "ContextMenu",
     subpath: "context-menu",
     tag: "HIG 桌面菜单",
@@ -1747,7 +1983,8 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "command-palette",
     group: "primitives",
-    title: "命令面板 CommandPalette",
+    category: "navigation",
+    title: "CommandPalette 命令面板",
     exportName: "CommandPalette / Command",
     subpath: "command-palette",
     tag: "HIG ⌘K 搜索",
@@ -1799,7 +2036,8 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "plain-popover",
     group: "primitives",
-    title: "气泡浮层与情境提示 Popover / Tip",
+    category: "presentation",
+    title: "Popover 气泡与情境提示",
     exportName: "Popover / Tip",
     subpath: "plain-popover",
     tag: "HIG 引导帮助",
@@ -1847,7 +2085,8 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "breadcrumb",
     group: "primitives",
-    title: "面包屑 Breadcrumb",
+    category: "navigation",
+    title: "Breadcrumb 面包屑",
     exportName: "Breadcrumb",
     subpath: "breadcrumb",
     tag: "HIG 路径导航",
@@ -1882,7 +2121,8 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "tree",
     group: "primitives",
-    title: "树形大纲 Tree",
+    category: "content",
+    title: "Tree 树形大纲",
     exportName: "Tree / TreeItem",
     subpath: "tree",
     tag: "HIG 文件大纲",
@@ -1915,7 +2155,8 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "split-view",
     group: "primitives",
-    title: "可调分栏 SplitView",
+    category: "layout",
+    title: "SplitView 可调分栏",
     exportName: "SplitView / SplitPane / SplitHandle",
     subpath: "split-view",
     tag: "HIG 多任务分屏",
@@ -1939,7 +2180,8 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "plain-tabs",
     group: "primitives",
-    title: "选项卡 Tabs",
+    category: "navigation",
+    title: "Tabs 选项卡",
     exportName: "Tabs",
     subpath: "plain-tabs",
     tag: "无玻璃",
@@ -1977,7 +2219,8 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "otp-input",
     group: "primitives",
-    title: "验证码输入 OTPInput",
+    category: "selection",
+    title: "OTPInput 验证码输入",
     exportName: "OTPInput",
     subpath: "otp-input",
     tag: "HIG 账户安全",
@@ -2016,7 +2259,8 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "rating",
     group: "primitives",
-    title: "星级评分 Rating",
+    category: "selection",
+    title: "Rating 星级评分",
     exportName: "Rating",
     subpath: "rating",
     tag: "HIG 评分反馈",
@@ -2053,7 +2297,8 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "carousel",
     group: "primitives",
-    title: "轮播视图 Carousel",
+    category: "content",
+    title: "Carousel 轮播视图",
     exportName: "Carousel",
     subpath: "carousel",
     tag: "HIG 引导展示",
@@ -2100,7 +2345,8 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "scroll-area",
     group: "primitives",
-    title: "滚动容器 ScrollArea",
+    category: "layout",
+    title: "ScrollArea 滚动容器",
     exportName: "ScrollArea",
     subpath: "scroll-area",
     tag: "HIG 悬浮滚动条",
@@ -2112,12 +2358,20 @@ export const PRIMITIVE_PAGES: DocPage[] = [
       {
         type: "install",
         subpath: "scroll-area",
-        imports: ["ScrollArea"],
+        imports: ["ScrollArea", "ScrollAreaAutosize"],
+      },
+      { type: "h", id: "autosize", text: "最大高度自适应（ScrollAreaAutosize）" },
+      {
+        type: "demo",
+        id: "primitive-scroll-area-autosize",
+        title: "少内容贴合自然高度，超出 maxHeight 自动触发悬浮细滚动条",
+        backdrop: "neutral",
       },
       {
         type: "when",
         use: [
           "侧栏大纲、日志流、检查器面板与固定高度分栏内的优雅独立滚动",
+          "弹窗正文、下拉结果等需要内容少时不留空白、超出上限才滚动的容器（`ScrollAreaAutosize`）",
         ],
         avoid: [
           "整页文档主滚动保持原生 `window` 滚动即可，切勿用 `ScrollArea` 包裹整页破坏浏览器地址栏收起与滚动记忆",
@@ -2127,6 +2381,7 @@ export const PRIMITIVE_PAGES: DocPage[] = [
         type: "props",
         rows: [
           { name: "orientation", type: '"vertical" | "horizontal" | "both"', default: '"vertical"', description: "启用的悬浮细滚动条轴向" },
+          { name: "autosize / maxHeight / maxWidth", type: "boolean / number | string", default: "false", description: "自适应高度模式与最大尺寸上限（传入 `maxHeight` 自动启用，或直接使用 `ScrollAreaAutosize`）" },
           { name: "bordered", type: "boolean", default: "false", description: "是否附带 macOS 卡片外框圆角与顶边微高光" },
           { name: "scrollEdge", type: "boolean", default: "false", description: "是否在未触顶/未触底的溢出边缘启用 18px 羽化渐隐遮罩" },
           { name: "viewportClassName", type: "string", description: "内部视口元素自定义样式类名" },
@@ -2137,7 +2392,8 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "undo",
     group: "primitives",
-    title: "撤销与重做 useUndo",
+    category: "menus",
+    title: "useUndo 撤销与重做",
     exportName: "useUndo",
     subpath: "undo",
     tag: "HIG ⌘Z 撤销",
@@ -2178,7 +2434,8 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "plain-slider",
     group: "primitives",
-    title: "滑块 Slider",
+    category: "selection",
+    title: "Slider 滑块",
     exportName: "Slider",
     subpath: "plain-slider",
     tag: "无玻璃",
@@ -2216,7 +2473,8 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "toggle",
     group: "primitives",
-    title: "开关按钮 Toggle",
+    category: "selection",
+    title: "Toggle 开关按钮",
     exportName: "Toggle / ToggleGroup",
     subpath: "toggle",
     tag: "HIG 按钮开关",
@@ -2254,7 +2512,8 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "gauge",
     group: "primitives",
-    title: "仪表盘 Gauge",
+    category: "status",
+    title: "Gauge 仪表盘",
     exportName: "Gauge / ActivityRings",
     subpath: "gauge",
     tag: "HIG 状态量表",
@@ -2291,7 +2550,8 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "color-picker",
     group: "primitives",
-    title: "颜色选择器 ColorPicker / ColorWell",
+    category: "selection",
+    title: "ColorPicker 颜色选择器",
     exportName: "ColorWell / ColorPicker",
     subpath: "color-picker",
     tag: "HIG 取色盘",
@@ -2328,7 +2588,8 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "time-input",
     group: "primitives",
-    title: "时间输入 TimeInput",
+    category: "selection",
+    title: "TimeInput 时间输入",
     exportName: "TimeInput",
     subpath: "time-input",
     tag: "HIG 时间选择",
@@ -2365,7 +2626,8 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "image",
     group: "primitives",
-    title: "图片与裁剪器 Image / ImageCropper",
+    category: "content",
+    title: "Image 图片与裁剪器",
     exportName: "Image / ImageCropper",
     subpath: "image",
     tag: "HIG 图像裁剪",
@@ -2389,10 +2651,18 @@ export const PRIMITIVE_PAGES: DocPage[] = [
           "小尺寸圆形人物姓名缩写头像直接使用 `@lec-space/ui/avatar`（`Avatar`）即可",
         ],
       },
+      { type: "h", id: "image-preview", text: "轻量灯箱放大预览（preview）" },
+      {
+        type: "demo",
+        id: "primitive-image-preview",
+        title: "点击或回车唤起原生 Top Layer 轻灯箱预览（支持缩放与 Esc 关闭）",
+        backdrop: "neutral",
+      },
       {
         type: "props",
         rows: [
           { name: "src / alt / aspectRatio / fit / radius", type: 'string / string / CSS aspectRatio / "cover" | "contain" | "fill" / "none" | "sm" | "md" | "lg" | "full"', default: 'fit="cover" / radius="md"', description: "（Image）图片源、无障碍替代文、固定比例、填充模式与圆角" },
+          { name: "preview / previewSrc", type: "boolean / string", default: "false", description: "（Image）开启点击放大轻灯箱预览及可选高清大图地址，打开时自动通知 `UIProvider`" },
           { name: "fallback / caption", type: "ReactNode / ReactNode", description: "（Image）加载失败自定义回退与语义 `<figcaption>` 图注" },
           { name: "src / shape / mode / aspectRatio / height", type: 'string / "circle" | "rectangle" / "frame" | "box" / number / number', default: '"circle" / "frame" / 240', description: "（ImageCropper）裁剪源图、选区形状、交互模式、锁定宽高比与视口高度" },
           { name: "onCropChange / onCropCommit / showControls", type: "(crop, details) => void / boolean", default: "showControls=true", description: "（ImageCropper）裁剪区域变更回调（可直接传入 `cropImage` 导出）与内置工具栏开关" },
@@ -2403,7 +2673,8 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "hover-card",
     group: "primitives",
-    title: "悬停预览卡 HoverCard",
+    category: "presentation",
+    title: "HoverCard 悬停预览卡",
     exportName: "HoverCard",
     subpath: "hover-card",
     tag: "HIG 轻预览",
@@ -2440,7 +2711,8 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "menubar",
     group: "primitives",
-    title: "应用菜单栏 Menubar",
+    category: "menus",
+    title: "Menubar 应用菜单栏",
     exportName: "Menubar",
     subpath: "menubar",
     tag: "HIG 菜单栏",
@@ -2485,7 +2757,8 @@ export const PRIMITIVE_PAGES: DocPage[] = [
   {
     slug: "action-sheet",
     group: "primitives",
-    title: "操作表 ActionSheet",
+    category: "presentation",
+    title: "ActionSheet 操作表",
     exportName: "ActionSheet",
     subpath: "action-sheet",
     tag: "HIG 底部操作表",
@@ -2530,13 +2803,358 @@ export const PRIMITIVE_PAGES: DocPage[] = [
     ],
   },
   {
+    slug: "copy-button",
+    group: "primitives",
+    category: "menus",
+    title: "CopyButton 复制按钮",
+    exportName: "CopyButton",
+    subpath: "copy-button",
+    tag: "剪贴板原语",
+    signature:
+      "内置非 HTTPS Clipboard 回退与原地图标平滑切换的一键复制原子，同时支持开箱按钮与 Render-Prop 模式。",
+    description:
+      "零 WebGL、纯 CSS Modules 构建。开箱自带剪贴板写入能力，宿主只需传入 `value` 即可使用：默认优先调用 `navigator.clipboard.writeText`，在内网 HTTP 或受限 WebView 下自动降级为 `textarea + execCommand`；仅在 Electron 等需要走原生 IPC 剪贴板的场景下才可选传 `copyText` 覆盖默认实现。",
+    hero: { id: "primitive-copy-button", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "install",
+        subpath: "copy-button",
+        imports: ["CopyButton", "copyToClipboard"],
+      },
+      {
+        type: "when",
+        use: [
+          "API Key、SCIM Token、MFA 恢复码、邀请码、命令行或分享链接的一键复制",
+          "需要自定义触发按钮样式时，通过 Render-Prop `({ copied, copy }) => ...` 复用剪贴板状态机",
+        ],
+        avoid: [
+          "需要弹出多格式复制菜单（如「复制 Markdown / 复制纯文本」）时请使用 `DropdownMenu`",
+        ],
+      },
+      {
+        type: "props",
+        rows: [
+          { name: "value", type: "string | (() => string)", description: "要写入剪贴板的文本（支持惰性求值函数）" },
+          { name: "timeout", type: "number", default: "1800", description: "复制成功态保持时长（毫秒），连点自动重置" },
+          { name: "variant / size / shape", type: '"default" | "secondary" | "ghost" / "sm" | "md" | "lg" / "rounded" | "pill"', default: '"default" / "sm" / "rounded"', description: "按钮外观、尺寸与圆角形态" },
+          { name: "label / copiedLabel", type: "ReactNode", description: "默认态与成功态文字（不传则为纯图标按钮）" },
+          { name: "copyText", type: "(text: string) => Promise<void> | void", description: "自定义写入实现（适配 Electron 宿主剪贴板桥接）" },
+          { name: "onCopied / onError", type: "fn", description: "复制成功或失败时的回调" },
+          { name: "children", type: "ReactNode | ((state: { copied, copy }) => ReactNode)", description: "支持 Render-Prop 自定义渲染任意触发组件" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "steps",
+    group: "primitives",
+    category: "navigation",
+    title: "Steps 步骤向导",
+    exportName: "Steps / Step",
+    subpath: "steps",
+    tag: "流程向导",
+    signature:
+      "面向多步向导与审批进度的步骤条原语（区别于数值微调器 Stepper）：支持水平/垂直布局、回点已完成步骤与多态语义图标。",
+    description:
+      "零 WebGL、纯 CSS Modules 构建。适用于 MFA 两步验证向导、空间初始化、导入向导与状态流程；遵循 Apple HIG「绝不单靠颜色传达状态」，已完成配对勾、异常配叉号、加载配旋转圈并自动写入 `aria-current=\"step\"`。",
+    hero: { id: "primitive-steps", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "install",
+        subpath: "steps",
+        imports: ["Steps", "Step"],
+      },
+      {
+        type: "when",
+        use: [
+          "2~5 步的线性配置向导（MFA 启用、团队初始化、数据导入流程）",
+          "需要清晰呈现当前所处阶段、已完成项与异常卡点的审批/发布进度",
+        ],
+        avoid: [
+          "纯数值加减微调请使用 `@lec-space/ui/stepper`（macOS `Stepper`）",
+          "无先后顺序依赖的平行视图切换请使用 `Tabs` 或 `SegmentedControl`",
+        ],
+      },
+      {
+        type: "props",
+        rows: [
+          { name: "value / defaultValue / onValueChange", type: "number", default: "0", description: "受控或非受控当前步骤索引（从 0 开始，等于总步数表示全部完成）" },
+          { name: "orientation", type: '"horizontal" | "vertical"', default: '"horizontal"', description: "水平进度条或垂直向导布局" },
+          { name: "size", type: '"sm" | "md"', default: '"md"', description: "节点与字号尺寸档位" },
+          { name: "allowClickSelect", type: 'boolean | "completed"', default: "false", description: "是否允许点击步骤头跳转；`\"completed\"` 仅允许回点已完成步骤" },
+          { name: "completedContent", type: "ReactNode", description: "全部步骤完成（`value >= steps.length`）时渲染的完成面板" },
+          { name: "title / description / icon / status / disabled", type: "StepProps", description: "（Step）步骤标题、副标题、自定义图标、显式状态覆盖（`error` / `loading`）与禁用态" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "collapse",
+    group: "primitives",
+    category: "layout",
+    title: "Collapse 折叠容器",
+    exportName: "Collapse",
+    subpath: "collapse",
+    tag: "渐进披露",
+    signature:
+      "零框体、纯状态驱动的平滑折叠容器（CSS Grid 0fr ↔ 1fr），收起态自动施加 inert 阻断误聚焦。",
+    description:
+      "与自带标题触发行的 `Accordion` / `Disclosure` 互补，适合由外部 `Switch`、表格操作按钮或表单选项直接驱动的条件区域、审计 JSON 明细与高级设置平滑展开。",
+    hero: { id: "primitive-collapse", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "install",
+        subpath: "collapse",
+        imports: ["Collapse"],
+      },
+      {
+        type: "when",
+        use: [
+          "勾选某个开关或单选项后，条件展开关联的补充表单字段",
+          "审计日志行内展开/收起 JSON 载荷或报错堆栈详情",
+        ],
+        avoid: [
+          "需要内置可点击标题行与旋转箭头的独立折叠块，请优先使用 `Accordion` 或 `Disclosure`",
+        ],
+      },
+      {
+        type: "props",
+        rows: [
+          { name: "open", type: "boolean", description: "受控展开状态" },
+          { name: "keepMounted", type: "boolean", default: "true", description: "收起后是否保留子 DOM（false 时收起动画完成后卸载内部重节点）" },
+          { name: "onOpenChangeComplete", type: "(open: boolean) => void", description: "展开或收起过渡结束后的回调" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "descriptions",
+    group: "primitives",
+    category: "content",
+    title: "Descriptions 描述列表",
+    exportName: "Descriptions / DescriptionItem",
+    subpath: "descriptions",
+    tag: "语义键值",
+    signature:
+      "语义化 `<dl>/<dt>/<dd>` 键值描述列表原语，支持多列响应式网格、水平/垂直排布与 macOS 卡片描边态。",
+    description:
+      "用于详情页元信息、订单与财务摘要、审批单据属性面板等结构化只读展示，支持声明式 `items` 数组与组合式 `<DescriptionItem>` 双模式，并在窄屏下自动折叠为单列。",
+    hero: { id: "primitive-descriptions", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "install",
+        subpath: "descriptions",
+        imports: ["Descriptions", "DescriptionItem"],
+      },
+      {
+        type: "when",
+        use: [
+          "详情抽屉、账户资料、财务流水与审批单据的键值元数据展示",
+          "需要多列对齐与窄屏自动单列回退的只读字段集合",
+        ],
+        avoid: [
+          "需要对大量同构记录进行排序、勾选或横向对比的数据集（请使用 `Table`）",
+        ],
+      },
+      {
+        type: "props",
+        rows: [
+          { name: "title / extra", type: "ReactNode", description: "可选列表标题与右上角操作插槽" },
+          { name: "items", type: "readonly DescriptionEntry[]", description: "声明式键值数组（未传时渲染 `<DescriptionItem>` 子元素）" },
+          { name: "columns", type: "1 | 2 | 3 | 4", default: "2", description: "桌面端列数，窄屏 `<640px` 自动降级为单列" },
+          { name: "layout", type: '"horizontal" | "vertical"', default: '"horizontal"', description: "标签与内容左右排布或上下堆叠" },
+          { name: "size", type: '"sm" | "md"', default: '"md"', description: "密度档位" },
+          { name: "bordered", type: "boolean", default: "false", description: "是否启用 macOS 卡片外框与内部分隔线" },
+          { name: "span", type: "number", default: "1", description: "（DescriptionItem）占据列数" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "multi-select",
+    group: "primitives",
+    category: "selection",
+    title: "MultiSelect 多选下拉",
+    exportName: "MultiSelect",
+    subpath: "multi-select",
+    tag: "多选原语",
+    signature:
+      "基于 `Combobox` + `ComboboxChips` 封装的开箱即用多选下拉框，内置搜索过滤、上限保护与等宽浮层。",
+    description:
+      "提供声明式 `options` 与 `string[]` 受控三件套，无需手写冗长的多选组合结构即可获得关键词过滤、已选胶囊一键移除、最大可选数量限制与全键盘导航体验。",
+    hero: { id: "primitive-multi-select", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "install",
+        subpath: "multi-select",
+        imports: ["MultiSelect"],
+      },
+      {
+        type: "when",
+        use: [
+          "从既定候选项集合中选择多个成员、权限角色、标签或筛选条件",
+          "需要开箱即用的多选搜索、一键清空与 `maxValues` 数量上限",
+        ],
+        avoid: [
+          "允许用户自由键入任意新文本生成标签时，请使用 `TagsInput`",
+          "只需单选且无搜索需求时，请优先使用 `Select`",
+        ],
+      },
+      {
+        type: "props",
+        rows: [
+          { name: "options", type: "readonly MultiSelectOption[]", description: "候选项列表（含 `value`、`label`、`description`、`icon`、`disabled`）" },
+          { name: "value / defaultValue / onValueChange", type: "string[]", description: "受控或非受控选中值数组" },
+          { name: "maxValues", type: "number", description: "最大可选数量，达到上限时自动禁用其余未选项" },
+          { name: "size", type: '"sm" | "md" | "lg"', default: '"md"', description: "高度规格档位" },
+          { name: "clearable", type: "boolean", default: "true", description: "是否展示一键清空全部按钮" },
+          { name: "disabled / invalid", type: "boolean", default: "false", description: "禁用态与表单校验错误态" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "provider",
+    group: "primitives",
+    category: "layout",
+    title: "UIProvider 全局配置",
+    exportName: "UIProvider / useUI / useColorScheme",
+    subpath: "provider",
+    tag: "全局协同",
+    signature:
+      "零样式全局配置与宿主协同提供器：统一管理语言区域、明暗主题 Hook 与模态浮层活跃计数回调。",
+    description:
+      "放置于应用根节点，为子组件提供 `locale`、`colorScheme` 读写能力及 `onOverlayChange` 活跃浮层计数。`Dialog`、`Drawer`、`Alert`、`ActionSheet` 与 `Image` 预览打开时会自动注册与释放计数，使 Electron 等多视图宿主可单点联动原生层显隐。",
+    hero: { id: "primitive-provider", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "install",
+        subpath: "provider",
+        imports: ["UIProvider", "useUI", "useColorScheme", "useOverlayRegistration"],
+      },
+      {
+        type: "when",
+        use: [
+          "Electron 或嵌入式桌面宿主需要在任意模态浮层打开时自动隐藏原生 `WebContentsView`",
+          "全站统一读写明暗主题（`useColorScheme`）与语言区域（`zh-CN` / `en-US`）",
+        ],
+        avoid: [
+          "不包裹 `UIProvider` 时所有组件仍可独立运行并安全降级，无需为单个静态卡片重复嵌套",
+        ],
+      },
+      {
+        type: "props",
+        rows: [
+          { name: "locale", type: '"zh-CN" | "en-US"', default: '"zh-CN"', description: "全局语言区域配置" },
+          { name: "colorScheme / defaultColorScheme / onColorSchemeChange", type: '"light" | "dark" | "system"', default: '"system"', description: "受控或非受控明暗主题模式" },
+          { name: "syncDocumentTheme", type: "boolean", default: "false", description: "是否自动将当前主题写入 `document.documentElement.dataset.theme`" },
+          { name: "onOverlayChange", type: "(activeCount: number) => void", description: "任意模态浮层打开/关闭时触发最新活跃层数，便于 Electron 主进程协同" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "layout",
+    group: "primitives",
+    category: "layout",
+    title: "Layout 布局原语",
+    exportName: "Stack / Group / Container / SimpleGrid / Center",
+    subpath: "layout",
+    tag: "布局原语",
+    signature:
+      "零运行时样式注入的极薄布局原语家族：用 `Stack`、`Group`、`Container`、`SimpleGrid` 与 `Center` 覆盖 90% 日常编排。",
+    description:
+      "基于纯 CSS Modules 与 4px 栅格语义间距档位（`none` / `xs` / `sm` / `md` / `lg` / `xl`）构建，完整兼容逻辑属性（RTL）与响应式断点网格，大幅减少业务页面重复手写 Flex / Grid 样板代码。",
+    hero: { id: "primitive-layout", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "install",
+        subpath: "layout",
+        imports: ["Stack", "Group", "Inline", "Container", "SimpleGrid", "Center"],
+      },
+      {
+        type: "when",
+        use: [
+          "替代零散的 `display: flex` 垂直堆叠（`Stack`）与水平操作行（`Group` / `Inline`）",
+          "页面阅读版心居中（`Container`）与多列卡片自适应网格（`SimpleGrid`）",
+        ],
+        avoid: [
+          "多栏可拖拽窗口壳层请使用 `AppShell` 或 `SplitView`",
+          "复杂不规则自定义二维排版仍建议在对应业务 `*.module.scss` 中精确编写 Grid 模板",
+        ],
+      },
+      {
+        type: "props",
+        rows: [
+          { name: "Stack: gap / align / justify / as", type: 'LayoutSpace / LayoutAlign / LayoutJustify / ElementType', default: '"md" / "stretch" / "start" / "div"', description: "垂直堆叠间距（支持 `none/xs/sm/md/lg/xl` 或像素值）与对齐方式" },
+          { name: "Group / Inline: gap / align / justify / wrap / grow", type: 'LayoutSpace / ... / "wrap" | "nowrap" / boolean', default: '"sm" / "center" / "start" / "wrap" / false', description: "水平编组间距、换行控制与子项等宽拉伸" },
+          { name: "Container: size / padding", type: '"xs" | "sm" | "md" | "lg" | "xl" | "full" | number / LayoutSpace', default: '"lg" / "lg"', description: "最大版心宽度（540~1320px）与左右逻辑内边距" },
+          { name: "SimpleGrid: cols / minChildWidth / spacing / verticalSpacing", type: "number | { base, sm, md, lg } / number | string / LayoutSpace", default: 'cols=2 / spacing="md"', description: "响应式列数对象或按最小宽度自动填满列，零 JS 窗口监听" },
+          { name: "Center: inline / as", type: "boolean / ElementType", default: 'false / "div"', description: "极简水平垂直居中容器" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "app-shell",
+    group: "primitives",
+    category: "layout",
+    title: "AppShell 应用壳层",
+    exportName: "AppShell",
+    subpath: "app-shell",
+    tag: "四栏壳层",
+    signature:
+      "对标 macOS 桌面工作台的四栏应用壳层：顶栏 + 可拖拽调宽可折叠左栏 + 主画布 + 右侧检查器栏与状态底栏。",
+    description:
+      "统一沉淀知识库、团队协作与管理台的核心窗口拓扑。支持 1px 发丝线 + 9px 隐形热区 60fps 跟手拖拽左栏宽度、双击恢复默认宽度、键盘方向键微调、`useAppShell()` 跨栏联动以及窄屏 `<768px` 自动转为抽屉（联动 `UIProvider` 浮层计数）。",
+    hero: { id: "primitive-app-shell", backdrop: "neutral", tall: true },
+    blocks: [
+      {
+        type: "install",
+        subpath: "app-shell",
+        imports: [
+          "AppShell",
+          "AppShellHeader",
+          "AppShellBody",
+          "AppShellNavbar",
+          "AppShellMain",
+          "AppShellAside",
+          "AppShellFooter",
+          "useAppShell",
+        ],
+      },
+      {
+        type: "when",
+        use: [
+          "文档协作平台、团队管理台、IDE 或多栏工作区的主框架搭建",
+          "需要同时支持桌面端拖拽调宽/折叠侧栏与窄屏抽屉化导航的响应式应用",
+        ],
+        avoid: [
+          "仅需局部两块区域的简单比例拖拽分割时，优先使用更轻量的 `SplitView`",
+        ],
+      },
+      {
+        type: "props",
+        rows: [
+          { name: "headerHeight", type: "number", default: "52", description: "顶部导航栏高度（px），传 0 则不预留顶栏空间" },
+          { name: "navbarWidth / defaultNavbarWidth / onNavbarWidthChange", type: "number", default: "240", description: "受控或非受控左侧导航栏宽度（px）" },
+          { name: "navbarResizable / minNavbarWidth / maxNavbarWidth", type: "boolean / number / number", default: "false / 180 / 380", description: "开启左栏右边缘拖拽调宽及宽度安全范围（支持双击与 Home 键复原）" },
+          { name: "navbarCollapsed / asideCollapsed", type: "boolean", default: "false", description: "受控或通过 `useAppShell()` 切换左右侧栏的展开与收起" },
+          { name: "asideWidth", type: "number", default: "264", description: "右侧检查器/评论/目录栏宽度（px）" },
+          { name: "embedded", type: "boolean", default: "false", description: "局部容器模式（高度 `100%` 并带圆角边框，替代全视口 `100dvh`）" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "icons",
     group: "primitives",
-    title: "矢量图标集 Icons",
+    category: "content",
+    title: "Icons 矢量图标集",
     exportName: "@lec-space/ui/icons",
     subpath: "icons",
     tag: "统一图标层",
-    signature: "31 组 SF Symbols 光学对齐 24×24 矢量图标：统一收敛全库共用图标，零外部依赖、全按需 Tree-shaking。",
+    signature: "32 组 SF Symbols 光学对齐 24×24 矢量图标：统一收敛全库共用图标，零外部依赖、全按需 Tree-shaking。",
     description:
       "所有组件库内部共用的方向箭头、关闭/清除、选中对勾、语义状态、加载指示器及时间/文件/媒体/工具图标已全部收敛至 `@lec-space/ui/icons`。支持 `size` / `strokeWidth` / `currentColor` 继承，装饰态默认自动 `aria-hidden=\"true\"`，传入 `aria-label` 自动切换为 `role=\"img\"`。",
     hero: { id: "primitive-icons", backdrop: "neutral" },

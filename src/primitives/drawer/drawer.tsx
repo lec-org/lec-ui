@@ -11,18 +11,47 @@ import {
   DrawerTitle as SdkDrawerTitle,
   DrawerTrigger as SdkDrawerTrigger,
 } from "@ui-sdk/react/drawer";
-import type { ComponentPropsWithoutRef } from "react";
+import { useEffect, useState, type ComponentPropsWithoutRef } from "react";
 import { cx, mergeClassName } from "../../utils/cx";
+import { useOverlayRegistration } from "../provider";
 import styles from "./drawer.module.scss";
 
 export type DrawerProps = ComponentPropsWithoutRef<typeof SdkDrawer>;
 
 /**
  * 基础无玻璃边缘抽屉（基于 @ui-sdk/react/drawer）。
- * 支持 `side="bottom" | "top" | "left" | "right"` 与跟手拖拽关闭及吸附点（snapPoints）。
+ * 支持 `side="bottom" | "top" | "left" | "right"` 与跟手拖拽关闭及吸附点（snapPoints），打开时自动向 UIProvider 注册浮层活跃数。
  */
-export function Drawer(props: DrawerProps) {
-  return <SdkDrawer {...props} />;
+export function Drawer({
+  open,
+  defaultOpen,
+  onOpenChange,
+  onOpenChangeComplete,
+  ...rest
+}: DrawerProps) {
+  const [overlayActive, setOverlayActive] = useState(
+    Boolean(open ?? defaultOpen),
+  );
+  useEffect(() => {
+    if (open) setOverlayActive(true);
+  }, [open]);
+  useOverlayRegistration(Boolean(open || overlayActive));
+
+  return (
+    <SdkDrawer
+      {...rest}
+      open={open}
+      defaultOpen={defaultOpen}
+      onOpenChange={(next, details) => {
+        if (next) setOverlayActive(true);
+        onOpenChange?.(next, details);
+      }}
+      onOpenChangeComplete={(next) => {
+        if (!next) setOverlayActive(false);
+        onOpenChangeComplete?.(next);
+      }}
+    />
+  );
 }
 
 export type DrawerTriggerProps = ComponentPropsWithoutRef<

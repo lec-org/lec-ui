@@ -63,10 +63,20 @@
     padding: 0;
   }
 
-  /* 语义色调（完整跟随 tokens.scss 明暗双主题） */
+  /* 语义色调（完整跟随 tokens.scss 明暗双主题，深色 danger 强化实心白字对比度） */
   .danger {
     --lg-badge-bg: var(--lg-danger);
     --lg-badge-fg: var(--lg-brand-fg);
+
+    :where([data-theme="dark"]) & {
+      --lg-badge-bg: #c82838;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :where(:root:not([data-theme="light"])) & {
+        --lg-badge-bg: #c82838;
+      }
+    }
   }
 
   .brand {
@@ -147,68 +157,90 @@
     pointer-events: none;
   }
 
-  .top-right {
-    top: calc(-4px + var(--lg-badge-oy, 0px));
-    right: calc(-4px - var(--lg-badge-ox, 0px));
+  .top-end {
+    inset-block-start: calc(-4px + var(--lg-badge-oy, 0px));
+    inset-inline-end: calc(-4px - var(--lg-badge-ox, 0px));
   }
 
-  .top-left {
-    top: calc(-4px + var(--lg-badge-oy, 0px));
-    left: calc(-4px + var(--lg-badge-ox, 0px));
+  .top-start {
+    inset-block-start: calc(-4px + var(--lg-badge-oy, 0px));
+    inset-inline-start: calc(-4px + var(--lg-badge-ox, 0px));
   }
 
-  .bottom-right {
-    right: calc(-4px - var(--lg-badge-ox, 0px));
-    bottom: calc(-4px - var(--lg-badge-oy, 0px));
+  .bottom-end {
+    inset-inline-end: calc(-4px - var(--lg-badge-ox, 0px));
+    inset-block-end: calc(-4px - var(--lg-badge-oy, 0px));
   }
 
-  .bottom-left {
-    bottom: calc(-4px - var(--lg-badge-oy, 0px));
-    left: calc(-4px + var(--lg-badge-ox, 0px));
+  .bottom-start {
+    inset-block-end: calc(-4px - var(--lg-badge-oy, 0px));
+    inset-inline-start: calc(-4px + var(--lg-badge-ox, 0px));
   }
 
-  .anchored.dot.top-right {
-    top: calc(-2px + var(--lg-badge-oy, 0px));
-    right: calc(-2px - var(--lg-badge-ox, 0px));
+  .anchored.dot.top-end {
+    inset-block-start: calc(-2px + var(--lg-badge-oy, 0px));
+    inset-inline-end: calc(-2px - var(--lg-badge-ox, 0px));
   }
 
-  .anchored.dot.top-left {
-    top: calc(-2px + var(--lg-badge-oy, 0px));
-    left: calc(-2px + var(--lg-badge-ox, 0px));
+  .anchored.dot.top-start {
+    inset-block-start: calc(-2px + var(--lg-badge-oy, 0px));
+    inset-inline-start: calc(-2px + var(--lg-badge-ox, 0px));
   }
 
-  .anchored.dot.bottom-right {
-    right: calc(-2px - var(--lg-badge-ox, 0px));
-    bottom: calc(-2px - var(--lg-badge-oy, 0px));
+  .anchored.dot.bottom-end {
+    inset-inline-end: calc(-2px - var(--lg-badge-ox, 0px));
+    inset-block-end: calc(-2px - var(--lg-badge-oy, 0px));
   }
 
-  .anchored.dot.bottom-left {
-    bottom: calc(-2px - var(--lg-badge-oy, 0px));
-    left: calc(-2px + var(--lg-badge-ox, 0px));
+  .anchored.dot.bottom-start {
+    inset-block-end: calc(-2px - var(--lg-badge-oy, 0px));
+    inset-inline-start: calc(-2px + var(--lg-badge-ox, 0px));
   }
 
   /* 圆形目标（Avatar / 圆形图标按钮）：按圆周 45° 几何坐标 (1 - cos 45°)/2 ≈ 14.6% 精准锚定 */
-  .anchored.circular.top-right {
-    top: calc(14% + var(--lg-badge-oy, 0px));
-    right: calc(14% - var(--lg-badge-ox, 0px));
+  .anchored.circular.top-end {
+    inset-block-start: calc(14% + var(--lg-badge-oy, 0px));
+    inset-inline-end: calc(14% - var(--lg-badge-ox, 0px));
     translate: 50% -50%;
+
+    :dir(rtl) & {
+      translate: -50% -50%;
+    }
   }
 
-  .anchored.circular.top-left {
-    top: calc(14% + var(--lg-badge-oy, 0px));
-    left: calc(14% + var(--lg-badge-ox, 0px));
+  .anchored.circular.top-start {
+    inset-block-start: calc(14% + var(--lg-badge-oy, 0px));
+    inset-inline-start: calc(14% + var(--lg-badge-ox, 0px));
     translate: -50% -50%;
+
+    :dir(rtl) & {
+      translate: 50% -50%;
+    }
   }
 
-  .anchored.circular.bottom-right {
-    right: calc(14% - var(--lg-badge-ox, 0px));
-    bottom: calc(14% - var(--lg-badge-oy, 0px));
+  .anchored.circular.bottom-end {
+    inset-inline-end: calc(14% - var(--lg-badge-ox, 0px));
+    inset-block-end: calc(14% - var(--lg-badge-oy, 0px));
     translate: 50% 50%;
+
+    :dir(rtl) & {
+      translate: -50% 50%;
+    }
   }
 
-  .anchored.circular.bottom-left {
-    bottom: calc(14% - var(--lg-badge-oy, 0px));
-    left: calc(14% + var(--lg-badge-ox, 0px));
+  .anchored.circular.bottom-start {
+    inset-block-end: calc(14% - var(--lg-badge-oy, 0px));
+    inset-inline-start: calc(14% + var(--lg-badge-ox, 0px));
     translate: -50% 50%;
+
+    :dir(rtl) & {
+      translate: 50% 50%;
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    .ring {
+      box-shadow: 0 0 0 2px var(--lg-bg);
+    }
   }
 }

@@ -1,0 +1,141 @@
+@layer lg.components {
+  /* ===== Apple HIG 布局和组织 · Stack / Group / Container / SimpleGrid / Center（零 WebGL） ===== */
+  .stack {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--lg-stack-gap, 12px);
+    min-width: 0;
+  }
+
+  .group {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: var(--lg-group-gap, 8px);
+    min-width: 0;
+  }
+
+  .nowrap {
+    flex-wrap: nowrap;
+  }
+
+  .grow > * {
+    flex: 1 1 0%;
+    min-width: 0;
+  }
+
+  .align_start {
+    align-items: flex-start;
+  }
+
+  .align_center {
+    align-items: center;
+  }
+
+  .align_end {
+    align-items: flex-end;
+  }
+
+  .align_stretch {
+    align-items: stretch;
+  }
+
+  .align_baseline {
+    align-items: baseline;
+  }
+
+  .justify_start {
+    justify-content: flex-start;
+  }
+
+  .justify_center {
+    justify-content: center;
+  }
+
+  .justify_end {
+    justify-content: flex-end;
+  }
+
+  .justify_between {
+    justify-content: space-between;
+  }
+
+  .justify_around {
+    justify-content: space-around;
+  }
+
+  .justify_evenly {
+    justify-content: space-evenly;
+  }
+
+  .container {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--lg-container-max, 1140px);
+    margin-inline: auto;
+    padding-inline: var(--lg-container-px, 16px);
+  }
+
+  .simpleGrid {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: repeat(var(--lg-grid-cols-base, 2), minmax(0, 1fr));
+    column-gap: var(--lg-grid-col-gap, 12px);
+    row-gap: var(--lg-grid-row-gap, 12px);
+    width: 100%;
+    min-width: 0;
+
+    @media (min-width: 640px) {
+      grid-template-columns: repeat(var(--lg-grid-cols-sm, var(--lg-grid-cols-base, 2)), minmax(0, 1fr));
+    }
+
+    @media (min-width: 960px) {
+      grid-template-columns: repeat(var(--lg-grid-cols-md, var(--lg-grid-cols-sm, 2)), minmax(0, 1fr));
+    }
+
+    @media (min-width: 1200px) {
+      grid-template-columns: repeat(var(--lg-grid-cols-lg, var(--lg-grid-cols-md, 2)), minmax(0, 1fr));
+    }
+  }
+
+  .simpleGridAutoFit {
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(min(100%, var(--lg-grid-min-w, 220px)), 1fr)
+    );
+
+    @media (min-width: 640px) {
+      grid-template-columns: repeat(
+        auto-fill,
+        minmax(min(100%, var(--lg-grid-min-w, 220px)), 1fr)
+      );
+    }
+
+    @media (min-width: 960px) {
+      grid-template-columns: repeat(
+        auto-fill,
+        minmax(min(100%, var(--lg-grid-min-w, 220px)), 1fr)
+      );
+    }
+
+    @media (min-width: 1200px) {
+      grid-template-columns: repeat(
+        auto-fill,
+        minmax(min(100%, var(--lg-grid-min-w, 220px)), 1fr)
+      );
+    }
+  }
+
+  .center {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .centerInline {
+    display: inline-flex;
+  }
+}

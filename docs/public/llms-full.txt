@@ -1,12 +1,12 @@
 # @lec-space/ui 完整组件文档（AI Context）
 
-本文件由 `docs/data/content.ts` 单源自动生成，包含全部架构规范、21 组液态玻璃原子与 25 组内容区无玻璃原语的使用边界与 API 属性表。
+本文件由 `docs/data/content.ts` 单源自动生成，包含全部架构规范、21 组液态玻璃原子与 68 篇按 Apple HIG 七大类组织的内容区无玻璃原语与图标文档。
 
 ---
 
 # 介绍与组件总览
 
-> LEC 平台统一 UI 组件库：21 组单共享 WebGL2 液态玻璃原子 + 57 组零 WebGL 内容区原语 + 31 组统一矢量图标集 + @lec-space/ui/form 表单方案。
+> LEC 平台统一 UI 组件库：21 组单共享 WebGL2 液态玻璃原子 + 67 组零 WebGL 内容区原语 + 32 组统一矢量图标集 + @lec-space/ui/form 表单方案。
 
 `@lec-space/ui` 是面向 macOS 27 / 桌面与 Web 应用的双层设计系统：内部清晰划分为 `@lec-space/ui/glass`（液态玻璃壳层与交互焦点）与 `@lec-space/ui/primitives`（克制清晰的内容区无玻璃原语），零 Tailwind、零 Three.js。
 
@@ -356,7 +356,7 @@ export function rubberband(overshoot: number, dimension: number, constant = 0.55
 
 ---
 
-# B 端表单方案 Form (`useForm / Form / SchemaForm`)
+# Form B 端表单方案 (`useForm / Form / SchemaForm`)
 
 > 底层依托 @tanstack/react-form 无头状态机 + 原生 Standard Schema v1，上层全量自研 macOS 27 表单控件与 B 端能力。
 
@@ -1141,11 +1141,1148 @@ import { GlassMention, GlassMentionGroup, GlassMentionInput, toText } from "@lec
 
 ---
 
-# Input / Textarea 输入框 (`Input`)
+# Avatar 头像与头像组 (`Avatar / AvatarGroup`)
+
+> 支持图片防闪烁占位、首字母兜底与堆叠溢出计数（AvatarGroup）的基础头像原语。
+
+- 子路径导入：`@lec-space/ui/avatar`
+- Apple HIG 分类：内容（Content）
+
+基于 `@ui-sdk/react/avatar`，图片在完全加载就绪前保持隐藏并自动展示 `fallback`，配合 `AvatarGroup` 可一键呈现协作者/贡献者堆叠头像与 `+N` 折叠计数。
+
+### 适用场景
+- ✅ 用户账号头像、协作者列表、评论作者标识
+- ✅ 文档版本贡献者、日程参与人与页面验证人堆叠头像展示（`AvatarGroup`）
+
+### 避免场景
+- ⛔ 展示大幅封面图或商品海报（请使用 `@lec-space/ui/image` 并声明明确宽高比）
+
+```tsx
+import { Avatar, AvatarGroup, AvatarImage, AvatarFallback } from "@lec-space/ui/avatar";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `size` | `"sm" \| "md" \| "lg" \| "xl"` | `"md"` | 尺寸规格（28px / 36px / 44px / 56px）。 |
+| `shape` | `"circle" \| "rounded"` | `"circle"` | 圆形或圆角矩形轮廓。 |
+| `src / alt` | `string` | — | 快捷图片地址与替代文本。 |
+| `fallback` | `ReactNode` | — | 无图片或加载失败时显示的兜底内容（如姓名缩写）。 |
+
+---
+
+# Typography 排版 (`Heading`)
+
+> 严格对齐 tokens.scss 语义字阶的 Heading、Text、Code 与 Kbd 排版原子。
+
+- 子路径导入：`@lec-space/ui/typography`
+- Apple HIG 分类：内容（Content）
+
+内置中英文混排无衬线与等宽字体栈，所有字号与颜色层级均满足 WCAG >= 4.5:1 对比度要求。
+
+```tsx
+import { Heading, Text, Code, Kbd } from "@lec-space/ui/typography";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `Heading.as / size` | `"h1"~"h4" / "display" \| "title" \| "section" \| "card"` | `"h2" / "title"` | 将语义标签与视觉字阶解耦，保证合理的标题大纲层级。 |
+| `Text.size` | `"lead" \| "body" \| "sm" \| "ui" \| "caption" \| "micro"` | `"sm"` | 正文语义字号。 |
+| `Text.tone` | `"default" \| "muted" \| "faint" \| "brand" \| "success" \| "warning" \| "danger"` | `"default"` | 文本语义色彩。 |
+| `Code / Kbd` | `原生 code / kbd 属性` | — | 分别渲染行内等宽代码徽章与带微立体底边的快捷键键帽。 |
+| `Link / Anchor` | `tone / underline / external` | `"brand" / "hover" / false` | 语义超链接原语，内置焦点环、下划线策略与外链安全属性。 |
+| `VisuallyHidden` | `ComponentPropsWithoutRef<'span'>` | — | 无障碍读屏可见、视觉隐藏原语。 |
+
+## 链接（Link / Anchor）与读屏隐藏（VisuallyHidden）
+
+---
+
+# Table 表格 (`Table`)
+
+> 零业务逻辑的语义化基础表格，支持横向溢出保护与紧凑密度模式。
+
+- 子路径导入：`@lec-space/ui/table`
+- Apple HIG 分类：内容（Content）
+
+你当前浏览的整站 API 属性表就是由它渲染的。保持零排序/分页/业务请求耦合，复杂业务 DataTable 将沉淀于独立业务组件包。
+
+### 适用场景
+- ✅ 文档 API 属性表、参数对照表、轻量结构化清单
+- ✅ 作为上层业务 DataTable 组件的纯渲染视图底座
+
+### 避免场景
+- ⛔ 不要往原子 Table 内塞入业务分页器、远程查询或特定业务列渲染逻辑
+
+```tsx
+import { Table, TableHeader, TableBody, TableFooter, TableRow, TableHead, TableCell, TableCaption } from "@lec-space/ui/table";
+```
+
+## 粘性表头、列排序与选中行
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `compact` | `boolean` | `false` | 开启紧凑单元格内边距（7px 10px），适合高密度参数对照。 |
+| `stickyHeader / maxHeight` | `boolean / number \| string` | `false` | 开启粘性吸顶表头并限定容器滚动最大高度。 |
+| `responsiveCards` | `boolean` | `false` | 窄屏 `<640px` 自动依据 `TableCell` 的 `label` / `data-label` 折叠为纵排卡片。 |
+| `sortable / sortDirection / onSort` | `boolean / "asc" \| "desc" \| false / () => void` | `false` | （TableHead）列排序按钮、排序箭头高亮与 `aria-sort` 语义标注。 |
+| `interactive / selected` | `boolean` | `false` | （TableRow）可点击行态与选中高亮态。 |
+| `wrapperClassName` | `string` | — | 外层带圆角边框与横向滚动容器的附加类名。 |
+
+---
+
+# Tag 标签与筛选胶囊 (`Tag`)
+
+> 零 WebGL 语义状态胶囊与可点选 Filter Chips：6 种语义色、3 种形态与可关闭/筛选模式。
+
+- 子路径导入：`@lec-space/ui/tag`
+- Apple HIG 分类：内容（Content）
+
+适用于状态标识（如 `在岗 10 人`、`小游戏`、`已内嵌`）与列表二级筛选条（如 `全部年级`、`Web`、`Godot`），搭配 `TagGroup` 自动流式换行。
+
+```tsx
+import { Tag, TagGroup } from "@lec-space/ui/tag";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `tone` | `"neutral" \| "brand" \| "success" \| "warning" \| "danger" \| "purple"` | `"neutral"` | 语义色调。 |
+| `variant` | `"soft" \| "outline" \| "solid"` | `"soft"` | 柔底、细描边或实色强调形态。 |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | 胶囊高度（20px / 24px / 28px）。 |
+| `selected / onPress` | `boolean / MouseEventHandler` | — | 传入 `onPress` 自动切换为可键盘聚焦的筛选胶囊（Filter Chip）。 |
+| `onRemove` | `() => void` | — | 传入后展示移除小叉按钮。 |
+
+---
+
+# Statistic 指标数值 (`Statistic`)
+
+> 看板核心数字展示原语：tabular-nums 等宽排印、前后缀单位、涨跌趋势胶囊与进度条插槽。
+
+- 子路径导入：`@lec-space/ui/statistic`
+- Apple HIG 分类：内容（Content）
+
+面向工作台看板、积分余额、专注计时与目标完成率，所有数字强制等宽避免实时跳动。
+
+```tsx
+import { Statistic } from "@lec-space/ui/statistic";
+```
+
+## 搭配 GlassCard 组成液态玻璃指标卡
+
+`Statistic` 本身是无底色排印原语：放进 `Card` 就是白底看板卡，放进 `GlassCard` 立刻成为悬浮液态玻璃指标卡，无需维护两套重复组件。
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `label / value` | `ReactNode` | — | 指标名称与核心数值。 |
+| `prefix / suffix` | `ReactNode` | — | 前缀符号（如 ¥）与后缀单位（如 分 / 小时）。 |
+| `trend / trendLabel` | `"up" \| "down" \| "flat" / ReactNode` | — | 涨跌趋势方向与胶囊文案。 |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | 数值字号阶梯。 |
+
+---
+
+# Tree 树形大纲 (`Tree / TreeItem`)
+
+> 基于 @ui-sdk/react/tree 的 macOS Finder / Xcode 风格目录大纲原语，单行精准高亮、零 WebGL。
+
+- 子路径导入：`@lec-space/ui/tree`
+- Apple HIG 分类：内容（Content）
+
+支持多级嵌套分支与叶子节点、方向键（`↑↓←→` / `Home` / `End` / typeahead）游走、`Alt/Option` 一键展开子树与 `loadChildren` 异步懒加载。
+
+```tsx
+import { Tree, TreeItem, TreeGroup } from "@lec-space/ui/tree";
+```
+
+### 适用场景
+- ✅ 桌面级文件目录浏览器、文档大纲、组件层级树与嵌套资源导航
+
+### 避免场景
+- ⛔ 仅有 1 层平铺导航列表时直接使用 `GlassSidebar` 或普通列表即可
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `value / defaultValue / onValueChange` | `string \| null (单选) 或 string[] (多选)` | — | （Tree）受控或非受控选中节点值 |
+| `expanded / defaultExpanded / onExpandedChange` | `string[]` | — | （Tree）展开的分支节点键值数组 |
+| `mode / checkable / loadChildren` | `"single" \| "multiple" \| "none" / boolean / async fn` | `mode="single"` | 选择模式、复选框模式与异步懒加载子节点回调 |
+| `value / title / icon / meta / branch` | `string / ReactNode / ReactNode / ReactNode / boolean` | — | （TreeItem）节点标识、标题、图标、右侧辅助元信息与显式分支标记 |
+
+---
+
+# Carousel 轮播视图 (`Carousel`)
+
+> 基于原生 CSS Scroll Snap 与 @ui-sdk/react/carousel 的惯性轮播原语，离屏切片自动 inert 保障无障碍。
+
+- 子路径导入：`@lec-space/ui/carousel`
+- Apple HIG 分类：内容（Content）
+
+充分借力触控板双指轻扫、触屏惯性与系统橡皮筋边界，拒绝接管滚轮；提供平滑伸展胶囊指示器、RTL 自动镜像翻页箭头与可选 `CarouselPlayToggle` 播放控制。
+
+```tsx
+import { Carousel, CarouselViewport, CarouselContent, CarouselItem, CarouselControls, CarouselIndicators, CarouselPrevious, CarouselNext, CarouselPlayToggle } from "@lec-space/ui/carousel";
+```
+
+### 适用场景
+- ✅ 2~5 张紧凑特性概览、图文案例画廊与可跳过的轻量功能引导
+
+### 避免场景
+- ⛔ 避免把核心关键操作或强制必读协议藏在后面的轮播页中
+- ⛔ 减弱动效偏好下避免依赖自动轮播，务必保留手动前后翻页按钮
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `page / defaultPage / onPageChange` | `number` | — | （Carousel）1-based 当前页码受控或非受控状态 |
+| `orientation / loop / slidesPerPage` | `"horizontal" \| "vertical" / boolean / number` | `"horizontal" / false / 1` | 滚动轴向、首尾循环与每页展示切片数 |
+| `playing / defaultPlaying / interval` | `boolean / boolean / number` | — | 自动轮播播放态与切换间隔（配合 `CarouselPlayToggle` 使用） |
+
+---
+
+# Image 图片与裁剪器 (`Image / ImageCropper`)
+
+> 对标 Apple HIG Image Views 与 Image Wells 的图像原语：防 CLS 骨架渐显 + 破图兜底 + 头像/封面拖拽缩放裁剪。
+
+- 子路径导入：`@lec-space/ui/image`
+- Apple HIG 分类：内容（Content）
+
+`Image` 通过显式 `aspectRatio` 杜绝布局抖动并在加载失败时提供优雅占位；`ImageCropper` 基于 `@ui-sdk/react/image-cropper` 提供圆形头像与矩形封面裁剪、滚轮/滑块缩放、90° 旋转、水平镜像与 `cropImage` 导出。
+
+```tsx
+import { Image, ImageCropper, cropImage } from "@lec-space/ui/image";
+```
+
+### 适用场景
+- ✅ 需要稳定宽高比、渐进淡入与破图兜底的文章插图、封面与画廊视图（`Image`）
+- ✅ 用户上传头像或封面后需要交互式平移、缩放、旋转裁剪（`ImageCropper`）
+
+### 避免场景
+- ⛔ 小尺寸圆形人物姓名缩写头像直接使用 `@lec-space/ui/avatar`（`Avatar`）即可
+
+## 轻量灯箱放大预览（preview）
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `src / alt / aspectRatio / fit / radius` | `string / string / CSS aspectRatio / "cover" \| "contain" \| "fill" / "none" \| "sm" \| "md" \| "lg" \| "full"` | `fit="cover" / radius="md"` | （Image）图片源、无障碍替代文、固定比例、填充模式与圆角 |
+| `preview / previewSrc` | `boolean / string` | `false` | （Image）开启点击放大轻灯箱预览及可选高清大图地址，打开时自动通知 `UIProvider` |
+| `fallback / caption` | `ReactNode / ReactNode` | — | （Image）加载失败自定义回退与语义 `<figcaption>` 图注 |
+| `src / shape / mode / aspectRatio / height` | `string / "circle" \| "rectangle" / "frame" \| "box" / number / number` | `"circle" / "frame" / 240` | （ImageCropper）裁剪源图、选区形状、交互模式、锁定宽高比与视口高度 |
+| `onCropChange / onCropCommit / showControls` | `(crop, details) => void / boolean` | `showControls=true` | （ImageCropper）裁剪区域变更回调（可直接传入 `cropImage` 导出）与内置工具栏开关 |
+
+---
+
+# Descriptions 描述列表 (`Descriptions / DescriptionItem`)
+
+> 语义化 `<dl>/<dt>/<dd>` 键值描述列表原语，支持多列响应式网格、水平/垂直排布与 macOS 卡片描边态。
+
+- 子路径导入：`@lec-space/ui/descriptions`
+- Apple HIG 分类：内容（Content）
+
+用于详情页元信息、订单与财务摘要、审批单据属性面板等结构化只读展示，支持声明式 `items` 数组与组合式 `<DescriptionItem>` 双模式，并在窄屏下自动折叠为单列。
+
+```tsx
+import { Descriptions, DescriptionItem } from "@lec-space/ui/descriptions";
+```
+
+### 适用场景
+- ✅ 详情抽屉、账户资料、财务流水与审批单据的键值元数据展示
+- ✅ 需要多列对齐与窄屏自动单列回退的只读字段集合
+
+### 避免场景
+- ⛔ 需要对大量同构记录进行排序、勾选或横向对比的数据集（请使用 `Table`）
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `title / extra` | `ReactNode` | — | 可选列表标题与右上角操作插槽 |
+| `items` | `readonly DescriptionEntry[]` | — | 声明式键值数组（未传时渲染 `<DescriptionItem>` 子元素） |
+| `columns` | `1 \| 2 \| 3 \| 4` | `2` | 桌面端列数，窄屏 `<640px` 自动降级为单列 |
+| `layout` | `"horizontal" \| "vertical"` | `"horizontal"` | 标签与内容左右排布或上下堆叠 |
+| `size` | `"sm" \| "md"` | `"md"` | 密度档位 |
+| `bordered` | `boolean` | `false` | 是否启用 macOS 卡片外框与内部分隔线 |
+| `span` | `number` | `1` | （DescriptionItem）占据列数 |
+
+---
+
+# Icons 矢量图标集 (`@lec-space/ui/icons`)
+
+> 32 组 SF Symbols 光学对齐 24×24 矢量图标：统一收敛全库共用图标，零外部依赖、全按需 Tree-shaking。
+
+- 子路径导入：`@lec-space/ui/icons`
+- Apple HIG 分类：内容（Content）
+
+所有组件库内部共用的方向箭头、关闭/清除、选中对勾、语义状态、加载指示器及时间/文件/媒体/工具图标已全部收敛至 `@lec-space/ui/icons`。支持 `size` / `strokeWidth` / `currentColor` 继承，装饰态默认自动 `aria-hidden="true"`，传入 `aria-label` 自动切换为 `role="img"`。
+
+```tsx
+import { SearchIcon, ChevronRightIcon, CheckIcon, XIcon, StarIcon } from "@lec-space/ui/icons";
+```
+
+### 适用场景
+- ✅ 组件库内部与宿主应用需要轻量、零依赖、与 `@lec-space/ui` 线宽和视觉重心完全一致的常用界面图标
+- ✅ 需要用 `createIcon` 按同一套光学与无障碍契约快速扩展业务图标
+
+### 避免场景
+- ⛔ 需要上千个行业专属图形时，可按需搭配 `lucide-react` 等第三方全量图标库使用
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `size` | `number \| string` | `16` | 图标宽高尺寸（推荐 14 / 16 / 18 / 20 / 24px 阶梯） |
+| `strokeWidth` | `number \| string` | `1.75` | 24×24 视图框下的线条粗细，随相邻字重微调 |
+| `aria-label` | `string` | — | 不传时自动 `aria-hidden="true"`；传入时自动切换 `role="img"` 供屏幕阅读器播报 |
+| `filled / draw / trackOpacity` | `boolean / boolean / number` | — | 分别用于 `StarIcon` 实心态、`CheckIcon` 描边动画、`SpinnerIcon` 底轨透明度 |
+
+---
+
+# Separator 分割线 (`Separator`)
+
+> 极简 1px 发丝分割线（291 B），支持水平与纵向语义分隔。
+
+- 子路径导入：`@lec-space/ui/separator`
+- Apple HIG 分类：布局和组织（Layout and organization）
+
+基于 `@ui-sdk/react/separator`，使用统一设计 Token `--lg-border` 绘制，支持无障碍 `decorative` 标记。
+
+```tsx
+import { Separator } from "@lec-space/ui/separator";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | 分割线方向。 |
+| `decorative` | `boolean` | `false` | 设为 `true` 时对屏幕阅读器隐藏，仅作视觉装饰。 |
+
+---
+
+# GroupBox 设置盒 (`GroupBox`)
+
+> macOS 27 系统设置标志性圆角分组盒与左右对齐设置行，自动绘制内缩发丝分割线。
+
+- 子路径导入：`@lec-space/ui/group-box`
+- Apple HIG 分类：布局和组织（Layout and organization）
+
+告别单调的上下堆叠表单，在桌面设置页与检查器中以极高信息密度优雅排布开关、步进器、分段器与按钮。
+
+```tsx
+import { GroupBox, FormRow } from "@lec-space/ui/group-box";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `title / description` | `ReactNode` | — | （GroupBox）分组容器上方标题与说明。 |
+| `label / description` | `ReactNode` | — | （FormRow）左侧设置项名称与副文案；`children` 自动靠右对齐。 |
+
+---
+
+# Card 内容卡片 (`Card`)
+
+> 内容区无玻璃卡片原语：默认 / 浮起 / 浅灰三档表面，支持快捷头部与可点击微抬反馈。
+
+- 子路径导入：`@lec-space/ui/plain-card`
+- Apple HIG 分类：布局和组织（Layout and organization）
+
+严格遵循 Apple HIG 分层原则：看板指标卡、应用导航卡、工坊卡片与设置管理模块使用本组件承载信息，将 `GlassCard` 留给浮层焦点。
+
+### 适用场景
+- ✅ 工作台 Bento 看板卡片、应用导航卡、工坊卡片、设置面板分组卡片
+
+### 避免场景
+- ⛔ 需要浮在彩色壁纸/画布之上折射背后内容的悬浮面板（请使用 `GlassCard`）
+
+```tsx
+import { Card, CardHeader, CardTitle, CardDescription, CardAction, CardContent, CardFooter } from "@lec-space/ui/plain-card";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `variant` | `"default" \| "elevated" \| "muted"` | `"default"` | 卡片表面层级：标准白/L1 卡、浮起阴影卡或浅灰内嵌卡。 |
+| `padding` | `"none" \| "sm" \| "md" \| "lg"` | `"md"` | 卡片内边距档位（0 / 12 / 16 / 20px）。 |
+| `interactive` | `boolean` | `false` | 开启可点击悬停微抬与描边高亮反馈。 |
+| `title / description / action` | `ReactNode` | — | 快捷头部插槽，传入即自动渲染标准 `CardHeader` 与 `CardContent`。 |
+
+---
+
+# Accordion 手风琴与披露 (`Accordion / Disclosure`)
+
+> 基于 @ui-sdk/react/accordion 与 collapsible 的渐进披露折叠原语，支持动态高度可打断展开与 4 种 macOS 外观。
+
+- 子路径导入：`@lec-space/ui/accordion`
+- Apple HIG 分类：布局和组织（Layout and organization）
+
+对标 Apple HIG 渐进披露与设置模式，将低频高级选项或帮助说明优雅收纳在可折叠小节中；内置方向键导航、旋转指示箭头与 `hiddenUntilFound` 页内查找自动展开。
+
+```tsx
+import { Accordion, AccordionItem, AccordionTrigger, AccordionContent, Disclosure, DisclosureTrigger, DisclosureContent } from "@lec-space/ui/accordion";
+```
+
+### 适用场景
+- ✅ macOS 风格设置分组、FAQ 帮助问答与多节参数折叠区（`Accordion`）
+- ✅ 右侧 Inspector 检查器或表单底部单个「高级选项」折叠区块（`Disclosure`）
+
+### 避免场景
+- ⛔ 仅有 2~4 个高频平行视图切换时请改用 `SegmentedControl` 或 `GlassTabs`
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `variant` | `"default" \| "bordered" \| "separated" \| "ghost"` | `"bordered"` | （Accordion）分隔线、一体化卡片、独立分组卡片或 Inspector 紧凑无框风格 |
+| `value / defaultValue / onValueChange` | `string[]` | — | （Accordion）受控或非受控展开项键值数组 |
+| `multiple / collapsible` | `boolean / boolean` | `false / true` | （Accordion）是否允许同时展开多项、以及单选模式下是否允许全部收起 |
+| `meta / hideChevron` | `ReactNode / boolean` | `hideChevron=false` | （Trigger）标题右侧状态摘要与是否隐藏默认旋转箭头 |
+| `open / defaultOpen / onOpenChange / bordered` | `boolean` | `bordered=false` | （Disclosure）单节折叠受控状态与是否带卡片外框 |
+
+---
+
+# SplitView 可调分栏 (`SplitView / SplitPane / SplitHandle`)
+
+> 对标 macOS NSSplitView 的多栏可拖拽分屏容器，1px 发丝线 + 9px 隐形热区，零重渲染 60fps 流畅缩放。
+
+- 子路径导入：`@lec-space/ui/split-view`
+- Apple HIG 分类：布局和组织（Layout and organization）
+
+基于 `@ui-sdk/react/resizable` 构建，拖拽期间直接写入 `--resizable-panel-size` CSS 变量实现零 React 重渲染；支持水平/垂直三栏拓扑、键盘方向键微调、双击复位与布局持久化。
+
+```tsx
+import { SplitView, SplitPane, SplitHandle } from "@lec-space/ui/split-view";
+```
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `orientation / bordered` | `"horizontal" \| "vertical" / boolean` | `"horizontal" / false` | （SplitView）水平或垂直分栏方向与是否附带外框圆角 |
+| `layout / defaultLayout / onLayoutChange` | `number[]` | — | （SplitView）各面板初始/受控占比数组（总和 100） |
+| `minSize / maxSize / defaultSize / collapsible` | `number / number / number / boolean` | — | （SplitPane）单栏最小/最大尺寸约束与是否支持拖至阈值折叠 |
+| `disabled / aria-label` | `boolean / string` | `aria-label="调整分栏尺寸"` | （SplitHandle）禁用拖拽与无障碍手柄名称 |
+
+---
+
+# ScrollArea 滚动容器 (`ScrollArea`)
+
+> 仿 macOS 悬浮细滚动条容器，隐藏笨重原生滚动条而不牺牲惯性/键盘/页内查找，可选 Scroll Edge 羽化。
+
+- 子路径导入：`@lec-space/ui/scroll-area`
+- Apple HIG 分类：布局和组织（Layout and organization）
+
+基于 `@ui-sdk/react/scroll-area` 构建，自动跟踪横向/纵向内容溢出，滚动或悬停时柔和浮现悬浮滑块；开启 `scrollEdge` 后自动在未触顶/未触底的溢出边缘叠加 18px 线性渐隐羽化。
+
+```tsx
+import { ScrollArea, ScrollAreaAutosize } from "@lec-space/ui/scroll-area";
+```
+
+## 最大高度自适应（ScrollAreaAutosize）
+
+### 适用场景
+- ✅ 侧栏大纲、日志流、检查器面板与固定高度分栏内的优雅独立滚动
+- ✅ 弹窗正文、下拉结果等需要内容少时不留空白、超出上限才滚动的容器（`ScrollAreaAutosize`）
+
+### 避免场景
+- ⛔ 整页文档主滚动保持原生 `window` 滚动即可，切勿用 `ScrollArea` 包裹整页破坏浏览器地址栏收起与滚动记忆
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `orientation` | `"vertical" \| "horizontal" \| "both"` | `"vertical"` | 启用的悬浮细滚动条轴向 |
+| `autosize / maxHeight / maxWidth` | `boolean / number \| string` | `false` | 自适应高度模式与最大尺寸上限（传入 `maxHeight` 自动启用，或直接使用 `ScrollAreaAutosize`） |
+| `bordered` | `boolean` | `false` | 是否附带 macOS 卡片外框圆角与顶边微高光 |
+| `scrollEdge` | `boolean` | `false` | 是否在未触顶/未触底的溢出边缘启用 18px 羽化渐隐遮罩 |
+| `viewportClassName` | `string` | — | 内部视口元素自定义样式类名 |
+
+---
+
+# Collapse 折叠容器 (`Collapse`)
+
+> 零框体、纯状态驱动的平滑折叠容器（CSS Grid 0fr ↔ 1fr），收起态自动施加 inert 阻断误聚焦。
+
+- 子路径导入：`@lec-space/ui/collapse`
+- Apple HIG 分类：布局和组织（Layout and organization）
+
+与自带标题触发行的 `Accordion` / `Disclosure` 互补，适合由外部 `Switch`、表格操作按钮或表单选项直接驱动的条件区域、审计 JSON 明细与高级设置平滑展开。
+
+```tsx
+import { Collapse } from "@lec-space/ui/collapse";
+```
+
+### 适用场景
+- ✅ 勾选某个开关或单选项后，条件展开关联的补充表单字段
+- ✅ 审计日志行内展开/收起 JSON 载荷或报错堆栈详情
+
+### 避免场景
+- ⛔ 需要内置可点击标题行与旋转箭头的独立折叠块，请优先使用 `Accordion` 或 `Disclosure`
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `open` | `boolean` | — | 受控展开状态 |
+| `keepMounted` | `boolean` | `true` | 收起后是否保留子 DOM（false 时收起动画完成后卸载内部重节点） |
+| `onOpenChangeComplete` | `(open: boolean) => void` | — | 展开或收起过渡结束后的回调 |
+
+---
+
+# UIProvider 全局配置 (`UIProvider / useUI / useColorScheme`)
+
+> 零样式全局配置与宿主协同提供器：统一管理语言区域、明暗主题 Hook 与模态浮层活跃计数回调。
+
+- 子路径导入：`@lec-space/ui/provider`
+- Apple HIG 分类：布局和组织（Layout and organization）
+
+放置于应用根节点，为子组件提供 `locale`、`colorScheme` 读写能力及 `onOverlayChange` 活跃浮层计数。`Dialog`、`Drawer`、`Alert`、`ActionSheet` 与 `Image` 预览打开时会自动注册与释放计数，使 Electron 等多视图宿主可单点联动原生层显隐。
+
+```tsx
+import { UIProvider, useUI, useColorScheme, useOverlayRegistration } from "@lec-space/ui/provider";
+```
+
+### 适用场景
+- ✅ Electron 或嵌入式桌面宿主需要在任意模态浮层打开时自动隐藏原生 `WebContentsView`
+- ✅ 全站统一读写明暗主题（`useColorScheme`）与语言区域（`zh-CN` / `en-US`）
+
+### 避免场景
+- ⛔ 不包裹 `UIProvider` 时所有组件仍可独立运行并安全降级，无需为单个静态卡片重复嵌套
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `locale` | `"zh-CN" \| "en-US"` | `"zh-CN"` | 全局语言区域配置 |
+| `colorScheme / defaultColorScheme / onColorSchemeChange` | `"light" \| "dark" \| "system"` | `"system"` | 受控或非受控明暗主题模式 |
+| `syncDocumentTheme` | `boolean` | `false` | 是否自动将当前主题写入 `document.documentElement.dataset.theme` |
+| `onOverlayChange` | `(activeCount: number) => void` | — | 任意模态浮层打开/关闭时触发最新活跃层数，便于 Electron 主进程协同 |
+
+---
+
+# Layout 布局原语 (`Stack / Group / Container / SimpleGrid / Center`)
+
+> 零运行时样式注入的极薄布局原语家族：用 `Stack`、`Group`、`Container`、`SimpleGrid` 与 `Center` 覆盖 90% 日常编排。
+
+- 子路径导入：`@lec-space/ui/layout`
+- Apple HIG 分类：布局和组织（Layout and organization）
+
+基于纯 CSS Modules 与 4px 栅格语义间距档位（`none` / `xs` / `sm` / `md` / `lg` / `xl`）构建，完整兼容逻辑属性（RTL）与响应式断点网格，大幅减少业务页面重复手写 Flex / Grid 样板代码。
+
+```tsx
+import { Stack, Group, Inline, Container, SimpleGrid, Center } from "@lec-space/ui/layout";
+```
+
+### 适用场景
+- ✅ 替代零散的 `display: flex` 垂直堆叠（`Stack`）与水平操作行（`Group` / `Inline`）
+- ✅ 页面阅读版心居中（`Container`）与多列卡片自适应网格（`SimpleGrid`）
+
+### 避免场景
+- ⛔ 多栏可拖拽窗口壳层请使用 `AppShell` 或 `SplitView`
+- ⛔ 复杂不规则自定义二维排版仍建议在对应业务 `*.module.scss` 中精确编写 Grid 模板
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `Stack: gap / align / justify / as` | `LayoutSpace / LayoutAlign / LayoutJustify / ElementType` | `"md" / "stretch" / "start" / "div"` | 垂直堆叠间距（支持 `none/xs/sm/md/lg/xl` 或像素值）与对齐方式 |
+| `Group / Inline: gap / align / justify / wrap / grow` | `LayoutSpace / ... / "wrap" \| "nowrap" / boolean` | `"sm" / "center" / "start" / "wrap" / false` | 水平编组间距、换行控制与子项等宽拉伸 |
+| `Container: size / padding` | `"xs" \| "sm" \| "md" \| "lg" \| "xl" \| "full" \| number / LayoutSpace` | `"lg" / "lg"` | 最大版心宽度（540~1320px）与左右逻辑内边距 |
+| `SimpleGrid: cols / minChildWidth / spacing / verticalSpacing` | `number \| { base, sm, md, lg } / number \| string / LayoutSpace` | `cols=2 / spacing="md"` | 响应式列数对象或按最小宽度自动填满列，零 JS 窗口监听 |
+| `Center: inline / as` | `boolean / ElementType` | `false / "div"` | 极简水平垂直居中容器 |
+
+---
+
+# AppShell 应用壳层 (`AppShell`)
+
+> 对标 macOS 桌面工作台的四栏应用壳层：顶栏 + 可拖拽调宽可折叠左栏 + 主画布 + 右侧检查器栏与状态底栏。
+
+- 子路径导入：`@lec-space/ui/app-shell`
+- Apple HIG 分类：布局和组织（Layout and organization）
+
+统一沉淀知识库、团队协作与管理台的核心窗口拓扑。支持 1px 发丝线 + 9px 隐形热区 60fps 跟手拖拽左栏宽度、双击恢复默认宽度、键盘方向键微调、`useAppShell()` 跨栏联动以及窄屏 `<768px` 自动转为抽屉（联动 `UIProvider` 浮层计数）。
+
+```tsx
+import { AppShell, AppShellHeader, AppShellBody, AppShellNavbar, AppShellMain, AppShellAside, AppShellFooter, useAppShell } from "@lec-space/ui/app-shell";
+```
+
+### 适用场景
+- ✅ 文档协作平台、团队管理台、IDE 或多栏工作区的主框架搭建
+- ✅ 需要同时支持桌面端拖拽调宽/折叠侧栏与窄屏抽屉化导航的响应式应用
+
+### 避免场景
+- ⛔ 仅需局部两块区域的简单比例拖拽分割时，优先使用更轻量的 `SplitView`
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `headerHeight` | `number` | `52` | 顶部导航栏高度（px），传 0 则不预留顶栏空间 |
+| `navbarWidth / defaultNavbarWidth / onNavbarWidthChange` | `number` | `240` | 受控或非受控左侧导航栏宽度（px） |
+| `navbarResizable / minNavbarWidth / maxNavbarWidth` | `boolean / number / number` | `false / 180 / 380` | 开启左栏右边缘拖拽调宽及宽度安全范围（支持双击与 Home 键复原） |
+| `navbarCollapsed / asideCollapsed` | `boolean` | `false` | 受控或通过 `useAppShell()` 切换左右侧栏的展开与收起 |
+| `asideWidth` | `number` | `264` | 右侧检查器/评论/目录栏宽度（px） |
+| `embedded` | `boolean` | `false` | 局部容器模式（高度 `100%` 并带圆角边框，替代全视口 `100dvh`） |
+
+---
+
+# Button 基础按钮与按钮组 (`Button / IconButton / CloseButton / ButtonGroup`)
+
+> 对标 macOS 27 内容区标准无玻璃按钮家族：含推按钮、纯图标按钮、关闭按钮与无缝贴合按钮组。
+
+- 子路径导入：`@lec-space/ui/plain-button`
+- Apple HIG 分类：菜单和操作（Menus and actions）
+
+基于 `@ui-sdk/react/button`，零 WebGL，提供 `Button`、`IconButton`（强制 `aria-label` 与 `active` 激活态）、`CloseButton` 以及 `ButtonGroup`（水平/垂直拼接），适用于表单、表格行操作与富文本固定工具栏。
+
+### 适用场景
+- ✅ 表单内部提交/取消、表格行内操作、弹窗按钮与高密度设置页控件
+- ✅ 富文本工具栏、对齐切换、撤销重做等需要内容区零 WebGL 按钮组的场景（`ButtonGroup` + `IconButton`）
+
+### 避免场景
+- ⛔ 悬浮于彩色画布或页面核心焦点入口的液态主按钮（请使用 `GlassButton` / `GlassButtonGroup`）
+- ⛔ 同一个 `ButtonGroup` 内不要混排纯图标按钮与纯文字按钮
+
+```tsx
+import { Button, IconButton, CloseButton, ButtonGroup } from "@lec-space/ui/plain-button";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `variant` | `"default" \| "primary" \| "secondary" \| "destructive" \| "ghost"` | `"default"` | 按钮视觉风格。 |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | macOS 桌面高度档位（26px / 32px / 38px）。 |
+| `shape` | `"rounded" \| "pill"` | `"rounded"` | 同心圆角或药丸形态。 |
+| `onClick` | `() => void \| Promise<unknown>` | — | 返回 Promise 时自动防连点并在按钮内展示加载旋转小圈。 |
+
+---
+
+# DropdownMenu 下拉菜单 (`DropdownMenu`)
+
+> 内容区零 WebGL 下拉菜单，支持动作项、复选、单选、二级子菜单、快捷键回显与危险项语义分层。
+
+- 子路径导入：`@lec-space/ui/plain-dropdown-menu`
+- Apple HIG 分类：菜单和操作（Menus and actions）
+
+基于 `@ui-sdk/react/menu` 的纯净内容区菜单，采用 `12px / 8px` 同心圆角与原生 Top Layer 定位，适用于列表行「…」、卡片更多操作等遵循材质克制的正文区域。
+
+```tsx
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuCheckboxItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent, DropdownMenuSeparator } from "@lec-space/ui/plain-dropdown-menu";
+```
+
+### 适用场景
+- ✅ 列表项、卡片右上角、表格行内收纳次级操作的纯净无玻璃菜单
+- ✅ 需要勾选态、互斥排序、二级子菜单与快捷键回显的内容区操作集合
+
+### 避免场景
+- ⛔ 顶部悬浮导航栏或 Dock 上的焦点交互菜单请使用 `@lec-space/ui/dropdown-menu`（液态玻璃版）
+- ⛔ 表单值选择请使用 `@lec-space/ui/plain-select`（`Select`）
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `open / defaultOpen / onOpenChange` | `boolean` | — | 受控或非受控展开状态 |
+| `side / align / sideOffset` | `"top" \| "bottom" \| "left" \| "right" / "start" \| "center" \| "end" / number` | `sideOffset=6` | （Content）浮层相对触发器的方向、对齐与像素间距 |
+| `icon / mirrorIcon / shortcutHint / destructive` | `ReactNode / boolean / string / boolean` | — | （Item）前导图标、RTL 镜像、快捷键提示与危险语义高亮 |
+| `checked / onCheckedChange` | `boolean` | — | （CheckboxItem）复选菜单项状态 |
+| `value / onValueChange` | `string` | — | （RadioGroup）互斥单选菜单组当前值 |
+
+---
+
+# ContextMenu 右键菜单 (`ContextMenu`)
+
+> 在指针处按右键、长按或键盘 Shift+F10 唤出的桌面级上下文菜单，零 WebGL、支持子菜单与无障碍替代路径。
+
+- 子路径导入：`@lec-space/ui/context-menu`
+- Apple HIG 分类：菜单和操作（Menus and actions）
+
+基于 `@ui-sdk/react/menu` 的 `MenuContextTrigger` 构建，专为桌面文件卡片、画布对象与列表项提供自然上下文操作，同时满足 Apple HIG「拖放」模式对键盘/菜单替代路径的无障碍要求。
+
+```tsx
+import { ContextMenu, ContextMenuTrigger, ContextMenuContent, ContextMenuItem, ContextMenuCheckboxItem, ContextMenuRadioGroup, ContextMenuRadioItem, ContextMenuSub, ContextMenuSubTrigger, ContextMenuSubContent, ContextMenuSeparator } from "@lec-space/ui/context-menu";
+```
+
+### 适用场景
+- ✅ 桌面级文件卡片、画布元素、大纲节点与列表行的右键快捷操作
+- ✅ 为拖拽排序、移动或复制提供完整的键盘（`Shift+F10`）与菜单替代路径
+
+### 避免场景
+- ⛔ 绝不把核心唯一入口只藏在右键菜单中，高频主动作应保留可见按钮或工具栏入口
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `open / defaultOpen / onOpenChange` | `boolean` | — | 受控或非受控展开状态 |
+| `children` | `ReactNode` | — | （ContextMenuTrigger）包裹任意响应右键与长按的目标区域 |
+| `icon / mirrorIcon / shortcutHint / destructive` | `ReactNode / boolean / string / boolean` | — | （ContextMenuItem）前导图标、RTL 镜像、快捷键提示与危险态 |
+
+---
+
+# useUndo 撤销与重做 (`useUndo`)
+
+> 贯彻 Apple HIG「能撤销就不弹窗」的轻量级状态撤销栈 Hook，内置 ⌘Z/⇧⌘Z 快捷键与 Toast 一键撤销。
+
+- 子路径导入：`@lec-space/ui/undo`
+- Apple HIG 分类：菜单和操作（Menus and actions）
+
+提供受限容量的不可变 `undo` / `redo` 历史栈与 `commitWithToast` 快捷方法，并自动避让原生输入框文本撤销；同时透传 `@ui-sdk/react/history` 的 `createHistory`、`stageChanges` 与 `describeEntry`。
+
+```tsx
+import { useUndo, createHistory, stageChanges, describeEntry } from "@lec-space/ui/undo";
+```
+
+### 适用场景
+- ✅ 可逆的删除、归档、排序、批量标记等桌面高频操作：直接执行并通过 `commitWithToast` 提供即时撤销
+- ✅ 白板、表单草稿或任务列表需要桌面 `⌘Z` / `⇧⌘Z` 撤销重做体验
+
+### 避免场景
+- ⛔ 真正不可逆的高危动作（永久注销账号、清空生产库）请使用 `Alert` 或 `GlassSlideToConfirm`
+
+### useUndo(initialValue, options) 参数与返回值
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `limit` | `number` | `50` | （options）撤销历史栈最大步数上限 |
+| `shortcuts` | `boolean` | `false` | （options）是否绑定全局 `mod+z` / `mod+shift+z`（自动忽略聚焦中的输入框） |
+| `onUndo / onRedo` | `(value: T, label?: string) => void` | — | （options）撤销或重做完成后的回调通知 |
+| `set / commitWithToast` | `(next, labelOrMessage) => void` | — | （返回值）写入新状态并压栈；`commitWithToast` 自动弹出带「撤销」动作的 Toast |
+| `undo / redo / reset` | `function` | — | （返回值）撤销一步、重做一步与清空历史栈重置 |
+| `canUndo / canRedo / pastCount / futureCount` | `boolean / number` | — | （返回值）用于控制工具栏按钮禁用态与历史深度提示 |
+
+---
+
+# Menubar 应用菜单栏 (`Menubar`)
+
+> 对标 macOS 桌面应用顶部菜单栏（文件/编辑/视图/帮助），展开后划过相邻标题丝滑切换，零 WebGL。
+
+- 子路径导入：`@lec-space/ui/menubar`
+- Apple HIG 分类：菜单和操作（Menus and actions）
+
+基于 `@ui-sdk/react/menubar` 与无玻璃 `DropdownMenu` 构建，支持单 Tab 焦点站、方向键跨菜单无缝游走、复选/单选菜单项与快捷键提示。
+
+```tsx
+import { Menubar, MenubarMenu, MenubarTrigger, MenubarContent, MenubarItem, MenubarCheckboxItem, MenubarRadioGroup, MenubarRadioItem, MenubarSeparator } from "@lec-space/ui/menubar";
+```
+
+### 适用场景
+- ✅ 文档编辑器、画布工具、Web IDE 等桌面级工作台顶部多组结构化命令栏
+
+### 避免场景
+- ⛔ 单个独立的按钮下拉操作菜单直接使用 `DropdownMenu` 即可
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `orientation / loop / disabled` | `"horizontal" \| "vertical" / boolean / boolean` | `"horizontal" / true / false` | （Menubar）排列方向、方向键首尾循环与整栏禁用态 |
+| `shortcutHint / destructive / icon` | `string / boolean / ReactNode` | — | （MenubarItem）右侧快捷键提示、危险操作红与前导图标 |
+
+---
+
+# CopyButton 复制按钮 (`CopyButton`)
+
+> 内置非 HTTPS Clipboard 回退与原地图标平滑切换的一键复制原子，同时支持开箱按钮与 Render-Prop 模式。
+
+- 子路径导入：`@lec-space/ui/copy-button`
+- Apple HIG 分类：菜单和操作（Menus and actions）
+
+零 WebGL、纯 CSS Modules 构建。开箱自带剪贴板写入能力，宿主只需传入 `value` 即可使用：默认优先调用 `navigator.clipboard.writeText`，在内网 HTTP 或受限 WebView 下自动降级为 `textarea + execCommand`；仅在 Electron 等需要走原生 IPC 剪贴板的场景下才可选传 `copyText` 覆盖默认实现。
+
+```tsx
+import { CopyButton, copyToClipboard } from "@lec-space/ui/copy-button";
+```
+
+### 适用场景
+- ✅ API Key、SCIM Token、MFA 恢复码、邀请码、命令行或分享链接的一键复制
+- ✅ 需要自定义触发按钮样式时，通过 Render-Prop `({ copied, copy }) => ...` 复用剪贴板状态机
+
+### 避免场景
+- ⛔ 需要弹出多格式复制菜单（如「复制 Markdown / 复制纯文本」）时请使用 `DropdownMenu`
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `value` | `string \| (() => string)` | — | 要写入剪贴板的文本（支持惰性求值函数） |
+| `timeout` | `number` | `1800` | 复制成功态保持时长（毫秒），连点自动重置 |
+| `variant / size / shape` | `"default" \| "secondary" \| "ghost" / "sm" \| "md" \| "lg" / "rounded" \| "pill"` | `"default" / "sm" / "rounded"` | 按钮外观、尺寸与圆角形态 |
+| `label / copiedLabel` | `ReactNode` | — | 默认态与成功态文字（不传则为纯图标按钮） |
+| `copyText` | `(text: string) => Promise<void> \| void` | — | 自定义写入实现（适配 Electron 宿主剪贴板桥接） |
+| `onCopied / onError` | `fn` | — | 复制成功或失败时的回调 |
+| `children` | `ReactNode \| ((state: { copied, copy }) => ReactNode)` | — | 支持 Render-Prop 自定义渲染任意触发组件 |
+
+---
+
+# Pagination 分页器 (`Pagination`)
+
+> 基于 @ui-sdk/react/pagination：固定槽位长度防跳动、省略号折叠、链接/按钮双模式。
+
+- 子路径导入：`@lec-space/ui/pagination`
+- Apple HIG 分类：导航和搜索（Navigation and search）
+
+一行传入 `total` 与 `pageSize`（或 `pageCount`）即可开箱使用，也支持通过子部件自由定制翻页布局，适用于博客、题库与发布历史列表。
+
+```tsx
+import { Pagination } from "@lec-space/ui/pagination";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `page / defaultPage / onPageChange` | `number / (page: number) => void` | `1` | 当前页码（从 1 起）与翻页回调。 |
+| `pageCount / total & pageSize` | `number` | — | 总页数，或传入总条数与每页条数自动换算。 |
+| `size / showEdges` | `"sm" \| "md" / boolean` | `"md" / false` | 按钮尺寸与是否展示首页/末页快捷按钮。 |
+
+---
+
+# CommandPalette 命令面板 (`CommandPalette / Command`)
+
+> 对标 macOS Spotlight 的全局命令与搜索面板（⌘K），顶部锚定防过滤跳动、自动高亮命中字并支持内嵌模式。
+
+- 子路径导入：`@lec-space/ui/command-palette`
+- Apple HIG 分类：导航和搜索（Navigation and search）
+
+基于 `@ui-sdk/react/command`、`dialog` 与 `shortcuts` 构建的零 WebGL 桌面命令中枢；支持全局 `mod+k` 呼出、多级子页（`CommandPage`）、关键词模糊匹配高亮、无结果引导空态与完整焦点回还。
+
+```tsx
+import { CommandPalette, Command, CommandInput, CommandList, CommandGroup, CommandGroupLabel, CommandItem, CommandSeparator, CommandEmpty, CommandFooter } from "@lec-space/ui/command-palette";
+```
+
+### 适用场景
+- ✅ 桌面级产品的全局搜索、页面直达、主题切换与高频命令执行（`⌘K`）
+- ✅ 在侧栏或面板内需要独立可过滤命令清单时直接使用 `<Command embedded />`
+
+### 避免场景
+- ⛔ 简单表单字段下拉筛选请使用 `Combobox` 或 `Select`
+- ⛔ 同一页面勿同时启用多个 `shortcut="mod+k"` 实例（次级实例请传 `shortcut={false}`）
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `open / defaultOpen / onOpenChange` | `boolean` | — | （CommandPalette）受控或非受控弹窗显隐状态 |
+| `shortcut` | `string \| false` | `"mod+k"` | （CommandPalette）全局呼出快捷键（自动映射 macOS `⌘` / Windows `Ctrl`），传 `false` 禁用 |
+| `closeOnAction / size / label` | `boolean / "sm" \| "md" \| "lg" / string` | `true / "md" / "命令面板"` | 执行命令后自动关闭、面板宽度档位与读屏器无障碍标题 |
+| `onAction` | `(value: string, details) => void` | — | 回车或点击选中命令时的统一执行回调 |
+| `value / keywords / icon / description / shortcutHint` | `string / string[] / ReactNode / ReactNode / string` | — | （CommandItem）命令标识与展示名、额外搜索关键词、图标、副标题与快捷键提示 |
+| `embedded` | `boolean` | `false` | （Command）独立内嵌渲染时是否附带外框表面 |
+
+---
+
+# Breadcrumb 面包屑 (`Breadcrumb`)
+
+> 对标 macOS Finder 路径栏的语义面包屑原语，零 WebGL、支持中段折叠省略与 RTL 分隔符镜像。
+
+- 子路径导入：`@lec-space/ui/breadcrumb`
+- Apple HIG 分类：导航和搜索（Navigation and search）
+
+采用 `<nav>` + `<ol>` + `aria-current="page"` 标准无障碍结构，支持长层级标题优雅截断、图标前缀与点击 `BreadcrumbEllipsis` 展开隐藏路径。
+
+```tsx
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator, BreadcrumbEllipsis } from "@lec-space/ui/breadcrumb";
+```
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `label` | `string` | `"面包屑导航"` | （Breadcrumb）`aria-label` 导航区域无障碍名称 |
+| `href / onClick / icon / asButton` | `string / function / ReactNode / boolean` | — | （BreadcrumbLink）父级回跳链接或按钮回调与前导图标 |
+| `children` | `ReactNode` | — | （BreadcrumbPage / BreadcrumbSeparator）末级当前页标题或自定义分隔符号 |
+| `onClick / label` | `function / string` | `label="展开隐藏路径"` | （BreadcrumbEllipsis）中段折叠按钮点击事件与无障碍名称 |
+
+---
+
+# Tabs 选项卡 (`Tabs`)
+
+> 内容区零 WebGL 选项卡原语，提供发丝底线与凹槽胶囊双变体，内置 StrictMode 安全滑动指示条。
+
+- 子路径导入：`@lec-space/ui/plain-tabs`
+- Apple HIG 分类：导航和搜索（Navigation and search）
+
+基于 `@ui-sdk/react/tabs` 构建，专为卡片内部、设置弹窗与详情页中部子视图切换设计；首帧零飞入闪跳，切换时指示条按 `--lg-ease-drawer` 顺滑滑行，支持水平与垂直方向。
+
+```tsx
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@lec-space/ui/plain-tabs";
+```
+
+### 适用场景
+- ✅ 卡片、弹窗或详情页内部 3~6 个关联内容面板的切换
+
+### 避免场景
+- ⛔ 顶部悬浮导航壳层请使用 `@lec-space/ui/tabs`（`GlassTabs`）
+- ⛔ 2~4 项紧凑态状态切换（不带独立面板）请使用 `@lec-space/ui/segmented-control`
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `value / defaultValue / onValueChange` | `string \| null` | — | （Tabs）受控或非受控当前激活选项卡键值 |
+| `orientation / activation` | `"horizontal" \| "vertical" / "automatic" \| "manual"` | `"horizontal" / "automatic"` | （Tabs）排列方向与方向键聚焦激活策略 |
+| `variant` | `"underline" \| "pill"` | `"underline"` | （TabsList）发丝底线滑条或凹槽胶囊滑块外观 |
+| `value / icon / mirrorIcon / disabled` | `string / ReactNode / boolean / boolean` | — | （TabsTrigger）唯一键值、前导图标、RTL 镜像与禁用态 |
+
+---
+
+# Steps 步骤向导 (`Steps / Step`)
+
+> 面向多步向导与审批进度的步骤条原语（区别于数值微调器 Stepper）：支持水平/垂直布局、回点已完成步骤与多态语义图标。
+
+- 子路径导入：`@lec-space/ui/steps`
+- Apple HIG 分类：导航和搜索（Navigation and search）
+
+零 WebGL、纯 CSS Modules 构建。适用于 MFA 两步验证向导、空间初始化、导入向导与状态流程；遵循 Apple HIG「绝不单靠颜色传达状态」，已完成配对勾、异常配叉号、加载配旋转圈并自动写入 `aria-current="step"`。
+
+```tsx
+import { Steps, Step } from "@lec-space/ui/steps";
+```
+
+### 适用场景
+- ✅ 2~5 步的线性配置向导（MFA 启用、团队初始化、数据导入流程）
+- ✅ 需要清晰呈现当前所处阶段、已完成项与异常卡点的审批/发布进度
+
+### 避免场景
+- ⛔ 纯数值加减微调请使用 `@lec-space/ui/stepper`（macOS `Stepper`）
+- ⛔ 无先后顺序依赖的平行视图切换请使用 `Tabs` 或 `SegmentedControl`
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `value / defaultValue / onValueChange` | `number` | `0` | 受控或非受控当前步骤索引（从 0 开始，等于总步数表示全部完成） |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | 水平进度条或垂直向导布局 |
+| `size` | `"sm" \| "md"` | `"md"` | 节点与字号尺寸档位 |
+| `allowClickSelect` | `boolean \| "completed"` | `false` | 是否允许点击步骤头跳转；`"completed"` 仅允许回点已完成步骤 |
+| `completedContent` | `ReactNode` | — | 全部步骤完成（`value >= steps.length`）时渲染的完成面板 |
+| `title / description / icon / status / disabled` | `StepProps` | — | （Step）步骤标题、副标题、自定义图标、显式状态覆盖（`error` / `loading`）与禁用态 |
+
+---
+
+# Dialog 对话框与浮动面板 (`Dialog / FloatingPanel`)
+
+> 基于浏览器原生 Top Layer 的纯净模态对话框与非模态浮动面板（FloatingPanel），支持异步关闭与边沿停靠。
+
+- 子路径导入：`@lec-space/ui/dialog`
+- Apple HIG 分类：呈现（Presentation）
+
+默认以模态方式呈现并内建焦点陷阱、滚动锁定与 `DialogClose action` 异步等待保护；使用 `FloatingPanel`（或 `<Dialog modal={false}>`）搭配 `placement` 可构建不锁背景滚动的页内查找条、新建评论框等非模态浮窗。
+
+### 适用场景
+- ✅ 需要打断当前任务并聚焦完成的表单编辑、配置创建、风险确认（默认 `Dialog`）
+- ✅ 编辑器页内查找替换条、选区评论输入、辅助检查器等允许同时操作底层页面的非模态浮窗（`FloatingPanel` + `placement="top-end"`）
+- ✅ 可通过 `DialogTrigger render={<GlassButton />}` 与液态玻璃触发器无缝搭配
+
+### 避免场景
+- ⛔ 与触发按钮位置强绑定的轻提示（请使用 `GlassPopover` / `Popover`）
+- ⛔ 单向非阻断状态反馈（请使用 `Toast`）
+- ⛔ 严禁在模态 Dialog 内再嵌套打开模态 Dialog
+
+```tsx
+import { Dialog, FloatingPanel, DialogTrigger, DialogBackdrop, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from "@lec-space/ui/dialog";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `open / defaultOpen` | `boolean` | — | （Dialog）受控或非受控开启状态。 |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | （DialogContent）对话框最大宽度档位（22rem / 28rem / 36rem）。 |
+| `variant` | `"secondary" \| "primary" \| "ghost" \| "icon"` | `"secondary"` | （DialogClose）关闭按钮外观风格。 |
+| `action` | `() => void \| Promise<unknown>` | — | （DialogClose）关闭前执行的动作；返回 Promise 时保持窗口开启直至完成。 |
+
+---
+
+# Drawer 抽屉 (`Drawer`)
+
+> 四方向边缘滑入抽屉，支持物理跟手拖拽关闭与防露底过冲衬底。
+
+- 子路径导入：`@lec-space/ui/drawer`
+- Apple HIG 分类：呈现（Presentation）
+
+基于 `@ui-sdk/react/drawer`，支持 `bottom` / `top` / `left` / `right` 四个方向、顶部药丸抓手 `DrawerHandle` 与 `snapPoints` 吸附档位。
+
+### 适用场景
+- ✅ 侧边详情面板、移动端底部操作表、文档站移动端侧边目录
+- ✅ 需要不完全遮挡上下文的边缘滑入工作面板
+
+### 避免场景
+- ⛔ 需要强聚焦居中决策的确认弹窗（请使用 `Dialog`）
+
+```tsx
+import { Drawer, DrawerTrigger, DrawerBackdrop, DrawerContent, DrawerHandle, DrawerHeader, DrawerTitle, DrawerDescription, DrawerFooter, DrawerClose } from "@lec-space/ui/drawer";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `side` | `"bottom" \| "top" \| "left" \| "right"` | `"bottom"` | （Drawer）抽屉滑入的屏幕边缘方向。 |
+| `snapPoints` | `SnapPoint[]` | — | （Drawer）可选的拖拽吸附高度点列表。 |
+| `modal` | `boolean` | `true` | （Drawer）是否为模态抽屉。 |
+| `DrawerHandle` | `PartProps<'button'>` | — | 空子元素时默认渲染顶部药丸抓手，支持键盘步进切换吸附点。 |
+
+---
+
+# Tooltip 文字提示 (`Tooltip`)
+
+> 零 WebGL 开销的轻量高对比提示气泡，内置平台自适应快捷键标签。
+
+- 子路径导入：`@lec-space/ui/tooltip`
+- Apple HIG 分类：呈现（Presentation）
+
+基于 `@ui-sdk/react/tooltip` 实现视口碰撞自动翻转与连续悬浮瞬时切换（`data-instant`），支持反色高对比与浅底描边两种风格。
+
+### 适用场景
+- ✅ 纯图标按钮的名称说明与快捷键提示（如 `⌘K` / `Ctrl+K`）
+- ✅ 补充简短只读名词解释
+
+### 避免场景
+- ⛔ 内部包含按钮、链接或表单等交互元素（请使用 `GlassPopover`）
+
+```tsx
+import { Tooltip, TooltipTrigger, TooltipContent, TooltipShortcut } from "@lec-space/ui/tooltip";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `tone` | `"contrast" \| "surface"` | `"contrast"` | （TooltipContent）高对比反色或浅底描边样式。 |
+| `side` | `"top" \| "bottom" \| "left" \| "right"` | `"top"` | （TooltipContent）优先展示方位，空间不足自动翻转。 |
+| `sideOffset` | `number` | `6` | （TooltipContent）与触发元素的间距（px）。 |
+| `shortcut` | `string` | — | （TooltipShortcut）快捷键字符串，例如 `Mod+K`，自动按系统格式化。 |
+| `lines / label` | `number / ReactNode` | `1 / —` | （OverflowTooltip）最大展示行数与自定义气泡文案；仅在文本真实溢出截断时弹出提示。 |
+
+## 溢出自适应提示（OverflowTooltip）
+
+---
+
+# Toast 轻提示 (`ToastRegion`)
+
+> 命令式堆栈轻提示系统：悬浮自动展开、支持手势滑动关闭与 Promise 态。
+
+- 子路径导入：`@lec-space/ui/toast`
+- Apple HIG 分类：呈现（Presentation）
+
+在应用根节点挂载一次 `<ToastRegion />` 即可在任意位置调用 `toast()`、`toast.success()`、`toast.warning()`、`toast.error()` 与 `toast.promise()`。
+
+### 适用场景
+- ✅ 保存成功、复制完成、网络异常、异步任务完成等非阻断全局通知
+- ✅ 需要附带单步“撤销（Undo）”动作的轻量反馈
+
+### 避免场景
+- ⛔ 必须由用户阅读并明确确认的阻断性风险提示（请使用 `Dialog`）
+
+```tsx
+import { ToastRegion, toast } from "@lec-space/ui/toast";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `side` | `"top" \| "bottom"` | `"bottom"` | （ToastRegion）堆栈停靠在视口顶部或底部。 |
+| `align` | `"start" \| "center" \| "end"` | `"end"` | （ToastRegion）水平停靠位置；Electron 桌面端推荐使用 `side="top" align="center"` 避开左右窗口控制按钮。 |
+| `toast.success / warning / error / info` | `(title, options?) => id` | — | 按语义类型触发带内置图标的轻提示，支持 `description` 与 `action`。 |
+| `toast.promise` | `(promise, { loading, success, error })` | — | 自动追踪异步 Promise 生命周期并原地平滑切换文案与状态图标。 |
+| `toast.loading / toast.update` | `(title, options?) => id / (id, options) => boolean` | — | 手动发起常驻加载通知并按返回 `id` 原地更新为成功/失败态，适合导入任务等异步流。 |
+
+## 按 ID 原地更新（loading → success）
+
+---
+
+# Alert 确认警告框 (`Alert`)
+
+> 对标 macOS 27 居中紧凑确认弹窗：48px 图标位 + 居中标题文案 + 竖向/并排确认动作。
+
+- 子路径导入：`@lec-space/ui/alert`
+- Apple HIG 分类：呈现（Presentation）
+
+基于 `@ui-sdk/react/alert-dialog`：点击遮罩不会误关闭，强制用户明确做出选择，并支持异步 `action` Promise 防连点。
+
+```tsx
+import { Alert, AlertTrigger, AlertBackdrop, AlertContent, AlertIcon, AlertTitle, AlertDescription, AlertActions, AlertAction } from "@lec-space/ui/alert";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `tone` | `"default" \| "warning" \| "danger"` | `"default"` | （AlertIcon）顶部 48px 图标槽位语义色。 |
+| `layout` | `"stacked" \| "row"` | `"stacked"` | （AlertActions）macOS 经典竖向满宽按钮或左右并排（Side-by-side）。 |
+| `variant / action` | `"secondary" \| "primary" \| "destructive" / () => Promise` | — | （AlertAction）按钮风格与关闭前异步动作。 |
+
+---
+
+# Popover 气泡与情境提示 (`Popover / Tip`)
+
+> 内容区零 WebGL 轻浮层与对标 Apple TipKit 的情境微提示卡，支持非阻断定位与 localStorage 记忆关闭。
+
+- 子路径导入：`@lec-space/ui/plain-popover`
+- Apple HIG 分类：呈现（Presentation）
+
+基于 `@ui-sdk/react/popover` 构建，包含通用 `Popover` 轻浮层与专为 Apple HIG「用户引导 / 提供帮助」设计的 `Tip` 组件：首次触达功能时轻柔出现，关闭后可自动记忆不再反复打扰。
+
+```tsx
+import { Popover, PopoverTrigger, PopoverContent, PopoverTitle, PopoverDescription, PopoverClose, Tip } from "@lec-space/ui/plain-popover";
+```
+
+### 适用场景
+- ✅ 正文与表单区域内的就地帮助、轻筛选器、属性快编等非阻断浮层（`Popover`）
+- ✅ 对标 Apple TipKit 的轻量情境引导（`Tip`），替代冗长多页强制教程墙
+
+### 避免场景
+- ⛔ 悬浮顶栏或 Dock 上的液态玻璃浮层请使用 `@lec-space/ui/popover`（`GlassPopover`）
+- ⛔ 简短纯文本悬停说明请使用 `@lec-space/ui/tooltip`（`Tooltip`）
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `open / defaultOpen / onOpenChange` | `boolean` | — | （Popover / Tip）受控或非受控显隐状态 |
+| `side / align / sideOffset` | `"top" \| "bottom" \| "left" \| "right" / "start" \| "center" \| "end" / number` | `sideOffset=8` | （PopoverContent / Tip）相对触发器的浮现方向与偏移 |
+| `title / description / icon` | `ReactNode` | — | （Tip）提示标题、一句话说明与左侧图标 |
+| `trigger / actionLabel / dismissLabel` | `ReactElement / string / string` | `dismissLabel="知道了"` | （Tip）传入 `trigger` 以锚定气泡展示，省略则以行内可折叠卡片展示 |
+| `storageKey` | `string` | — | （Tip）持久化键名，用户关闭后写入 `localStorage` 避免再次弹出 |
+
+---
+
+# HoverCard 悬停预览卡 (`HoverCard`)
+
+> 对标 macOS Quick Look 的富媒体悬停预览浮层，零 WebGL、支持延迟开关与指针安全移行。
+
+- 子路径导入：`@lec-space/ui/hover-card`
+- Apple HIG 分类：呈现（Presentation）
+
+基于 `@ui-sdk/react/hover-card` 构建，用于在悬停成员 `@Mention`、链接或文件条目时展示头像、简介与关键指标预览，与仅承载简短纯文本的 `Tooltip` 严格分工。
+
+```tsx
+import { HoverCard, HoverCardTrigger, HoverCardContent, HoverCardArrow } from "@lec-space/ui/hover-card";
+```
+
+### 适用场景
+- ✅ 成员名片预览、文档/链接富媒体摘要与鼠标移入即可浏览的非阻断预览卡
+
+### 避免场景
+- ⛔ 仅展示 2~6 个字的按钮名称或快捷键提示请使用 `@lec-space/ui/tooltip`（`Tooltip`）
+- ⛔ 需要点击持久展开并完成表单编辑的浮层请使用 `@lec-space/ui/plain-popover`（`Popover`）
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `open / defaultOpen / onOpenChange` | `boolean` | — | （HoverCard）受控或非受控显隐状态 |
+| `delay / closeDelay` | `number / number` | — | （HoverCard）悬停展开延迟与移出收起缓冲时长（毫秒） |
+| `side / align / sideOffset` | `"top" \| "bottom" \| "left" \| "right" / "start" \| "center" \| "end" / number` | `sideOffset=8` | （HoverCardContent）相对触发器的浮现方向与偏移 |
+
+---
+
+# ActionSheet 操作表 (`ActionSheet`)
+
+> 对标 Apple HIG Action Sheets 的经典双卡底部操作单：上方操作组 + 下方独立加粗取消卡，支持手势下滑关闭。
+
+- 子路径导入：`@lec-space/ui/action-sheet`
+- Apple HIG 分类：呈现（Presentation）
+
+基于 `@ui-sdk/react/drawer`（`side="bottom"` 原生 Top Layer）构建，零 WebGL；专为窄屏/移动 Web 端与触控友好场景设计，内置 `>= 50px` 舒适点击热区、安全区留白与危险项语义区分。
+
+```tsx
+import { ActionSheet, ActionSheetTrigger, ActionSheetContent, ActionSheetGroup, ActionSheetHeader, ActionSheetTitle, ActionSheetDescription, ActionSheetAction, ActionSheetCancel } from "@lec-space/ui/action-sheet";
+```
+
+### 适用场景
+- ✅ 触控端/窄屏场景下由明确按钮触发的 2~5 项关联操作或删除确认
+
+### 避免场景
+- ⛔ 遵循 Apple《Adopting Liquid Glass》源锚定规范：桌面宽屏下按钮旁的上下文确认操作请优先从触发源内联弹出（`GlassMenu` / `DropdownMenu` / `Popover`）
+- ⛔ 关键数据丢失或系统级阻断警告请使用 `@lec-space/ui/alert`（`Alert`）
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `open / defaultOpen / onOpenChange` | `boolean` | — | （ActionSheet）受控或非受控弹层状态 |
+| `destructive / icon / action` | `boolean / ReactNode / async fn` | — | （ActionSheetAction）语义危险红、前导图标与支持防连点的异步动作回调 |
+| `children` | `ReactNode` | `"取消"` | （ActionSheetCancel）底部独立取消卡片文案 |
+
+---
+
+# Input 输入框与文本域 (`Input`)
 
 > 纯净高对比单行/多行文本输入原子，支持前后缀组合、一键清空与自适应增高。
 
 - 子路径导入：`@lec-space/ui/input`
+- Apple HIG 分类：选择和输入（Selection and input）
 
 封装 `@ui-sdk/react/input` 与 `@ui-sdk/react/textarea`，自动响应外层 `<Field>` 的 `invalid`、`disabled` 与无障碍标注。包含 `InputGroup`、`InputAddon`、`InputClear` 与 `Textarea`。
 
@@ -1177,6 +2314,7 @@ import { Input, InputGroup, InputAddon, InputClear, Textarea } from "@lec-space/
 > 自动串联 Label、Control、Description 与 Error 的无障碍表单容器。
 
 - 子路径导入：`@lec-space/ui/field`
+- Apple HIG 分类：选择和输入（Selection and input）
 
 基于 `@ui-sdk/react/field`，自动生成 `htmlFor`、`aria-describedby` 与校验错误展示逻辑；附带原生 `<fieldset>` 分组（`FieldSet` / `FieldLegend`）与排布容器 `FieldGroup`。
 
@@ -1202,293 +2340,12 @@ import { Field, FieldLabel, FieldDescription, FieldError, FieldSet, FieldLegend,
 
 ---
 
-# Dialog 对话框 (`Dialog`)
-
-> 基于浏览器原生 Top Layer 的纯净模态对话框，支持异步关闭动作。
-
-- 子路径导入：`@lec-space/ui/dialog`
-
-采用纯净高对比表面保障长表单与决策文案零干扰阅读。内建焦点陷阱、Esc 关闭、嵌套缩放及 `DialogClose action` 异步等待保护。
-
-### 适用场景
-- ✅ 需要打断当前任务并聚焦完成的表单编辑、配置创建、风险确认
-- ✅ 可通过 `DialogTrigger render={<GlassButton />}` 与液态玻璃触发器无缝搭配
-
-### 避免场景
-- ⛔ 与触发按钮位置强绑定的轻提示（请使用 `GlassPopover`）
-- ⛔ 单向非阻断状态反馈（请使用 `Toast`）
-
-```tsx
-import { Dialog, DialogTrigger, DialogBackdrop, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from "@lec-space/ui/dialog";
-```
-
-## API 属性
-
-| 属性 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `open / defaultOpen` | `boolean` | — | （Dialog）受控或非受控开启状态。 |
-| `size` | `"sm" \| "md" \| "lg"` | `"md"` | （DialogContent）对话框最大宽度档位（22rem / 28rem / 36rem）。 |
-| `variant` | `"secondary" \| "primary" \| "ghost" \| "icon"` | `"secondary"` | （DialogClose）关闭按钮外观风格。 |
-| `action` | `() => void \| Promise<unknown>` | — | （DialogClose）关闭前执行的动作；返回 Promise 时保持窗口开启直至完成。 |
-
----
-
-# Drawer 抽屉 (`Drawer`)
-
-> 四方向边缘滑入抽屉，支持物理跟手拖拽关闭与防露底过冲衬底。
-
-- 子路径导入：`@lec-space/ui/drawer`
-
-基于 `@ui-sdk/react/drawer`，支持 `bottom` / `top` / `left` / `right` 四个方向、顶部药丸抓手 `DrawerHandle` 与 `snapPoints` 吸附档位。
-
-### 适用场景
-- ✅ 侧边详情面板、移动端底部操作表、文档站移动端侧边目录
-- ✅ 需要不完全遮挡上下文的边缘滑入工作面板
-
-### 避免场景
-- ⛔ 需要强聚焦居中决策的确认弹窗（请使用 `Dialog`）
-
-```tsx
-import { Drawer, DrawerTrigger, DrawerBackdrop, DrawerContent, DrawerHandle, DrawerHeader, DrawerTitle, DrawerDescription, DrawerFooter, DrawerClose } from "@lec-space/ui/drawer";
-```
-
-## API 属性
-
-| 属性 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `side` | `"bottom" \| "top" \| "left" \| "right"` | `"bottom"` | （Drawer）抽屉滑入的屏幕边缘方向。 |
-| `snapPoints` | `SnapPoint[]` | — | （Drawer）可选的拖拽吸附高度点列表。 |
-| `modal` | `boolean` | `true` | （Drawer）是否为模态抽屉。 |
-| `DrawerHandle` | `PartProps<'button'>` | — | 空子元素时默认渲染顶部药丸抓手，支持键盘步进切换吸附点。 |
-
----
-
-# Tooltip 文字提示 (`Tooltip`)
-
-> 零 WebGL 开销的轻量高对比提示气泡，内置平台自适应快捷键标签。
-
-- 子路径导入：`@lec-space/ui/tooltip`
-
-基于 `@ui-sdk/react/tooltip` 实现视口碰撞自动翻转与连续悬浮瞬时切换（`data-instant`），支持反色高对比与浅底描边两种风格。
-
-### 适用场景
-- ✅ 纯图标按钮的名称说明与快捷键提示（如 `⌘K` / `Ctrl+K`）
-- ✅ 补充简短只读名词解释
-
-### 避免场景
-- ⛔ 内部包含按钮、链接或表单等交互元素（请使用 `GlassPopover`）
-
-```tsx
-import { Tooltip, TooltipTrigger, TooltipContent, TooltipShortcut } from "@lec-space/ui/tooltip";
-```
-
-## API 属性
-
-| 属性 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `tone` | `"contrast" \| "surface"` | `"contrast"` | （TooltipContent）高对比反色或浅底描边样式。 |
-| `side` | `"top" \| "bottom" \| "left" \| "right"` | `"top"` | （TooltipContent）优先展示方位，空间不足自动翻转。 |
-| `sideOffset` | `number` | `6` | （TooltipContent）与触发元素的间距（px）。 |
-| `shortcut` | `string` | — | （TooltipShortcut）快捷键字符串，例如 `Mod+K`，自动按系统格式化。 |
-
----
-
-# Toast 轻提示 (`ToastRegion`)
-
-> 命令式堆栈轻提示系统：悬浮自动展开、支持手势滑动关闭与 Promise 态。
-
-- 子路径导入：`@lec-space/ui/toast`
-
-在应用根节点挂载一次 `<ToastRegion />` 即可在任意位置调用 `toast()`、`toast.success()`、`toast.warning()`、`toast.error()` 与 `toast.promise()`。
-
-### 适用场景
-- ✅ 保存成功、复制完成、网络异常、异步任务完成等非阻断全局通知
-- ✅ 需要附带单步“撤销（Undo）”动作的轻量反馈
-
-### 避免场景
-- ⛔ 必须由用户阅读并明确确认的阻断性风险提示（请使用 `Dialog`）
-
-```tsx
-import { ToastRegion, toast } from "@lec-space/ui/toast";
-```
-
-## API 属性
-
-| 属性 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `side` | `"top" \| "bottom"` | `"bottom"` | （ToastRegion）堆栈停靠在视口顶部或底部。 |
-| `align` | `"start" \| "center" \| "end"` | `"end"` | （ToastRegion）水平停靠位置；Electron 桌面端推荐使用 `side="top" align="center"` 避开左右窗口控制按钮。 |
-| `toast.success / warning / error / info` | `(title, options?) => id` | — | 按语义类型触发带内置图标的轻提示，支持 `description` 与 `action`。 |
-| `toast.promise` | `(promise, { loading, success, error })` | — | 自动追踪异步 Promise 生命周期并原地平滑切换文案与状态图标。 |
-
----
-
-# Avatar 头像 (`Avatar`)
-
-> 支持图片加载防闪烁与首字母兜底占位的基础头像原子。
-
-- 子路径导入：`@lec-space/ui/avatar`
-
-基于 `@ui-sdk/react/avatar`，图片在完全加载就绪前保持隐藏并自动展示 `fallback`，同时支持快捷属性写法与子组件组合写法。
-
-### 适用场景
-- ✅ 用户账号头像、协作者列表、评论作者标识
-
-### 避免场景
-- ⛔ 展示大幅封面图或商品海报（请使用原生 `<img>` 与明确宽高比）
-
-```tsx
-import { Avatar, AvatarImage, AvatarFallback } from "@lec-space/ui/avatar";
-```
-
-## API 属性
-
-| 属性 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `size` | `"sm" \| "md" \| "lg" \| "xl"` | `"md"` | 尺寸规格（28px / 36px / 44px / 56px）。 |
-| `shape` | `"circle" \| "rounded"` | `"circle"` | 圆形或圆角矩形轮廓。 |
-| `src / alt` | `string` | — | 快捷图片地址与替代文本。 |
-| `fallback` | `ReactNode` | — | 无图片或加载失败时显示的兜底内容（如姓名缩写）。 |
-
----
-
-# Separator 分割线 (`Separator`)
-
-> 极简 1px 发丝分割线（291 B），支持水平与纵向语义分隔。
-
-- 子路径导入：`@lec-space/ui/separator`
-
-基于 `@ui-sdk/react/separator`，使用统一设计 Token `--lg-border` 绘制，支持无障碍 `decorative` 标记。
-
-```tsx
-import { Separator } from "@lec-space/ui/separator";
-```
-
-## API 属性
-
-| 属性 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | 分割线方向。 |
-| `decorative` | `boolean` | `false` | 设为 `true` 时对屏幕阅读器隐藏，仅作视觉装饰。 |
-
----
-
-# Progress / Spinner / Skeleton (`Progress`)
-
-> 覆盖确定进度、不确定扫描、环形加载与骨架屏占位的一体化加载原子组。
-
-- 子路径导入：`@lec-space/ui/progress`
-
-全部动效均遵循 `prefers-reduced-motion: reduce` 无障碍规范，`Progress` 基于 `@ui-sdk/react/progress` 自动维护 `aria-valuenow`。
-
-### 适用场景
-- ✅ 文件上传、构建部署进度（`Progress`）
-- ✅ 按钮或局部区域加载中（`Spinner`）
-- ✅ 首屏异步卡片与列表结构占位（`Skeleton`）
-
-### 避免场景
-- ⛔ 需要用户手动拖动调节的数值控件（请使用 `GlassSlider`）
-
-```tsx
-import { Progress, ProgressLabel, ProgressValue, ProgressTrack, ProgressIndicator, Spinner, Skeleton } from "@lec-space/ui/progress";
-```
-
-## API 属性
-
-| 属性 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `value` | `number \| null` | — | （Progress）当前进度值；传 `null` 自动进入不确定扫描态。 |
-| `tone` | `"default" \| "brand" \| "success" \| "warning" \| "danger"` | `"default"` | （Progress）语义强调色。 |
-| `size` | `"sm" \| "md" \| "lg"` | `"md"` | （Spinner）加载环直径（14px / 18px / 24px）。 |
-| `shape / width / height` | `"rect" \| "text" \| "circle"` | `"rect"` | （Skeleton）骨架块形状与快捷尺寸。 |
-
----
-
-# Typography 排版 (`Heading`)
-
-> 严格对齐 tokens.scss 语义字阶的 Heading、Text、Code 与 Kbd 排版原子。
-
-- 子路径导入：`@lec-space/ui/typography`
-
-内置中英文混排无衬线与等宽字体栈，所有字号与颜色层级均满足 WCAG >= 4.5:1 对比度要求。
-
-```tsx
-import { Heading, Text, Code, Kbd } from "@lec-space/ui/typography";
-```
-
-## API 属性
-
-| 属性 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `Heading.as / size` | `"h1"~"h4" / "display" \| "title" \| "section" \| "card"` | `"h2" / "title"` | 将语义标签与视觉字阶解耦，保证合理的标题大纲层级。 |
-| `Text.size` | `"lead" \| "body" \| "sm" \| "ui" \| "caption" \| "micro"` | `"sm"` | 正文语义字号。 |
-| `Text.tone` | `"default" \| "muted" \| "faint" \| "brand" \| "success" \| "warning" \| "danger"` | `"default"` | 文本语义色彩。 |
-| `Code / Kbd` | `原生 code / kbd 属性` | — | 分别渲染行内等宽代码徽章与带微立体底边的快捷键键帽。 |
-
----
-
-# Table 表格 (`Table`)
-
-> 零业务逻辑的语义化基础表格，支持横向溢出保护与紧凑密度模式。
-
-- 子路径导入：`@lec-space/ui/table`
-
-你当前浏览的整站 API 属性表就是由它渲染的。保持零排序/分页/业务请求耦合，复杂业务 DataTable 将沉淀于独立业务组件包。
-
-### 适用场景
-- ✅ 文档 API 属性表、参数对照表、轻量结构化清单
-- ✅ 作为上层业务 DataTable 组件的纯渲染视图底座
-
-### 避免场景
-- ⛔ 不要往原子 Table 内塞入业务分页器、远程查询或特定业务列渲染逻辑
-
-```tsx
-import { Table, TableHeader, TableBody, TableFooter, TableRow, TableHead, TableCell, TableCaption } from "@lec-space/ui/table";
-```
-
-## API 属性
-
-| 属性 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `compact` | `boolean` | `false` | 开启紧凑单元格内边距（7px 10px），适合高密度参数对照。 |
-| `wrapperClassName` | `string` | — | 外层带圆角边框与横向滚动容器的附加类名。 |
-
----
-
-# Button 基础按钮 (`Button`)
-
-> 对标 macOS 27 内容区标准无玻璃推按钮：微立体描边、系统强调蓝与内置异步加载小圈。
-
-- 子路径导入：`@lec-space/ui/plain-button`
-
-基于 `@ui-sdk/react/button`，提供 `default` / `primary` / `secondary` / `destructive` / `ghost` 五种变体及 `26 / 32 / 38px` 桌面紧凑尺寸，与 `Input`、`Stepper` 严丝合缝水平齐平。
-
-### 适用场景
-- ✅ 表单内部提交/取消、表格行内操作、弹窗按钮与高密度设置页控件
-
-### 避免场景
-- ⛔ 悬浮于彩色画布或页面核心焦点入口的液态主按钮（请使用 `GlassButton`）
-
-```tsx
-import { Button } from "@lec-space/ui/plain-button";
-```
-
-## API 属性
-
-| 属性 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `variant` | `"default" \| "primary" \| "secondary" \| "destructive" \| "ghost"` | `"default"` | 按钮视觉风格。 |
-| `size` | `"sm" \| "md" \| "lg"` | `"md"` | macOS 桌面高度档位（26px / 32px / 38px）。 |
-| `shape` | `"rounded" \| "pill"` | `"rounded"` | 同心圆角或药丸形态。 |
-| `onClick` | `() => void \| Promise<unknown>` | — | 返回 Promise 时自动防连点并在按钮内展示加载旋转小圈。 |
-
----
-
 # RadioGroup 单选组 (`RadioGroup`)
 
 > 对标 macOS 27 Toggles - Radio Buttons：蓝色实心圆点选中态与完整方向键循环导航。
 
 - 子路径导入：`@lec-space/ui/radio`
+- Apple HIG 分类：选择和输入（Selection and input）
 
 封装 `@ui-sdk/react/radio`，自动参与原生表单提交与外层 `<Field>` 禁用联动，支持垂直与水平两种排布。
 
@@ -1511,6 +2368,7 @@ import { RadioGroup, RadioItem } from "@lec-space/ui/radio";
 > 对标 macOS 27 内容区无玻璃 Segmented Control：凹槽底板、细竖线分隔与微立体白色滑块。
 
 - 子路径导入：`@lec-space/ui/segmented-control`
+- Apple HIG 分类：选择和输入（Selection and input）
 
 相比悬浮导航用的 `GlassTabs`，本组件专为表单、设置面板与检查器内容区设计，零 WebGL、紧凑高效。
 
@@ -1533,6 +2391,7 @@ import { SegmentedControl } from "@lec-space/ui/segmented-control";
 > 完整覆盖 macOS 27 三种 Stepper 形态（内嵌 Inside / 外置 Outside / 独立 Standalone）。
 
 - 子路径导入：`@lec-space/ui/stepper`
+- Apple HIG 分类：选择和输入（Selection and input）
 
 基于 `@ui-sdk/react/number-input`，支持上下键精细步进、按住连发、Shift 大步长与 `tabular-nums` 等宽数字。
 
@@ -1550,144 +2409,36 @@ import { Stepper } from "@lec-space/ui/stepper";
 
 ---
 
-# GroupBox / FormRow 设置盒 (`GroupBox`)
+# TagsInput 标签输入 (`TagsInput`)
 
-> macOS 27 系统设置标志性圆角分组盒与左右对齐设置行，自动绘制内缩发丝分割线。
+> 对标 macOS Token Field 的自由文本标签输入原语：支持回车/分隔符即时成片、多行粘贴拆分、去重脉冲与自定义校验。
 
-- 子路径导入：`@lec-space/ui/group-box`
+- 子路径导入：`@lec-space/ui/tags-input`
+- Apple HIG 分类：选择和输入（Selection and input）
 
-告别单调的上下堆叠表单，在桌面设置页与检查器中以极高信息密度优雅排布开关、步进器、分段器与按钮。
-
-```tsx
-import { GroupBox, FormRow } from "@lec-space/ui/group-box";
-```
-
-## API 属性
-
-| 属性 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `title / description` | `ReactNode` | — | （GroupBox）分组容器上方标题与说明。 |
-| `label / description` | `ReactNode` | — | （FormRow）左侧设置项名称与副文案；`children` 自动靠右对齐。 |
-
----
-
-# Alert 确认警告框 (`Alert`)
-
-> 对标 macOS 27 居中紧凑确认弹窗：48px 图标位 + 居中标题文案 + 竖向/并排确认动作。
-
-- 子路径导入：`@lec-space/ui/alert`
-
-基于 `@ui-sdk/react/alert-dialog`：点击遮罩不会误关闭，强制用户明确做出选择，并支持异步 `action` Promise 防连点。
+零 WebGL、纯 CSS Modules 构建，适用于批量邮箱邀请、SSO 允许域名、考勤 IP/CIDR 列表与自由关键词录入。完整保护中文 IME 组合选词阶段，空输入框支持 `Backspace` / 左右方向键游走删改标签。
 
 ```tsx
-import { Alert, AlertTrigger, AlertBackdrop, AlertContent, AlertIcon, AlertTitle, AlertDescription, AlertActions, AlertAction } from "@lec-space/ui/alert";
+import { TagsInput } from "@lec-space/ui/tags-input";
 ```
-
-## API 属性
-
-| 属性 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `tone` | `"default" \| "warning" \| "danger"` | `"default"` | （AlertIcon）顶部 48px 图标槽位语义色。 |
-| `layout` | `"stacked" \| "row"` | `"stacked"` | （AlertActions）macOS 经典竖向满宽按钮或左右并排（Side-by-side）。 |
-| `variant / action` | `"secondary" \| "primary" \| "destructive" / () => Promise` | — | （AlertAction）按钮风格与关闭前异步动作。 |
-
----
-
-# Card 内容卡片 (`Card`)
-
-> 内容区无玻璃卡片原语：默认 / 浮起 / 浅灰三档表面，支持快捷头部与可点击微抬反馈。
-
-- 子路径导入：`@lec-space/ui/plain-card`
-
-严格遵循 Apple HIG 分层原则：看板指标卡、应用导航卡、工坊卡片与设置管理模块使用本组件承载信息，将 `GlassCard` 留给浮层焦点。
 
 ### 适用场景
-- ✅ 工作台 Bento 看板卡片、应用导航卡、工坊卡片、设置面板分组卡片
+- ✅ 批量录入自由文本项（成员邀请邮箱、允许域名、IP/CIDR 网段、自定义文章标签）
+- ✅ 需要直接粘贴逗号、分号、Tab 或换行分隔列表并一次性校验拆分的表单字段
 
 ### 避免场景
-- ⛔ 需要浮在彩色壁纸/画布之上折射背后内容的悬浮面板（请使用 `GlassCard`）
-
-```tsx
-import { Card, CardHeader, CardTitle, CardDescription, CardAction, CardContent, CardFooter } from "@lec-space/ui/plain-card";
-```
-
-## API 属性
+- ⛔ 仅允许从已知固定候选集多选时，请优先使用带下拉检索的 `Combobox`（`ComboboxChips`）
 
 | 属性 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
-| `variant` | `"default" \| "elevated" \| "muted"` | `"default"` | 卡片表面层级：标准白/L1 卡、浮起阴影卡或浅灰内嵌卡。 |
-| `padding` | `"none" \| "sm" \| "md" \| "lg"` | `"md"` | 卡片内边距档位（0 / 12 / 16 / 20px）。 |
-| `interactive` | `boolean` | `false` | 开启可点击悬停微抬与描边高亮反馈。 |
-| `title / description / action` | `ReactNode` | — | 快捷头部插槽，传入即自动渲染标准 `CardHeader` 与 `CardContent`。 |
-
----
-
-# Tag 标签与筛选胶囊 (`Tag`)
-
-> 零 WebGL 语义状态胶囊与可点选 Filter Chips：6 种语义色、3 种形态与可关闭/筛选模式。
-
-- 子路径导入：`@lec-space/ui/tag`
-
-适用于状态标识（如 `在岗 10 人`、`小游戏`、`已内嵌`）与列表二级筛选条（如 `全部年级`、`Web`、`Godot`），搭配 `TagGroup` 自动流式换行。
-
-```tsx
-import { Tag, TagGroup } from "@lec-space/ui/tag";
-```
-
-## API 属性
-
-| 属性 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `tone` | `"neutral" \| "brand" \| "success" \| "warning" \| "danger" \| "purple"` | `"neutral"` | 语义色调。 |
-| `variant` | `"soft" \| "outline" \| "solid"` | `"soft"` | 柔底、细描边或实色强调形态。 |
-| `size` | `"sm" \| "md" \| "lg"` | `"md"` | 胶囊高度（20px / 24px / 28px）。 |
-| `selected / onPress` | `boolean / MouseEventHandler` | — | 传入 `onPress` 自动切换为可键盘聚焦的筛选胶囊（Filter Chip）。 |
-| `onRemove` | `() => void` | — | 传入后展示移除小叉按钮。 |
-
----
-
-# Callout 页内提示横幅 (`Callout`)
-
-> 页内常驻状态反馈条（替代旧版内联 Message）：5 种语义色、默认状态图标、操作槽与可关闭。
-
-- 子路径导入：`@lec-space/ui/callout`
-
-用于表单报错、权限不足说明、环境校验提示与风险警示等需要持久停留在内容区的状态反馈；临时飘浮通知请用 `Toast` / `GlassToastRegion`。
-
-```tsx
-import { Callout } from "@lec-space/ui/callout";
-```
-
-## API 属性
-
-| 属性 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `tone` | `"info" \| "success" \| "warning" \| "danger" \| "neutral"` | `"info"` | 提示语义色与默认内置图标。 |
-| `title` | `ReactNode` | — | 加粗主标题（短提示可直接仅传 `children`）。 |
-| `action / onClose` | `ReactNode / () => void` | — | 右侧尾随操作插槽与可选关闭按钮。 |
-
----
-
-# Empty 空状态 (`Empty`)
-
-> 轻量空数据占位原语：图标 + 标题 + 引导文案 + 行动按钮，支持卡片紧凑与整页三档密度。
-
-- 子路径导入：`@lec-space/ui/empty`
-
-统一全平台所有空列表、未导入数据、搜索无结果与初始化引导的视觉占位。
-
-```tsx
-import { Empty } from "@lec-space/ui/empty";
-```
-
-## API 属性
-
-| 属性 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `title / description` | `ReactNode` | — | 空态主标题与补充说明。 |
-| `icon` | `ReactNode \| null` | — | 自定义图标；不传显示默认收件箱图标，传 `null` 隐藏。 |
-| `size` | `"sm" \| "md" \| "lg"` | `"md"` | 紧凑卡片态、常规态或整页大留白态。 |
-| `action` | `ReactNode` | — | 底部主引导按钮槽位。 |
+| `value / defaultValue / onValueChange` | `string[]` | — | 受控或非受控标签数组 |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | 最小高度阶梯（26px / 32px / 38px），换行自然撑高 |
+| `maxTags` | `number` | — | 最多可添加的标签数量（传入时自动显示右侧计数） |
+| `allowDuplicates` | `boolean` | `false` | 是否允许重复项；关闭时重复输入会对已有标签脉冲提示 |
+| `splitChars` | `readonly string[]` | `[",", "，", ";", "；"]` | 键入时自动提交标签的分隔符集合 |
+| `acceptPasteSplit / addOnBlur` | `boolean` | `true` | 粘贴多段文本自动拆分；失焦自动提交当前草稿 |
+| `validate / onReject` | `fn` | — | 自定义格式校验（返回 true 或错误文案）及拒绝回调 |
+| `clearable / disabled / readOnly / invalid` | `boolean` | — | 一键清空、禁用、只读与校验异常态 |
 
 ---
 
@@ -1696,6 +2447,7 @@ import { Empty } from "@lec-space/ui/empty";
 > 基于 @ui-sdk/react/combobox：即时输入过滤、匹配字 <mark> 高亮、键盘导航、清空与多选 Chips。
 
 - 子路径导入：`@lec-space/ui/combobox`
+- Apple HIG 分类：选择和输入（Selection and input）
 
 替代手写搜索下拉框（如成员选择器、课程/集群选择器）：内置 Top-Layer 定位、方向键循环导航、无匹配空态与完整 ARIA 语义。
 
@@ -1713,60 +2465,12 @@ import { Combobox, ComboboxControl, ComboboxInput, ComboboxClear, ComboboxTrigge
 
 ---
 
-# Statistic 指标数值 (`Statistic`)
-
-> 看板核心数字展示原语：tabular-nums 等宽排印、前后缀单位、涨跌趋势胶囊与进度条插槽。
-
-- 子路径导入：`@lec-space/ui/statistic`
-
-面向工作台看板、积分余额、专注计时与目标完成率，所有数字强制等宽避免实时跳动。
-
-```tsx
-import { Statistic } from "@lec-space/ui/statistic";
-```
-
-## 搭配 GlassCard 组成液态玻璃指标卡
-
-`Statistic` 本身是无底色排印原语：放进 `Card` 就是白底看板卡，放进 `GlassCard` 立刻成为悬浮液态玻璃指标卡，无需维护两套重复组件。
-
-## API 属性
-
-| 属性 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `label / value` | `ReactNode` | — | 指标名称与核心数值。 |
-| `prefix / suffix` | `ReactNode` | — | 前缀符号（如 ¥）与后缀单位（如 分 / 小时）。 |
-| `trend / trendLabel` | `"up" \| "down" \| "flat" / ReactNode` | — | 涨跌趋势方向与胶囊文案。 |
-| `size` | `"sm" \| "md" \| "lg"` | `"md"` | 数值字号阶梯。 |
-
----
-
-# Pagination 分页器 (`Pagination`)
-
-> 基于 @ui-sdk/react/pagination：固定槽位长度防跳动、省略号折叠、链接/按钮双模式。
-
-- 子路径导入：`@lec-space/ui/pagination`
-
-一行传入 `total` 与 `pageSize`（或 `pageCount`）即可开箱使用，也支持通过子部件自由定制翻页布局，适用于博客、题库与发布历史列表。
-
-```tsx
-import { Pagination } from "@lec-space/ui/pagination";
-```
-
-## API 属性
-
-| 属性 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `page / defaultPage / onPageChange` | `number / (page: number) => void` | `1` | 当前页码（从 1 起）与翻页回调。 |
-| `pageCount / total & pageSize` | `number` | — | 总页数，或传入总条数与每页条数自动换算。 |
-| `size / showEdges` | `"sm" \| "md" / boolean` | `"md" / false` | 按钮尺寸与是否展示首页/末页快捷按钮。 |
-
----
-
 # Mention 提及与 @ 输入 (`Mention`)
 
 > 涵盖 `@提及` 语义胶囊（Mention / MentionGroup）与 `@` / `#` 触发的原子富文本输入框（MentionInput）。
 
 - 子路径导入：`@lec-space/ui/mention`
+- Apple HIG 分类：选择和输入（Selection and input）
 
 既支持完整平替旧版 `@lec-space/liquidglass` 的行内成员胶囊与多人 `+N` 折叠列表，又内置基于 `@ui-sdk/react/token-input` + `trigger-menu` 的光标跟随提及编辑器，支持中文无空格触发、原子退格删除与 `[@姓名](mention:id)` 编解码。
 
@@ -1791,11 +2495,12 @@ import { Mention, MentionGroup, MentionInput, toText } from "@lec-space/ui/menti
 
 ---
 
-# 复选框 Checkbox (`Checkbox / CheckboxGroup`)
+# Checkbox 复选框 (`Checkbox / CheckboxGroup`)
 
 > 内容区零 WebGL 复选框与多选分组原语，支持半选态、瞬时按压回弹与键盘导航。
 
 - 子路径导入：`@lec-space/ui/plain-checkbox`
+- Apple HIG 分类：选择和输入（Selection and input）
 
 基于 `@ui-sdk/react/checkbox` 构建的 macOS 27 无玻璃复选框，适用于 B 端长表单、权限矩阵与表格行勾选，支持 `CheckboxGroup` 多选数组受控。
 
@@ -1812,11 +2517,12 @@ import { Checkbox, CheckboxGroup } from "@lec-space/ui/plain-checkbox";
 
 ---
 
-# 开关 Switch (`Switch`)
+# Switch 开关 (`Switch`)
 
 > 内容区零 WebGL 布尔开关，按下拇指呈现 Apple 原生横向拉伸微动效。
 
 - 子路径导入：`@lec-space/ui/plain-switch`
+- Apple HIG 分类：选择和输入（Selection and input）
 
 基于 `@ui-sdk/react/switch` 的无玻璃实心开关，适合表单配置项与高密度设置列表，零 WebGL 上下文开销。
 
@@ -1833,11 +2539,12 @@ import { Switch } from "@lec-space/ui/plain-switch";
 
 ---
 
-# 下拉选择 Select (`Select`)
+# Select 下拉选择 (`Select`)
 
 > 高密度 B 端表单专用零 WebGL 下拉选择器，支持首字检索与触发侧方向浮现。
 
 - 子路径导入：`@lec-space/ui/plain-select`
+- Apple HIG 分类：选择和输入（Selection and input）
 
 基于 `@ui-sdk/react/select` 封装的 macOS 27 无玻璃下拉菜单，内置键盘首字检索（typeahead）、选项描述与 `renderEnd` 尾部扩展槽位。
 
@@ -1855,11 +2562,12 @@ import { Select } from "@lec-space/ui/plain-select";
 
 ---
 
-# 数字输入 NumberInput (`NumberInput`)
+# NumberInput 数字输入 (`NumberInput`)
 
 > 支持千分位 Intl 格式化、前后缀单位、范围钳制与 tabular-nums 对齐的数字输入框。
 
 - 子路径导入：`@lec-space/ui/number-input`
+- Apple HIG 分类：选择和输入（Selection and input）
 
 基于 `@ui-sdk/react/number-input` 封装，适合金额、配额、数量等 B 端表单输入场景；支持方向键步进、上下限约束与失焦提交回调。
 
@@ -1876,11 +2584,12 @@ import { NumberInput } from "@lec-space/ui/number-input";
 
 ---
 
-# 密码输入 PasswordInput (`PasswordInput`)
+# PasswordInput 密码输入 (`PasswordInput`)
 
 > 切换明文/密文不丢光标位置、提交自动恢复密文的无玻璃密码输入框。
 
 - 子路径导入：`@lec-space/ui/password-input`
+- Apple HIG 分类：选择和输入（Selection and input）
 
 基于 `@ui-sdk/react/password-input` 封装，原生兼容系统密码管理器与 `autoComplete`，支持 `showToggle` 显隐眼睛按钮。
 
@@ -1897,32 +2606,383 @@ import { PasswordInput } from "@lec-space/ui/password-input";
 
 ---
 
-# 日期与区间 DatePicker (`DatePicker / DateRangePicker`)
+# Calendar 内联月历 (`Calendar`)
+
+> 独立可嵌入的 macOS 27 月历原语：支持单选/区间/多选、年月下拉快跳、日程事件标记点与侧栏迷你尺寸。
+
+- 子路径导入：`@lec-space/ui/calendar`
+- Apple HIG 分类：选择和输入（Selection and input）
+
+基于 `@ui-sdk/react/calendar` 构建，零 WebGL 与零第三方日期库；单 Tab 焦点、方向键跨月漫游与 `tabular-nums` 对齐，既可作为侧栏常驻迷你月历（`size="sm"`），也可配合 `bordered={false}` 直接嵌入多维表格或自定义 Popover。
+
+```tsx
+import { Calendar, createCalendarController } from "@lec-space/ui/calendar";
+```
+
+### 适用场景
+- ✅ 日程侧栏常驻迷你月历（`size="sm"` + `markers` 日程小圆点提示）
+- ✅ 嵌入多维表格单元格、筛选弹层或排期看板的日期/区间选择（`bordered={false}`）
+- ✅ 跨年份快速跳转场景（`captionLayout="dropdown"` + `showTodayButton`）
+
+### 避免场景
+- ⛔ 常规表单输入日期请优先使用带键盘输入与弹出层的 `DatePicker` / `DateRangePicker`
+- ⛔ 复杂课程表或 24 小时多人排班画布属于垂类日程模块，不应强行塞入基础月历原语
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `mode` | `"single" \| "range" \| "multiple"` | `"single"` | 选择模式：单日、日期区间或多日 |
+| `value / defaultValue / onValueChange` | `CalendarValue` | — | 受控或非受控选中值（ISO 日期字符串、区间元组或字符串数组） |
+| `month / defaultMonth / onMonthChange` | `string` | — | 受控或非受控展示月份（`YYYY-MM`） |
+| `captionLayout` | `"label" \| "dropdown"` | `"label"` | 头部导航形态：纯年月标题或复用本库 Select 的带物理动效年月下拉快跳 |
+| `size` | `"sm" \| "md"` | `"md"` | 紧凑迷你月历（sm）或标准月历（md） |
+| `bordered` | `boolean` | `true` | 是否展示卡片描边；嵌入外部 Popover 时可关闭 |
+| `months` | `number` | `1` | 并排展示的月份数量（1~3） |
+| `markers` | `Record<string, CalendarDayMarkerInput>` | — | 按 `YYYY-MM-DD` 挂载 1~3 枚日程语义圆点（支持语义 tone 或自定义 color） |
+| `showTodayButton / footer` | `boolean / ReactNode` | `false` | 底部「今天」快捷跳转按钮及自定义扩展内容插槽 |
+| `renderDay` | `(cell: CalendarGridCell) => ReactNode` | — | 自定义日格内容渲染钩子 |
+
+---
+
+# DatePicker 日期与区间 (`DatePicker / DateRangePicker`)
 
 > 零第三方日期库依赖：支持键盘直输解析、双月区间悬停预览与快捷预设。
 
 - 子路径导入：`@lec-space/ui/date-picker`
+- Apple HIG 分类：选择和输入（Selection and input）
 
 基于 `@ui-sdk/react/date-picker` 封装，输出标准无时区偏移的 ISO 字符串（`YYYY-MM-DD` 或 `[startISO, endISO]`），默认中文区域与 `tabular-nums` 等宽数字对齐。
 
 ```tsx
-import { DatePicker, DateRangePicker } from "@lec-space/ui/date-picker";
+import { DatePicker, DateRangePicker, DateTimePicker, WeekPicker } from "@lec-space/ui/date-picker";
+```
+
+## 日期时间（DateTimePicker）与周选择（WeekPicker）
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `value / onValueChange` | `string \| null 或 [string, string] \| null` | — | 单日 ISO 字符串、起止区间、`YYYY-MM-DDTHH:mm` 或 ISO 周 `YYYY-Www` |
+| `min / max / unavailable` | `string / DateMatchers` | — | 最小/最大可选日期与禁用日期规则（支持周末、区间、函数） |
+| `presets` | `DatePickerPresetItem[]` | — | 面板底部的快捷日期/区间预设按钮 |
+| `months` | `1 \| 2` | `2` | （DateRangePicker）并排显示的月份数 |
+| `granularity` | `"minute" \| "second"` | `"minute"` | （DateTimePicker）时间精度 |
+| `formatLabel` | `(info: IsoWeekInfo) => string` | — | （WeekPicker）自定义已选周次的展示文案，支持回传起止周一/周日 |
+
+---
+
+# FileInput 文件上传 (`FileInput`)
+
+> 支持拖拽投放、剪贴板粘贴、类型体积拦截与键盘导航附件列表的文件上传控件。
+
+- 子路径导入：`@lec-space/ui/file-input`
+- Apple HIG 分类：选择和输入（Selection and input）
+
+基于 `@ui-sdk/react/file-input` 封装，提供 `dropzone` 拖拽区与 `button` 轻量按钮两种形态，内置 `data-drag-accept` / `data-drag-reject` 实时拖拽反馈与 `formatFileSize` 格式化工具。
+
+```tsx
+import { FileInput, formatFileSize } from "@lec-space/ui/file-input";
 ```
 
 | 属性 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
-| `value / onValueChange` | `string \| null 或 [string, string] \| null` | — | 单日 ISO 字符串或起止区间元组 |
-| `min / max / unavailable` | `string / DateMatchers` | — | 最小/最大可选日期与禁用日期规则（支持周末、区间、函数） |
-| `presets` | `DatePickerPresetItem[]` | — | 面板底部的快捷日期/区间预设按钮 |
-| `months` | `1 \| 2` | `2` | （DateRangePicker）并排显示的月份数 |
+| `value / onValueChange` | `File[] / (files: File[]) => void` | — | 受控文件数组与变更回调 |
+| `variant` | `"dropzone" \| "button"` | `"dropzone"` | 拖拽投放区或紧凑按钮形态 |
+| `accept / multiple / maxFiles / maxSize` | `string \| string[] / boolean / number` | — | 类型白名单、多选开关、数量上限与单文件字节数限制 |
+| `onReject` | `(rejected: FileRejection[]) => void` | — | 文件被类型/大小/数量规则拦截时的回调 |
 
 ---
 
-# 角标 Badge (`Badge`)
+# OTPInput 验证码输入 (`OTPInput`)
+
+> 对标 Apple HIG 管理账户与隐私规范的一次性验证码分段输入原语，零 WebGL、原生支持短信自动填充与掩码保护。
+
+- 子路径导入：`@lec-space/ui/otp-input`
+- Apple HIG 分类：选择和输入（Selection and input）
+
+基于 `@ui-sdk/react/otp-input` 构建，默认按 6 位 3-3 分组排布，原生内置 `autocomplete="one-time-code"`、整段粘贴、退格回跳、闪烁光标、`mask` PIN 码保护与 `onValueCommit` 完成回调。
+
+```tsx
+import { OTPInput, OTPInputGroup, OTPInputSlot, OTPInputSeparator } from "@lec-space/ui/otp-input";
+```
+
+### 适用场景
+- ✅ 二次验证（2FA）、邮箱/短信一次性验证码、邀请码与安全 PIN 输入
+
+### 避免场景
+- ⛔ 常规不定长密码请使用 `@lec-space/ui/password-input`（`PasswordInput`）
+- ⛔ 切勿在用户未输完或刚输入第一位时就过早显示校验错误态
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `value / defaultValue / onValueChange` | `string` | — | 受控或非受控当前验证码字符串 |
+| `onValueCommit` | `(value: string) => void` | — | 全部槽位填满时的自动提交回调 |
+| `maxLength / groupSize` | `number / number` | `6 / 3（6位时）` | 总长度与自动分组每组位宽（传 `0` 关闭分组分隔） |
+| `size / mask / invalid` | `"sm" \| "md" \| "lg" / boolean / boolean` | `"md" / false / false` | 槽位尺寸档位、圆点掩码保护与校验错误态 |
+| `pattern` | `string` | — | 允许输入的字符正则（默认数字，如自定义字母数字验证码） |
+
+---
+
+# Rating 星级评分 (`Rating`)
+
+> 基于 @ui-sdk/react/rating 的无障碍星级评分原语，线框/实心双重形态区分分值，支持半星与 RTL 裁切。
+
+- 子路径导入：`@lec-space/ui/rating`
+- Apple HIG 分类：选择和输入（Selection and input）
+
+遵循 Apple HIG「评分与评论」及无障碍规范：以空心线框与实心填充双重形态传达分值（绝不单靠颜色），原生支持 `step={0.5}` 半星、指针悬停预览、键盘方向键与只读展示态。
+
+```tsx
+import { Rating } from "@lec-space/ui/rating";
+```
+
+### 适用场景
+- ✅ 内容/作品评价、任务正向完成后的轻量满意度反馈与只读口碑展示
+
+### 避免场景
+- ⛔ 遵循 Apple HIG 规范：切勿在冷启动、报错后或任务中途弹评分窗口打断用户
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `value / defaultValue / onValueChange` | `number` | — | 受控或非受控当前分值 |
+| `max / step` | `number / number` | `5 / 1` | 总星数与步进精度（传 `0.5` 开启半星评分） |
+| `size / showValue` | `"sm" \| "md" \| "lg" / boolean` | `"md" / false` | 星星尺寸档位与是否在右侧展示等宽分值读数 |
+| `readOnly / disabled / deselectable` | `boolean` | `false` | 只读展示态、禁用态与再次点击当前星清零开关 |
+
+---
+
+# Slider 滑块 (`Slider`)
+
+> 内容区零 WebGL 滑块原语，原生支持单值与双滑块区间（Range）、水平/垂直方向与刻度标记。
+
+- 子路径导入：`@lec-space/ui/plain-slider`
+- Apple HIG 分类：选择和输入（Selection and input）
+
+基于 `@ui-sdk/react/slider` 构建，专为表单、属性检查器、音视频进度与价格区间筛选设计；内置扩展触控热区、键盘方向键与 `PageUp/PageDown` 大步进微调以及 RTL 镜像。
+
+```tsx
+import { Slider } from "@lec-space/ui/plain-slider";
+```
+
+### 适用场景
+- ✅ 设置表单、属性检查器、媒体音量与预算/时间区间双滑块调节
+
+### 避免场景
+- ⛔ 需要液态玻璃折射微距手感的主控台滑块请使用 `@lec-space/ui/slider`（`GlassSlider`）
+- ⛔ 需要精确键入具体数值请使用 `NumberInput` 或 `Stepper`
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `value / defaultValue / onValueChange` | `number \| number[]` | — | 传入单个数字渲染单滑块，传入 `[min, max]` 数组自动渲染双滑块区间 |
+| `min / max / step / minStepsBetweenThumbs` | `number` | `0 / 100 / 1 / 0` | 数值上下限、步进与双滑块最小间距 |
+| `size / tone / orientation` | `"sm" \| "md" \| "lg" / "brand" \| "success" \| "warning" \| "danger" / "horizontal" \| "vertical"` | `"md" / "brand" / "horizontal"` | 轨道滑块尺寸、强调色与排列轴向 |
+| `label / showValue / format / marks` | `ReactNode / boolean / fn / SliderMark[]` | — | 顶栏标题、实时等宽读数、数值格式化与底部刻度标记 |
+
+---
+
+# Toggle 开关按钮 (`Toggle / ToggleGroup`)
+
+> 对标 Apple HIG Toggles（按钮态）的无玻璃开关与工具条按钮组，以 aria-pressed 表达持续按下态。
+
+- 子路径导入：`@lec-space/ui/toggle`
+- Apple HIG 分类：选择和输入（Selection and input）
+
+基于 `@ui-sdk/react/toggle` 构建，与表单 `Switch`（开/关设置项）及 `SegmentedControl`（单选互斥视图）互补，支持独立按钮开关、单选或多选工具条及方向键游走。
+
+```tsx
+import { Toggle, ToggleGroup, ToggleIcon } from "@lec-space/ui/toggle";
+```
+
+### 适用场景
+- ✅ 编辑器格式工具栏（加粗/斜体/下划线/对齐）、收藏/置顶/静音开关与多选筛选按钮组
+
+### 避免场景
+- ⛔ 系统设置页「开/关某项功能」请使用 `Switch` 或 `GlassSwitch`
+- ⛔ 互斥面板视图切换请使用 `SegmentedControl` 或 `Tabs`
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `pressed / defaultPressed / onPressedChange` | `boolean` | — | （Toggle）独立使用时受控或非受控按下态 |
+| `variant / size / pill / icon` | `"subtle" \| "outline" \| "soft" / "sm" \| "md" \| "lg" / boolean / ReactNode` | `"subtle" / "md" / false` | （Toggle）外观变体、尺寸档位、胶囊圆角与前导图标 |
+| `value / defaultValue / onValueChange / multiple` | `string[] / boolean` | — | （ToggleGroup）分组受控选中值数组与是否启用多选模式 |
+| `layout / orientation` | `"attached" \| "spaced" / "horizontal" \| "vertical"` | `"attached" / "horizontal"` | （ToggleGroup）macOS 连体凹槽工具条或独立间距排布 |
+
+---
+
+# ColorPicker 颜色选择器 (`ColorWell / ColorPicker`)
+
+> 对标 Apple HIG Color Wells 的零 WebGL 取色原语，提供紧凑色块触发器与完整 2D 色盘/透明度/吸管/预设色板。
+
+- 子路径导入：`@lec-space/ui/color-picker`
+- Apple HIG 分类：选择和输入（Selection and input）
+
+基于 `@ui-sdk/react/color-picker` 与无玻璃 `Popover` 构建：`ColorWell` 以精巧色块呈现当前色并按需弹出色盘，`ColorPicker` 支持直接嵌入属性检查器，原生兼容 HEX/CSS 直输与浏览器 `EyeDropper` 屏幕吸管。
+
+```tsx
+import { ColorWell, ColorPicker, APPLE_COLOR_SWATCHES } from "@lec-space/ui/color-picker";
+```
+
+### 适用场景
+- ✅ 主题强调色定制、标签/分类染色、画布图形与个人主页配色选择
+
+### 避免场景
+- ⛔ 仅需从 3~5 个固定语义色中单选时，直接使用带色点的 `RadioGroup` 或 `Select` 更轻巧
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `value / defaultValue / onValueChange / onValueCommit` | `string` | `"#007aff"` | 受控或非受控 CSS 颜色字符串与实时/松手回调 |
+| `showAlpha / showInput / swatches` | `boolean / boolean / string[]` | `false / true / Apple 12 色` | 透明度滑块、HEX 输入框与预设色板配置 |
+| `size / shape / showValue` | `"sm" \| "md" \| "lg" / "rounded" \| "circle" / boolean` | `"md" / "rounded" / false` | （ColorWell）色块触发器尺寸、形态与旁侧色值显示 |
+| `bordered` | `boolean` | `true` | （ColorPicker）独立嵌入页面时是否渲染外框表面 |
+
+---
+
+# TimeInput 时间输入 (`TimeInput`)
+
+> 对标 macOS 系统时钟控件的分段键盘时间输入原语，零 WebGL、支持数字直输自动跳段与 12h/24h 制。
+
+- 子路径导入：`@lec-space/ui/time-input`
+- Apple HIG 分类：选择和输入（Selection and input）
+
+基于 `@ui-sdk/react/time-input` 构建，与 `DatePicker` 和 `Input` 共享统一 26/32/38px 高度阶梯；聚焦各时间段自动以品牌胶囊高亮，支持 `↑↓` 方向键微调与精确到秒的粒度配置。
+
+```tsx
+import { TimeInput, TimeInputSegment } from "@lec-space/ui/time-input";
+```
+
+### 适用场景
+- ✅ 会议开始时间、日程提醒、营业时段与定时任务等需要精确到分/秒的表单输入
+
+### 避免场景
+- ⛔ 选择年/月/日日期请使用 `@lec-space/ui/date-picker`（`DatePicker`）
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `value / defaultValue / onValueChange` | `string \| null` | — | 受控或非受控 ISO 24 小时时间串（如 `"14:30"` 或 `"09:15:30"`） |
+| `granularity / hourCycle` | `"hour" \| "minute" \| "second" / 12 \| 24` | `"minute" / locale 默认` | 时间精度与 12/24 小时显示制 |
+| `min / max` | `string` | — | 允许输入的最小/最大时间边界 |
+| `size / invalid / showIcon / disabled / readOnly` | `"sm" \| "md" \| "lg" / boolean` | `"md" / false / true` | 输入框尺寸档位、校验错误态、前导时钟图标与禁用/只读态 |
+
+---
+
+# MultiSelect 多选下拉 (`MultiSelect`)
+
+> 基于 `Combobox` + `ComboboxChips` 封装的开箱即用多选下拉框，内置搜索过滤、上限保护与等宽浮层。
+
+- 子路径导入：`@lec-space/ui/multi-select`
+- Apple HIG 分类：选择和输入（Selection and input）
+
+提供声明式 `options` 与 `string[]` 受控三件套，无需手写冗长的多选组合结构即可获得关键词过滤、已选胶囊一键移除、最大可选数量限制与全键盘导航体验。
+
+```tsx
+import { MultiSelect } from "@lec-space/ui/multi-select";
+```
+
+### 适用场景
+- ✅ 从既定候选项集合中选择多个成员、权限角色、标签或筛选条件
+- ✅ 需要开箱即用的多选搜索、一键清空与 `maxValues` 数量上限
+
+### 避免场景
+- ⛔ 允许用户自由键入任意新文本生成标签时，请使用 `TagsInput`
+- ⛔ 只需单选且无搜索需求时，请优先使用 `Select`
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `options` | `readonly MultiSelectOption[]` | — | 候选项列表（含 `value`、`label`、`description`、`icon`、`disabled`） |
+| `value / defaultValue / onValueChange` | `string[]` | — | 受控或非受控选中值数组 |
+| `maxValues` | `number` | — | 最大可选数量，达到上限时自动禁用其余未选项 |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | 高度规格档位 |
+| `clearable` | `boolean` | `true` | 是否展示一键清空全部按钮 |
+| `disabled / invalid` | `boolean` | `false` | 禁用态与表单校验错误态 |
+
+---
+
+# Progress 进度与加载 (`Progress`)
+
+> 覆盖确定进度、不确定扫描、环形加载与骨架屏占位的一体化加载原子组。
+
+- 子路径导入：`@lec-space/ui/progress`
+- Apple HIG 分类：状态（Status）
+
+全部动效均遵循 `prefers-reduced-motion: reduce` 无障碍规范，`Progress` 基于 `@ui-sdk/react/progress` 自动维护 `aria-valuenow`。
+
+### 适用场景
+- ✅ 文件上传、构建部署进度（`Progress`）
+- ✅ 按钮或局部区域加载中（`Spinner`）
+- ✅ 首屏异步卡片与列表结构占位（`Skeleton`）
+
+### 避免场景
+- ⛔ 需要用户手动拖动调节的数值控件（请使用 `GlassSlider`）
+
+```tsx
+import { Progress, ProgressLabel, ProgressValue, ProgressTrack, ProgressIndicator, Spinner, Skeleton } from "@lec-space/ui/progress";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `value` | `number \| null` | — | （Progress）当前进度值；传 `null` 自动进入不确定扫描态。 |
+| `tone` | `"default" \| "brand" \| "success" \| "warning" \| "danger"` | `"default"` | （Progress）语义强调色。 |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | （Spinner）加载环直径（14px / 18px / 24px）。 |
+| `shape / width / height` | `"rect" \| "text" \| "circle"` | `"rect"` | （Skeleton）骨架块形状与快捷尺寸。 |
+| `visible / label / spinnerSize` | `boolean / ReactNode / "sm" \| "md" \| "lg"` | `— / — / "md"` | （LoadingOverlay）局部非阻断加载遮罩显隐、提示文案与图标规格。 |
+
+## 局部非阻断加载遮罩（LoadingOverlay）
+
+---
+
+# Callout 页内提示横幅 (`Callout`)
+
+> 页内常驻状态反馈条（替代旧版内联 Message）：5 种语义色、默认状态图标、操作槽与可关闭。
+
+- 子路径导入：`@lec-space/ui/callout`
+- Apple HIG 分类：状态（Status）
+
+用于表单报错、权限不足说明、环境校验提示与风险警示等需要持久停留在内容区的状态反馈；临时飘浮通知请用 `Toast` / `GlassToastRegion`。
+
+```tsx
+import { Callout } from "@lec-space/ui/callout";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `tone` | `"info" \| "success" \| "warning" \| "danger" \| "neutral"` | `"info"` | 提示语义色与默认内置图标。 |
+| `title` | `ReactNode` | — | 加粗主标题（短提示可直接仅传 `children`）。 |
+| `action / onClose` | `ReactNode / () => void` | — | 右侧尾随操作插槽与可选关闭按钮。 |
+
+---
+
+# Empty 空状态 (`Empty`)
+
+> 轻量空数据占位原语：图标 + 标题 + 引导文案 + 行动按钮，支持卡片紧凑与整页三档密度。
+
+- 子路径导入：`@lec-space/ui/empty`
+- Apple HIG 分类：状态（Status）
+
+统一全平台所有空列表、未导入数据、搜索无结果与初始化引导的视觉占位。
+
+```tsx
+import { Empty } from "@lec-space/ui/empty";
+```
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `title / description` | `ReactNode` | — | 空态主标题与补充说明。 |
+| `icon` | `ReactNode \| null` | — | 自定义图标；不传显示默认收件箱图标，传 `null` 隐藏。 |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | 紧凑卡片态、常规态或整页大留白态。 |
+| `action` | `ReactNode` | — | 底部主引导按钮槽位。 |
+
+---
+
+# Badge 角标 (`Badge`)
 
 > 从 Dock 拆出的零 WebGL 未读计数与状态红点原语，支持包裹边角定位与独立行内展示。
 
 - 子路径导入：`@lec-space/ui/plain-badge`
+- Apple HIG 分类：状态（Status）
 
 面向图标按钮、头像、Tab 标签与 `GlassDockItem` 复用的通用角标原语；内置 `max`（如 `99+`）数值封顶、`tabular-nums` 等宽数字、纯红点呼吸脉冲、表面隔离环与微弹簧入场。
 
@@ -1945,36 +3005,16 @@ import { Badge } from "@lec-space/ui/plain-badge";
 | `dot / pulse` | `boolean` | `false` | 纯圆点模式与呼吸脉冲光环（自动响应 `prefers-reduced-motion`） |
 | `tone` | `"danger" \| "brand" \| "success" \| "warning" \| "neutral"` | `"danger"` | 语义色调，默认与 Dock 角标一致采用 `--lg-danger` |
 | `size` | `"sm" \| "md"` | `"md"` | 尺寸阶梯：`sm`（16px，对齐 Dock）或 `md`（18px） |
-| `placement / overlap / offset / ring` | `"top-right" \| "top-left" \| "bottom-right" \| "bottom-left" / "rectangular" \| "circular" / [number, number] / boolean` | `"top-right" / "rectangular"` | 包裹子元素时的锚定角位、外轮廓几何（圆形头像传 `circular` 自动贴合圆周 45°）、像素微调与 `2px` 表面裁切隔离环 |
+| `placement / overlap / offset / ring` | `"top-end" \| "top-start" \| "bottom-end" \| "bottom-start"（兼容 top-right 等） / "rectangular" \| "circular" / [number, number] / boolean` | `"top-end" / "rectangular"` | 包裹子元素时的逻辑锚定角位（兼容 RTL）、外轮廓几何（圆形头像传 `circular` 自动贴合圆周 45°）、像素微调与 `2px` 表面裁切隔离环 |
 
 ---
 
-# 文件上传 FileInput (`FileInput`)
-
-> 支持拖拽投放、剪贴板粘贴、类型体积拦截与键盘导航附件列表的文件上传控件。
-
-- 子路径导入：`@lec-space/ui/file-input`
-
-基于 `@ui-sdk/react/file-input` 封装，提供 `dropzone` 拖拽区与 `button` 轻量按钮两种形态，内置 `data-drag-accept` / `data-drag-reject` 实时拖拽反馈与 `formatFileSize` 格式化工具。
-
-```tsx
-import { FileInput, formatFileSize } from "@lec-space/ui/file-input";
-```
-
-| 属性 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `value / onValueChange` | `File[] / (files: File[]) => void` | — | 受控文件数组与变更回调 |
-| `variant` | `"dropzone" \| "button"` | `"dropzone"` | 拖拽投放区或紧凑按钮形态 |
-| `accept / multiple / maxFiles / maxSize` | `string \| string[] / boolean / number` | — | 类型白名单、多选开关、数量上限与单文件字节数限制 |
-| `onReject` | `(rejected: FileRejection[]) => void` | — | 文件被类型/大小/数量规则拦截时的回调 |
-
----
-
-# 骨架屏 Skeleton (`Skeleton / SkeletonGroup`)
+# Skeleton 骨架屏 (`Skeleton / SkeletonGroup`)
 
 > 对标 Apple HIG 加载模式的结构化占位原语，零 WebGL、纯合成层扫光并内置 aria-busy 语义容器。
 
 - 子路径导入：`@lec-space/ui/skeleton`
+- Apple HIG 分类：状态（Status）
 
 在异步数据加载期间立即呈现内容轮廓以消除白屏与布局抖动（CLS）；支持矩形、圆形与多行文本（末行自动 68% 收尾），并在 `prefers-reduced-motion` 下平滑降级为静态柔和底面。
 
@@ -2000,453 +3040,12 @@ import { Skeleton, SkeletonGroup } from "@lec-space/ui/skeleton";
 
 ---
 
-# 手风琴与披露 Accordion (`Accordion / Disclosure`)
-
-> 基于 @ui-sdk/react/accordion 与 collapsible 的渐进披露折叠原语，支持动态高度可打断展开与 4 种 macOS 外观。
-
-- 子路径导入：`@lec-space/ui/accordion`
-
-对标 Apple HIG 渐进披露与设置模式，将低频高级选项或帮助说明优雅收纳在可折叠小节中；内置方向键导航、旋转指示箭头与 `hiddenUntilFound` 页内查找自动展开。
-
-```tsx
-import { Accordion, AccordionItem, AccordionTrigger, AccordionContent, Disclosure, DisclosureTrigger, DisclosureContent } from "@lec-space/ui/accordion";
-```
-
-### 适用场景
-- ✅ macOS 风格设置分组、FAQ 帮助问答与多节参数折叠区（`Accordion`）
-- ✅ 右侧 Inspector 检查器或表单底部单个「高级选项」折叠区块（`Disclosure`）
-
-### 避免场景
-- ⛔ 仅有 2~4 个高频平行视图切换时请改用 `SegmentedControl` 或 `GlassTabs`
-
-| 属性 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `variant` | `"default" \| "bordered" \| "separated" \| "ghost"` | `"bordered"` | （Accordion）分隔线、一体化卡片、独立分组卡片或 Inspector 紧凑无框风格 |
-| `value / defaultValue / onValueChange` | `string[]` | — | （Accordion）受控或非受控展开项键值数组 |
-| `multiple / collapsible` | `boolean / boolean` | `false / true` | （Accordion）是否允许同时展开多项、以及单选模式下是否允许全部收起 |
-| `meta / hideChevron` | `ReactNode / boolean` | `hideChevron=false` | （Trigger）标题右侧状态摘要与是否隐藏默认旋转箭头 |
-| `open / defaultOpen / onOpenChange / bordered` | `boolean` | `bordered=false` | （Disclosure）单节折叠受控状态与是否带卡片外框 |
-
----
-
-# 下拉菜单 DropdownMenu (`DropdownMenu`)
-
-> 内容区零 WebGL 下拉菜单，支持动作项、复选、单选、二级子菜单、快捷键回显与危险项语义分层。
-
-- 子路径导入：`@lec-space/ui/plain-dropdown-menu`
-
-基于 `@ui-sdk/react/menu` 的纯净内容区菜单，采用 `12px / 8px` 同心圆角与原生 Top Layer 定位，适用于列表行「…」、卡片更多操作等遵循材质克制的正文区域。
-
-```tsx
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuCheckboxItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent, DropdownMenuSeparator } from "@lec-space/ui/plain-dropdown-menu";
-```
-
-### 适用场景
-- ✅ 列表项、卡片右上角、表格行内收纳次级操作的纯净无玻璃菜单
-- ✅ 需要勾选态、互斥排序、二级子菜单与快捷键回显的内容区操作集合
-
-### 避免场景
-- ⛔ 顶部悬浮导航栏或 Dock 上的焦点交互菜单请使用 `@lec-space/ui/dropdown-menu`（液态玻璃版）
-- ⛔ 表单值选择请使用 `@lec-space/ui/plain-select`（`Select`）
-
-| 属性 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `open / defaultOpen / onOpenChange` | `boolean` | — | 受控或非受控展开状态 |
-| `side / align / sideOffset` | `"top" \| "bottom" \| "left" \| "right" / "start" \| "center" \| "end" / number` | `sideOffset=6` | （Content）浮层相对触发器的方向、对齐与像素间距 |
-| `icon / mirrorIcon / shortcutHint / destructive` | `ReactNode / boolean / string / boolean` | — | （Item）前导图标、RTL 镜像、快捷键提示与危险语义高亮 |
-| `checked / onCheckedChange` | `boolean` | — | （CheckboxItem）复选菜单项状态 |
-| `value / onValueChange` | `string` | — | （RadioGroup）互斥单选菜单组当前值 |
-
----
-
-# 右键菜单 ContextMenu (`ContextMenu`)
-
-> 在指针处按右键、长按或键盘 Shift+F10 唤出的桌面级上下文菜单，零 WebGL、支持子菜单与无障碍替代路径。
-
-- 子路径导入：`@lec-space/ui/context-menu`
-
-基于 `@ui-sdk/react/menu` 的 `MenuContextTrigger` 构建，专为桌面文件卡片、画布对象与列表项提供自然上下文操作，同时满足 Apple HIG「拖放」模式对键盘/菜单替代路径的无障碍要求。
-
-```tsx
-import { ContextMenu, ContextMenuTrigger, ContextMenuContent, ContextMenuItem, ContextMenuCheckboxItem, ContextMenuRadioGroup, ContextMenuRadioItem, ContextMenuSub, ContextMenuSubTrigger, ContextMenuSubContent, ContextMenuSeparator } from "@lec-space/ui/context-menu";
-```
-
-### 适用场景
-- ✅ 桌面级文件卡片、画布元素、大纲节点与列表行的右键快捷操作
-- ✅ 为拖拽排序、移动或复制提供完整的键盘（`Shift+F10`）与菜单替代路径
-
-### 避免场景
-- ⛔ 绝不把核心唯一入口只藏在右键菜单中，高频主动作应保留可见按钮或工具栏入口
-
-| 属性 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `open / defaultOpen / onOpenChange` | `boolean` | — | 受控或非受控展开状态 |
-| `children` | `ReactNode` | — | （ContextMenuTrigger）包裹任意响应右键与长按的目标区域 |
-| `icon / mirrorIcon / shortcutHint / destructive` | `ReactNode / boolean / string / boolean` | — | （ContextMenuItem）前导图标、RTL 镜像、快捷键提示与危险态 |
-
----
-
-# 命令面板 CommandPalette (`CommandPalette / Command`)
-
-> 对标 macOS Spotlight 的全局命令与搜索面板（⌘K），顶部锚定防过滤跳动、自动高亮命中字并支持内嵌模式。
-
-- 子路径导入：`@lec-space/ui/command-palette`
-
-基于 `@ui-sdk/react/command`、`dialog` 与 `shortcuts` 构建的零 WebGL 桌面命令中枢；支持全局 `mod+k` 呼出、多级子页（`CommandPage`）、关键词模糊匹配高亮、无结果引导空态与完整焦点回还。
-
-```tsx
-import { CommandPalette, Command, CommandInput, CommandList, CommandGroup, CommandGroupLabel, CommandItem, CommandSeparator, CommandEmpty, CommandFooter } from "@lec-space/ui/command-palette";
-```
-
-### 适用场景
-- ✅ 桌面级产品的全局搜索、页面直达、主题切换与高频命令执行（`⌘K`）
-- ✅ 在侧栏或面板内需要独立可过滤命令清单时直接使用 `<Command embedded />`
-
-### 避免场景
-- ⛔ 简单表单字段下拉筛选请使用 `Combobox` 或 `Select`
-- ⛔ 同一页面勿同时启用多个 `shortcut="mod+k"` 实例（次级实例请传 `shortcut={false}`）
-
-| 属性 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `open / defaultOpen / onOpenChange` | `boolean` | — | （CommandPalette）受控或非受控弹窗显隐状态 |
-| `shortcut` | `string \| false` | `"mod+k"` | （CommandPalette）全局呼出快捷键（自动映射 macOS `⌘` / Windows `Ctrl`），传 `false` 禁用 |
-| `closeOnAction / size / label` | `boolean / "sm" \| "md" \| "lg" / string` | `true / "md" / "命令面板"` | 执行命令后自动关闭、面板宽度档位与读屏器无障碍标题 |
-| `onAction` | `(value: string, details) => void` | — | 回车或点击选中命令时的统一执行回调 |
-| `value / keywords / icon / description / shortcutHint` | `string / string[] / ReactNode / ReactNode / string` | — | （CommandItem）命令标识与展示名、额外搜索关键词、图标、副标题与快捷键提示 |
-| `embedded` | `boolean` | `false` | （Command）独立内嵌渲染时是否附带外框表面 |
-
----
-
-# 气泡浮层与情境提示 Popover / Tip (`Popover / Tip`)
-
-> 内容区零 WebGL 轻浮层与对标 Apple TipKit 的情境微提示卡，支持非阻断定位与 localStorage 记忆关闭。
-
-- 子路径导入：`@lec-space/ui/plain-popover`
-
-基于 `@ui-sdk/react/popover` 构建，包含通用 `Popover` 轻浮层与专为 Apple HIG「用户引导 / 提供帮助」设计的 `Tip` 组件：首次触达功能时轻柔出现，关闭后可自动记忆不再反复打扰。
-
-```tsx
-import { Popover, PopoverTrigger, PopoverContent, PopoverTitle, PopoverDescription, PopoverClose, Tip } from "@lec-space/ui/plain-popover";
-```
-
-### 适用场景
-- ✅ 正文与表单区域内的就地帮助、轻筛选器、属性快编等非阻断浮层（`Popover`）
-- ✅ 对标 Apple TipKit 的轻量情境引导（`Tip`），替代冗长多页强制教程墙
-
-### 避免场景
-- ⛔ 悬浮顶栏或 Dock 上的液态玻璃浮层请使用 `@lec-space/ui/popover`（`GlassPopover`）
-- ⛔ 简短纯文本悬停说明请使用 `@lec-space/ui/tooltip`（`Tooltip`）
-
-| 属性 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `open / defaultOpen / onOpenChange` | `boolean` | — | （Popover / Tip）受控或非受控显隐状态 |
-| `side / align / sideOffset` | `"top" \| "bottom" \| "left" \| "right" / "start" \| "center" \| "end" / number` | `sideOffset=8` | （PopoverContent / Tip）相对触发器的浮现方向与偏移 |
-| `title / description / icon` | `ReactNode` | — | （Tip）提示标题、一句话说明与左侧图标 |
-| `trigger / actionLabel / dismissLabel` | `ReactElement / string / string` | `dismissLabel="知道了"` | （Tip）传入 `trigger` 以锚定气泡展示，省略则以行内可折叠卡片展示 |
-| `storageKey` | `string` | — | （Tip）持久化键名，用户关闭后写入 `localStorage` 避免再次弹出 |
-
----
-
-# 面包屑 Breadcrumb (`Breadcrumb`)
-
-> 对标 macOS Finder 路径栏的语义面包屑原语，零 WebGL、支持中段折叠省略与 RTL 分隔符镜像。
-
-- 子路径导入：`@lec-space/ui/breadcrumb`
-
-采用 `<nav>` + `<ol>` + `aria-current="page"` 标准无障碍结构，支持长层级标题优雅截断、图标前缀与点击 `BreadcrumbEllipsis` 展开隐藏路径。
-
-```tsx
-import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator, BreadcrumbEllipsis } from "@lec-space/ui/breadcrumb";
-```
-
-| 属性 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `label` | `string` | `"面包屑导航"` | （Breadcrumb）`aria-label` 导航区域无障碍名称 |
-| `href / onClick / icon / asButton` | `string / function / ReactNode / boolean` | — | （BreadcrumbLink）父级回跳链接或按钮回调与前导图标 |
-| `children` | `ReactNode` | — | （BreadcrumbPage / BreadcrumbSeparator）末级当前页标题或自定义分隔符号 |
-| `onClick / label` | `function / string` | `label="展开隐藏路径"` | （BreadcrumbEllipsis）中段折叠按钮点击事件与无障碍名称 |
-
----
-
-# 树形大纲 Tree (`Tree / TreeItem`)
-
-> 基于 @ui-sdk/react/tree 的 macOS Finder / Xcode 风格目录大纲原语，单行精准高亮、零 WebGL。
-
-- 子路径导入：`@lec-space/ui/tree`
-
-支持多级嵌套分支与叶子节点、方向键（`↑↓←→` / `Home` / `End` / typeahead）游走、`Alt/Option` 一键展开子树与 `loadChildren` 异步懒加载。
-
-```tsx
-import { Tree, TreeItem, TreeGroup } from "@lec-space/ui/tree";
-```
-
-### 适用场景
-- ✅ 桌面级文件目录浏览器、文档大纲、组件层级树与嵌套资源导航
-
-### 避免场景
-- ⛔ 仅有 1 层平铺导航列表时直接使用 `GlassSidebar` 或普通列表即可
-
-| 属性 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `value / defaultValue / onValueChange` | `string \| null (单选) 或 string[] (多选)` | — | （Tree）受控或非受控选中节点值 |
-| `expanded / defaultExpanded / onExpandedChange` | `string[]` | — | （Tree）展开的分支节点键值数组 |
-| `mode / checkable / loadChildren` | `"single" \| "multiple" \| "none" / boolean / async fn` | `mode="single"` | 选择模式、复选框模式与异步懒加载子节点回调 |
-| `value / title / icon / meta / branch` | `string / ReactNode / ReactNode / ReactNode / boolean` | — | （TreeItem）节点标识、标题、图标、右侧辅助元信息与显式分支标记 |
-
----
-
-# 可调分栏 SplitView (`SplitView / SplitPane / SplitHandle`)
-
-> 对标 macOS NSSplitView 的多栏可拖拽分屏容器，1px 发丝线 + 9px 隐形热区，零重渲染 60fps 流畅缩放。
-
-- 子路径导入：`@lec-space/ui/split-view`
-
-基于 `@ui-sdk/react/resizable` 构建，拖拽期间直接写入 `--resizable-panel-size` CSS 变量实现零 React 重渲染；支持水平/垂直三栏拓扑、键盘方向键微调、双击复位与布局持久化。
-
-```tsx
-import { SplitView, SplitPane, SplitHandle } from "@lec-space/ui/split-view";
-```
-
-| 属性 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `orientation / bordered` | `"horizontal" \| "vertical" / boolean` | `"horizontal" / false` | （SplitView）水平或垂直分栏方向与是否附带外框圆角 |
-| `layout / defaultLayout / onLayoutChange` | `number[]` | — | （SplitView）各面板初始/受控占比数组（总和 100） |
-| `minSize / maxSize / defaultSize / collapsible` | `number / number / number / boolean` | — | （SplitPane）单栏最小/最大尺寸约束与是否支持拖至阈值折叠 |
-| `disabled / aria-label` | `boolean / string` | `aria-label="调整分栏尺寸"` | （SplitHandle）禁用拖拽与无障碍手柄名称 |
-
----
-
-# 选项卡 Tabs (`Tabs`)
-
-> 内容区零 WebGL 选项卡原语，提供发丝底线与凹槽胶囊双变体，内置 StrictMode 安全滑动指示条。
-
-- 子路径导入：`@lec-space/ui/plain-tabs`
-
-基于 `@ui-sdk/react/tabs` 构建，专为卡片内部、设置弹窗与详情页中部子视图切换设计；首帧零飞入闪跳，切换时指示条按 `--lg-ease-drawer` 顺滑滑行，支持水平与垂直方向。
-
-```tsx
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@lec-space/ui/plain-tabs";
-```
-
-### 适用场景
-- ✅ 卡片、弹窗或详情页内部 3~6 个关联内容面板的切换
-
-### 避免场景
-- ⛔ 顶部悬浮导航壳层请使用 `@lec-space/ui/tabs`（`GlassTabs`）
-- ⛔ 2~4 项紧凑态状态切换（不带独立面板）请使用 `@lec-space/ui/segmented-control`
-
-| 属性 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `value / defaultValue / onValueChange` | `string \| null` | — | （Tabs）受控或非受控当前激活选项卡键值 |
-| `orientation / activation` | `"horizontal" \| "vertical" / "automatic" \| "manual"` | `"horizontal" / "automatic"` | （Tabs）排列方向与方向键聚焦激活策略 |
-| `variant` | `"underline" \| "pill"` | `"underline"` | （TabsList）发丝底线滑条或凹槽胶囊滑块外观 |
-| `value / icon / mirrorIcon / disabled` | `string / ReactNode / boolean / boolean` | — | （TabsTrigger）唯一键值、前导图标、RTL 镜像与禁用态 |
-
----
-
-# 验证码输入 OTPInput (`OTPInput`)
-
-> 对标 Apple HIG 管理账户与隐私规范的一次性验证码分段输入原语，零 WebGL、原生支持短信自动填充与掩码保护。
-
-- 子路径导入：`@lec-space/ui/otp-input`
-
-基于 `@ui-sdk/react/otp-input` 构建，默认按 6 位 3-3 分组排布，原生内置 `autocomplete="one-time-code"`、整段粘贴、退格回跳、闪烁光标、`mask` PIN 码保护与 `onValueCommit` 完成回调。
-
-```tsx
-import { OTPInput, OTPInputGroup, OTPInputSlot, OTPInputSeparator } from "@lec-space/ui/otp-input";
-```
-
-### 适用场景
-- ✅ 二次验证（2FA）、邮箱/短信一次性验证码、邀请码与安全 PIN 输入
-
-### 避免场景
-- ⛔ 常规不定长密码请使用 `@lec-space/ui/password-input`（`PasswordInput`）
-- ⛔ 切勿在用户未输完或刚输入第一位时就过早显示校验错误态
-
-| 属性 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `value / defaultValue / onValueChange` | `string` | — | 受控或非受控当前验证码字符串 |
-| `onValueCommit` | `(value: string) => void` | — | 全部槽位填满时的自动提交回调 |
-| `maxLength / groupSize` | `number / number` | `6 / 3（6位时）` | 总长度与自动分组每组位宽（传 `0` 关闭分组分隔） |
-| `size / mask / invalid` | `"sm" \| "md" \| "lg" / boolean / boolean` | `"md" / false / false` | 槽位尺寸档位、圆点掩码保护与校验错误态 |
-| `pattern` | `string` | — | 允许输入的字符正则（默认数字，如自定义字母数字验证码） |
-
----
-
-# 星级评分 Rating (`Rating`)
-
-> 基于 @ui-sdk/react/rating 的无障碍星级评分原语，线框/实心双重形态区分分值，支持半星与 RTL 裁切。
-
-- 子路径导入：`@lec-space/ui/rating`
-
-遵循 Apple HIG「评分与评论」及无障碍规范：以空心线框与实心填充双重形态传达分值（绝不单靠颜色），原生支持 `step={0.5}` 半星、指针悬停预览、键盘方向键与只读展示态。
-
-```tsx
-import { Rating } from "@lec-space/ui/rating";
-```
-
-### 适用场景
-- ✅ 内容/作品评价、任务正向完成后的轻量满意度反馈与只读口碑展示
-
-### 避免场景
-- ⛔ 遵循 Apple HIG 规范：切勿在冷启动、报错后或任务中途弹评分窗口打断用户
-
-| 属性 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `value / defaultValue / onValueChange` | `number` | — | 受控或非受控当前分值 |
-| `max / step` | `number / number` | `5 / 1` | 总星数与步进精度（传 `0.5` 开启半星评分） |
-| `size / showValue` | `"sm" \| "md" \| "lg" / boolean` | `"md" / false` | 星星尺寸档位与是否在右侧展示等宽分值读数 |
-| `readOnly / disabled / deselectable` | `boolean` | `false` | 只读展示态、禁用态与再次点击当前星清零开关 |
-
----
-
-# 轮播视图 Carousel (`Carousel`)
-
-> 基于原生 CSS Scroll Snap 与 @ui-sdk/react/carousel 的惯性轮播原语，离屏切片自动 inert 保障无障碍。
-
-- 子路径导入：`@lec-space/ui/carousel`
-
-充分借力触控板双指轻扫、触屏惯性与系统橡皮筋边界，拒绝接管滚轮；提供平滑伸展胶囊指示器、RTL 自动镜像翻页箭头与可选 `CarouselPlayToggle` 播放控制。
-
-```tsx
-import { Carousel, CarouselViewport, CarouselContent, CarouselItem, CarouselControls, CarouselIndicators, CarouselPrevious, CarouselNext, CarouselPlayToggle } from "@lec-space/ui/carousel";
-```
-
-### 适用场景
-- ✅ 2~5 张紧凑特性概览、图文案例画廊与可跳过的轻量功能引导
-
-### 避免场景
-- ⛔ 避免把核心关键操作或强制必读协议藏在后面的轮播页中
-- ⛔ 减弱动效偏好下避免依赖自动轮播，务必保留手动前后翻页按钮
-
-| 属性 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `page / defaultPage / onPageChange` | `number` | — | （Carousel）1-based 当前页码受控或非受控状态 |
-| `orientation / loop / slidesPerPage` | `"horizontal" \| "vertical" / boolean / number` | `"horizontal" / false / 1` | 滚动轴向、首尾循环与每页展示切片数 |
-| `playing / defaultPlaying / interval` | `boolean / boolean / number` | — | 自动轮播播放态与切换间隔（配合 `CarouselPlayToggle` 使用） |
-
----
-
-# 滚动容器 ScrollArea (`ScrollArea`)
-
-> 仿 macOS 悬浮细滚动条容器，隐藏笨重原生滚动条而不牺牲惯性/键盘/页内查找，可选 Scroll Edge 羽化。
-
-- 子路径导入：`@lec-space/ui/scroll-area`
-
-基于 `@ui-sdk/react/scroll-area` 构建，自动跟踪横向/纵向内容溢出，滚动或悬停时柔和浮现悬浮滑块；开启 `scrollEdge` 后自动在未触顶/未触底的溢出边缘叠加 18px 线性渐隐羽化。
-
-```tsx
-import { ScrollArea } from "@lec-space/ui/scroll-area";
-```
-
-### 适用场景
-- ✅ 侧栏大纲、日志流、检查器面板与固定高度分栏内的优雅独立滚动
-
-### 避免场景
-- ⛔ 整页文档主滚动保持原生 `window` 滚动即可，切勿用 `ScrollArea` 包裹整页破坏浏览器地址栏收起与滚动记忆
-
-| 属性 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `orientation` | `"vertical" \| "horizontal" \| "both"` | `"vertical"` | 启用的悬浮细滚动条轴向 |
-| `bordered` | `boolean` | `false` | 是否附带 macOS 卡片外框圆角与顶边微高光 |
-| `scrollEdge` | `boolean` | `false` | 是否在未触顶/未触底的溢出边缘启用 18px 羽化渐隐遮罩 |
-| `viewportClassName` | `string` | — | 内部视口元素自定义样式类名 |
-
----
-
-# 撤销与重做 useUndo (`useUndo`)
-
-> 贯彻 Apple HIG「能撤销就不弹窗」的轻量级状态撤销栈 Hook，内置 ⌘Z/⇧⌘Z 快捷键与 Toast 一键撤销。
-
-- 子路径导入：`@lec-space/ui/undo`
-
-提供受限容量的不可变 `undo` / `redo` 历史栈与 `commitWithToast` 快捷方法，并自动避让原生输入框文本撤销；同时透传 `@ui-sdk/react/history` 的 `createHistory`、`stageChanges` 与 `describeEntry`。
-
-```tsx
-import { useUndo, createHistory, stageChanges, describeEntry } from "@lec-space/ui/undo";
-```
-
-### 适用场景
-- ✅ 可逆的删除、归档、排序、批量标记等桌面高频操作：直接执行并通过 `commitWithToast` 提供即时撤销
-- ✅ 白板、表单草稿或任务列表需要桌面 `⌘Z` / `⇧⌘Z` 撤销重做体验
-
-### 避免场景
-- ⛔ 真正不可逆的高危动作（永久注销账号、清空生产库）请使用 `Alert` 或 `GlassSlideToConfirm`
-
-### useUndo(initialValue, options) 参数与返回值
-
-| 属性 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `limit` | `number` | `50` | （options）撤销历史栈最大步数上限 |
-| `shortcuts` | `boolean` | `false` | （options）是否绑定全局 `mod+z` / `mod+shift+z`（自动忽略聚焦中的输入框） |
-| `onUndo / onRedo` | `(value: T, label?: string) => void` | — | （options）撤销或重做完成后的回调通知 |
-| `set / commitWithToast` | `(next, labelOrMessage) => void` | — | （返回值）写入新状态并压栈；`commitWithToast` 自动弹出带「撤销」动作的 Toast |
-| `undo / redo / reset` | `function` | — | （返回值）撤销一步、重做一步与清空历史栈重置 |
-| `canUndo / canRedo / pastCount / futureCount` | `boolean / number` | — | （返回值）用于控制工具栏按钮禁用态与历史深度提示 |
-
----
-
-# 滑块 Slider (`Slider`)
-
-> 内容区零 WebGL 滑块原语，原生支持单值与双滑块区间（Range）、水平/垂直方向与刻度标记。
-
-- 子路径导入：`@lec-space/ui/plain-slider`
-
-基于 `@ui-sdk/react/slider` 构建，专为表单、属性检查器、音视频进度与价格区间筛选设计；内置扩展触控热区、键盘方向键与 `PageUp/PageDown` 大步进微调以及 RTL 镜像。
-
-```tsx
-import { Slider } from "@lec-space/ui/plain-slider";
-```
-
-### 适用场景
-- ✅ 设置表单、属性检查器、媒体音量与预算/时间区间双滑块调节
-
-### 避免场景
-- ⛔ 需要液态玻璃折射微距手感的主控台滑块请使用 `@lec-space/ui/slider`（`GlassSlider`）
-- ⛔ 需要精确键入具体数值请使用 `NumberInput` 或 `Stepper`
-
-| 属性 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `value / defaultValue / onValueChange` | `number \| number[]` | — | 传入单个数字渲染单滑块，传入 `[min, max]` 数组自动渲染双滑块区间 |
-| `min / max / step / minStepsBetweenThumbs` | `number` | `0 / 100 / 1 / 0` | 数值上下限、步进与双滑块最小间距 |
-| `size / tone / orientation` | `"sm" \| "md" \| "lg" / "brand" \| "success" \| "warning" \| "danger" / "horizontal" \| "vertical"` | `"md" / "brand" / "horizontal"` | 轨道滑块尺寸、强调色与排列轴向 |
-| `label / showValue / format / marks` | `ReactNode / boolean / fn / SliderMark[]` | — | 顶栏标题、实时等宽读数、数值格式化与底部刻度标记 |
-
----
-
-# 开关按钮 Toggle (`Toggle / ToggleGroup`)
-
-> 对标 Apple HIG Toggles（按钮态）的无玻璃开关与工具条按钮组，以 aria-pressed 表达持续按下态。
-
-- 子路径导入：`@lec-space/ui/toggle`
-
-基于 `@ui-sdk/react/toggle` 构建，与表单 `Switch`（开/关设置项）及 `SegmentedControl`（单选互斥视图）互补，支持独立按钮开关、单选或多选工具条及方向键游走。
-
-```tsx
-import { Toggle, ToggleGroup, ToggleIcon } from "@lec-space/ui/toggle";
-```
-
-### 适用场景
-- ✅ 编辑器格式工具栏（加粗/斜体/下划线/对齐）、收藏/置顶/静音开关与多选筛选按钮组
-
-### 避免场景
-- ⛔ 系统设置页「开/关某项功能」请使用 `Switch` 或 `GlassSwitch`
-- ⛔ 互斥面板视图切换请使用 `SegmentedControl` 或 `Tabs`
-
-| 属性 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `pressed / defaultPressed / onPressedChange` | `boolean` | — | （Toggle）独立使用时受控或非受控按下态 |
-| `variant / size / pill / icon` | `"subtle" \| "outline" \| "soft" / "sm" \| "md" \| "lg" / boolean / ReactNode` | `"subtle" / "md" / false` | （Toggle）外观变体、尺寸档位、胶囊圆角与前导图标 |
-| `value / defaultValue / onValueChange / multiple` | `string[] / boolean` | — | （ToggleGroup）分组受控选中值数组与是否启用多选模式 |
-| `layout / orientation` | `"attached" \| "spaced" / "horizontal" \| "vertical"` | `"attached" / "horizontal"` | （ToggleGroup）macOS 连体凹槽工具条或独立间距排布 |
-
----
-
-# 仪表盘 Gauge (`Gauge / ActivityRings`)
+# Gauge 仪表盘 (`Gauge / ActivityRings`)
 
 > 对标 Apple HIG Gauges 与 Activity Rings 的量表状态原语，严格区别于 Progress 任务进度。
 
 - 子路径导入：`@lec-space/ui/gauge`
+- Apple HIG 分类：状态（Status）
 
 基于 `@ui-sdk/react/meter`（`role="meter"`）构建，提供横向刻度条（`linear`）、240° 开口仪表弧（`arc`）、360° 闭合环（`ring`）与同心多环 `ActivityRings`，支持按 `low / high / optimum` 阈值自动呈现健康/警戒/危险三段色。
 
@@ -2466,194 +3065,5 @@ import { Gauge, ActivityRings } from "@lec-space/ui/gauge";
 | `value / min / max / low / high / optimum` | `number` | `min=0 / max=100` | （Gauge）当前读数、区间范围与自动阈值分界 |
 | `label / valueText / minLabel / maxLabel` | `ReactNode` | — | （Gauge）标题、自定义读数文案与起止刻度标尺 |
 | `rings / size / showLegend` | `ActivityRingItem[] / number / boolean` | `size=96 / showLegend=false` | （ActivityRings）同心环数据集、外环直径与右侧图例开关 |
-
----
-
-# 颜色选择器 ColorPicker / ColorWell (`ColorWell / ColorPicker`)
-
-> 对标 Apple HIG Color Wells 的零 WebGL 取色原语，提供紧凑色块触发器与完整 2D 色盘/透明度/吸管/预设色板。
-
-- 子路径导入：`@lec-space/ui/color-picker`
-
-基于 `@ui-sdk/react/color-picker` 与无玻璃 `Popover` 构建：`ColorWell` 以精巧色块呈现当前色并按需弹出色盘，`ColorPicker` 支持直接嵌入属性检查器，原生兼容 HEX/CSS 直输与浏览器 `EyeDropper` 屏幕吸管。
-
-```tsx
-import { ColorWell, ColorPicker, APPLE_COLOR_SWATCHES } from "@lec-space/ui/color-picker";
-```
-
-### 适用场景
-- ✅ 主题强调色定制、标签/分类染色、画布图形与个人主页配色选择
-
-### 避免场景
-- ⛔ 仅需从 3~5 个固定语义色中单选时，直接使用带色点的 `RadioGroup` 或 `Select` 更轻巧
-
-| 属性 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `value / defaultValue / onValueChange / onValueCommit` | `string` | `"#007aff"` | 受控或非受控 CSS 颜色字符串与实时/松手回调 |
-| `showAlpha / showInput / swatches` | `boolean / boolean / string[]` | `false / true / Apple 12 色` | 透明度滑块、HEX 输入框与预设色板配置 |
-| `size / shape / showValue` | `"sm" \| "md" \| "lg" / "rounded" \| "circle" / boolean` | `"md" / "rounded" / false` | （ColorWell）色块触发器尺寸、形态与旁侧色值显示 |
-| `bordered` | `boolean` | `true` | （ColorPicker）独立嵌入页面时是否渲染外框表面 |
-
----
-
-# 时间输入 TimeInput (`TimeInput`)
-
-> 对标 macOS 系统时钟控件的分段键盘时间输入原语，零 WebGL、支持数字直输自动跳段与 12h/24h 制。
-
-- 子路径导入：`@lec-space/ui/time-input`
-
-基于 `@ui-sdk/react/time-input` 构建，与 `DatePicker` 和 `Input` 共享统一 26/32/38px 高度阶梯；聚焦各时间段自动以品牌胶囊高亮，支持 `↑↓` 方向键微调与精确到秒的粒度配置。
-
-```tsx
-import { TimeInput, TimeInputSegment } from "@lec-space/ui/time-input";
-```
-
-### 适用场景
-- ✅ 会议开始时间、日程提醒、营业时段与定时任务等需要精确到分/秒的表单输入
-
-### 避免场景
-- ⛔ 选择年/月/日日期请使用 `@lec-space/ui/date-picker`（`DatePicker`）
-
-| 属性 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `value / defaultValue / onValueChange` | `string \| null` | — | 受控或非受控 ISO 24 小时时间串（如 `"14:30"` 或 `"09:15:30"`） |
-| `granularity / hourCycle` | `"hour" \| "minute" \| "second" / 12 \| 24` | `"minute" / locale 默认` | 时间精度与 12/24 小时显示制 |
-| `min / max` | `string` | — | 允许输入的最小/最大时间边界 |
-| `size / invalid / showIcon / disabled / readOnly` | `"sm" \| "md" \| "lg" / boolean` | `"md" / false / true` | 输入框尺寸档位、校验错误态、前导时钟图标与禁用/只读态 |
-
----
-
-# 图片与裁剪器 Image / ImageCropper (`Image / ImageCropper`)
-
-> 对标 Apple HIG Image Views 与 Image Wells 的图像原语：防 CLS 骨架渐显 + 破图兜底 + 头像/封面拖拽缩放裁剪。
-
-- 子路径导入：`@lec-space/ui/image`
-
-`Image` 通过显式 `aspectRatio` 杜绝布局抖动并在加载失败时提供优雅占位；`ImageCropper` 基于 `@ui-sdk/react/image-cropper` 提供圆形头像与矩形封面裁剪、滚轮/滑块缩放、90° 旋转、水平镜像与 `cropImage` 导出。
-
-```tsx
-import { Image, ImageCropper, cropImage } from "@lec-space/ui/image";
-```
-
-### 适用场景
-- ✅ 需要稳定宽高比、渐进淡入与破图兜底的文章插图、封面与画廊视图（`Image`）
-- ✅ 用户上传头像或封面后需要交互式平移、缩放、旋转裁剪（`ImageCropper`）
-
-### 避免场景
-- ⛔ 小尺寸圆形人物姓名缩写头像直接使用 `@lec-space/ui/avatar`（`Avatar`）即可
-
-| 属性 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `src / alt / aspectRatio / fit / radius` | `string / string / CSS aspectRatio / "cover" \| "contain" \| "fill" / "none" \| "sm" \| "md" \| "lg" \| "full"` | `fit="cover" / radius="md"` | （Image）图片源、无障碍替代文、固定比例、填充模式与圆角 |
-| `fallback / caption` | `ReactNode / ReactNode` | — | （Image）加载失败自定义回退与语义 `<figcaption>` 图注 |
-| `src / shape / mode / aspectRatio / height` | `string / "circle" \| "rectangle" / "frame" \| "box" / number / number` | `"circle" / "frame" / 240` | （ImageCropper）裁剪源图、选区形状、交互模式、锁定宽高比与视口高度 |
-| `onCropChange / onCropCommit / showControls` | `(crop, details) => void / boolean` | `showControls=true` | （ImageCropper）裁剪区域变更回调（可直接传入 `cropImage` 导出）与内置工具栏开关 |
-
----
-
-# 悬停预览卡 HoverCard (`HoverCard`)
-
-> 对标 macOS Quick Look 的富媒体悬停预览浮层，零 WebGL、支持延迟开关与指针安全移行。
-
-- 子路径导入：`@lec-space/ui/hover-card`
-
-基于 `@ui-sdk/react/hover-card` 构建，用于在悬停成员 `@Mention`、链接或文件条目时展示头像、简介与关键指标预览，与仅承载简短纯文本的 `Tooltip` 严格分工。
-
-```tsx
-import { HoverCard, HoverCardTrigger, HoverCardContent, HoverCardArrow } from "@lec-space/ui/hover-card";
-```
-
-### 适用场景
-- ✅ 成员名片预览、文档/链接富媒体摘要与鼠标移入即可浏览的非阻断预览卡
-
-### 避免场景
-- ⛔ 仅展示 2~6 个字的按钮名称或快捷键提示请使用 `@lec-space/ui/tooltip`（`Tooltip`）
-- ⛔ 需要点击持久展开并完成表单编辑的浮层请使用 `@lec-space/ui/plain-popover`（`Popover`）
-
-| 属性 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `open / defaultOpen / onOpenChange` | `boolean` | — | （HoverCard）受控或非受控显隐状态 |
-| `delay / closeDelay` | `number / number` | — | （HoverCard）悬停展开延迟与移出收起缓冲时长（毫秒） |
-| `side / align / sideOffset` | `"top" \| "bottom" \| "left" \| "right" / "start" \| "center" \| "end" / number` | `sideOffset=8` | （HoverCardContent）相对触发器的浮现方向与偏移 |
-
----
-
-# 应用菜单栏 Menubar (`Menubar`)
-
-> 对标 macOS 桌面应用顶部菜单栏（文件/编辑/视图/帮助），展开后划过相邻标题丝滑切换，零 WebGL。
-
-- 子路径导入：`@lec-space/ui/menubar`
-
-基于 `@ui-sdk/react/menubar` 与无玻璃 `DropdownMenu` 构建，支持单 Tab 焦点站、方向键跨菜单无缝游走、复选/单选菜单项与快捷键提示。
-
-```tsx
-import { Menubar, MenubarMenu, MenubarTrigger, MenubarContent, MenubarItem, MenubarCheckboxItem, MenubarRadioGroup, MenubarRadioItem, MenubarSeparator } from "@lec-space/ui/menubar";
-```
-
-### 适用场景
-- ✅ 文档编辑器、画布工具、Web IDE 等桌面级工作台顶部多组结构化命令栏
-
-### 避免场景
-- ⛔ 单个独立的按钮下拉操作菜单直接使用 `DropdownMenu` 即可
-
-| 属性 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `orientation / loop / disabled` | `"horizontal" \| "vertical" / boolean / boolean` | `"horizontal" / true / false` | （Menubar）排列方向、方向键首尾循环与整栏禁用态 |
-| `shortcutHint / destructive / icon` | `string / boolean / ReactNode` | — | （MenubarItem）右侧快捷键提示、危险操作红与前导图标 |
-
----
-
-# 操作表 ActionSheet (`ActionSheet`)
-
-> 对标 Apple HIG Action Sheets 的经典双卡底部操作单：上方操作组 + 下方独立加粗取消卡，支持手势下滑关闭。
-
-- 子路径导入：`@lec-space/ui/action-sheet`
-
-基于 `@ui-sdk/react/drawer`（`side="bottom"` 原生 Top Layer）构建，零 WebGL；专为窄屏/移动 Web 端与触控友好场景设计，内置 `>= 50px` 舒适点击热区、安全区留白与危险项语义区分。
-
-```tsx
-import { ActionSheet, ActionSheetTrigger, ActionSheetContent, ActionSheetGroup, ActionSheetHeader, ActionSheetTitle, ActionSheetDescription, ActionSheetAction, ActionSheetCancel } from "@lec-space/ui/action-sheet";
-```
-
-### 适用场景
-- ✅ 触控端/窄屏场景下由明确按钮触发的 2~5 项关联操作或删除确认
-
-### 避免场景
-- ⛔ 遵循 Apple《Adopting Liquid Glass》源锚定规范：桌面宽屏下按钮旁的上下文确认操作请优先从触发源内联弹出（`GlassMenu` / `DropdownMenu` / `Popover`）
-- ⛔ 关键数据丢失或系统级阻断警告请使用 `@lec-space/ui/alert`（`Alert`）
-
-| 属性 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `open / defaultOpen / onOpenChange` | `boolean` | — | （ActionSheet）受控或非受控弹层状态 |
-| `destructive / icon / action` | `boolean / ReactNode / async fn` | — | （ActionSheetAction）语义危险红、前导图标与支持防连点的异步动作回调 |
-| `children` | `ReactNode` | `"取消"` | （ActionSheetCancel）底部独立取消卡片文案 |
-
----
-
-# 矢量图标集 Icons (`@lec-space/ui/icons`)
-
-> 31 组 SF Symbols 光学对齐 24×24 矢量图标：统一收敛全库共用图标，零外部依赖、全按需 Tree-shaking。
-
-- 子路径导入：`@lec-space/ui/icons`
-
-所有组件库内部共用的方向箭头、关闭/清除、选中对勾、语义状态、加载指示器及时间/文件/媒体/工具图标已全部收敛至 `@lec-space/ui/icons`。支持 `size` / `strokeWidth` / `currentColor` 继承，装饰态默认自动 `aria-hidden="true"`，传入 `aria-label` 自动切换为 `role="img"`。
-
-```tsx
-import { SearchIcon, ChevronRightIcon, CheckIcon, XIcon, StarIcon } from "@lec-space/ui/icons";
-```
-
-### 适用场景
-- ✅ 组件库内部与宿主应用需要轻量、零依赖、与 `@lec-space/ui` 线宽和视觉重心完全一致的常用界面图标
-- ✅ 需要用 `createIcon` 按同一套光学与无障碍契约快速扩展业务图标
-
-### 避免场景
-- ⛔ 需要上千个行业专属图形时，可按需搭配 `lucide-react` 等第三方全量图标库使用
-
-| 属性 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `size` | `number \| string` | `16` | 图标宽高尺寸（推荐 14 / 16 / 18 / 20 / 24px 阶梯） |
-| `strokeWidth` | `number \| string` | `1.75` | 24×24 视图框下的线条粗细，随相邻字重微调 |
-| `aria-label` | `string` | — | 不传时自动 `aria-hidden="true"`；传入时自动切换 `role="img"` 供屏幕阅读器播报 |
-| `filled / draw / trackOpacity` | `boolean / boolean / number` | — | 分别用于 `StarIcon` 实心态、`CheckIcon` 描边动画、`SpinnerIcon` 底轨透明度 |
 
 ---

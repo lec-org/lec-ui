@@ -44,12 +44,84 @@ export type DocBlock =
 /** 侧边栏分组标识 */
 export type DocGroup = "start" | "form" | "glass" | "primitives";
 
+/**
+ * Apple HIG 官方组件七大分类
+ * 对齐 https://developer.apple.com/cn/design/human-interface-guidelines/components
+ */
+export type HigCategory =
+  | "content"
+  | "layout"
+  | "menus"
+  | "navigation"
+  | "presentation"
+  | "selection"
+  | "status";
+
+/** Apple HIG 分类元数据（按官方页面顺序排列） */
+export const HIG_CATEGORIES: ReadonlyArray<{
+  id: HigCategory;
+  title: string;
+  enTitle: string;
+  description: string;
+}> = [
+  {
+    id: "content",
+    title: "内容",
+    enTitle: "Content",
+    description: "排版、图像、头像、表格、大纲、指标、轮播、标签与图标",
+  },
+  {
+    id: "layout",
+    title: "布局和组织",
+    enTitle: "Layout and organization",
+    description: "卡片、设置盒、分割线、手风琴、折叠、分栏与滚动区",
+  },
+  {
+    id: "menus",
+    title: "菜单和操作",
+    enTitle: "Menus and actions",
+    description: "按钮、复制、下拉菜单、右键菜单、菜单栏与撤销重做",
+  },
+  {
+    id: "navigation",
+    title: "导航和搜索",
+    enTitle: "Navigation and search",
+    description: "选项卡、面包屑、分页、步骤向导与命令面板",
+  },
+  {
+    id: "presentation",
+    title: "呈现",
+    enTitle: "Presentation",
+    description: "对话框、抽屉、警告框、操作表、气泡、悬停卡、文字与轻提示",
+  },
+  {
+    id: "selection",
+    title: "选择和输入",
+    enTitle: "Selection and input",
+    description: "文本与数值输入、选择器、开关、滑块、日期时间、颜色与上传",
+  },
+  {
+    id: "status",
+    title: "状态",
+    enTitle: "Status",
+    description: "进度指示、骨架屏、仪表盘、角标、提示横幅与空状态",
+  },
+];
+
+/** 按 ID 查询 Apple HIG 分类元数据 */
+export function higCategoryMeta(category?: HigCategory) {
+  if (!category) return undefined;
+  return HIG_CATEGORIES.find((c) => c.id === category);
+}
+
 /** 单篇文档页完整元数据与内容块 */
 export type DocPage = {
   /** 路由标识，例如 "button" -> /docs/button */
   slug: string;
   /** 所属侧边栏分组 */
   group: DocGroup;
+  /** 所属 Apple HIG 组件分类（基础无玻璃原语按 Apple HIG 七大类归组） */
+  category?: HigCategory;
   /** 页面展示标题（中文友好名称） */
   title: string;
   /** 组件主导出标识符，例如 "GlassButton" */
@@ -82,5 +154,9 @@ export const DOC_GROUPS: ReadonlyArray<{
   { id: "start", title: "开始使用", subtitle: "架构、HIG 规范与接入" },
   { id: "form", title: "表单方案", subtitle: "B 端强类型表单（@lec-space/ui/form）" },
   { id: "glass", title: "液态玻璃", subtitle: "21 组 WebGL2 光学原子与壳层" },
-  { id: "primitives", title: "基础原子", subtitle: "33 组 macOS 27 无玻璃原子" },
+  {
+    id: "primitives",
+    title: "基础原子",
+    subtitle: "按 Apple HIG 七大类组织的无玻璃原语与图标",
+  },
 ];

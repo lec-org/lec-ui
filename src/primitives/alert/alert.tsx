@@ -7,18 +7,47 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@ui-sdk/react/alert-dialog";
-import type { ComponentPropsWithoutRef } from "react";
+import { useEffect, useState, type ComponentPropsWithoutRef } from "react";
 import { cx, mergeClassName } from "../../utils/cx";
+import { useOverlayRegistration } from "../provider";
 import styles from "./alert.module.scss";
 
 export type AlertProps = ComponentPropsWithoutRef<typeof AlertDialog>;
 
 /**
  * macOS 27 居中紧凑确认弹窗（基于 `@ui-sdk/react/alert-dialog`）。
- * 与常规表单 `Dialog` 区分：点击遮罩不会误关闭，强制用户明确响应确认或取消动作。
+ * 与常规表单 `Dialog` 区分：点击遮罩不会误关闭，强制用户明确响应确认或取消动作；打开时自动向 UIProvider 注册浮层活跃数。
  */
-export function Alert(props: AlertProps) {
-  return <AlertDialog {...props} />;
+export function Alert({
+  open,
+  defaultOpen,
+  onOpenChange,
+  onOpenChangeComplete,
+  ...rest
+}: AlertProps) {
+  const [overlayActive, setOverlayActive] = useState(
+    Boolean(open ?? defaultOpen),
+  );
+  useEffect(() => {
+    if (open) setOverlayActive(true);
+  }, [open]);
+  useOverlayRegistration(Boolean(open || overlayActive));
+
+  return (
+    <AlertDialog
+      {...rest}
+      open={open}
+      defaultOpen={defaultOpen}
+      onOpenChange={(next, details) => {
+        if (next) setOverlayActive(true);
+        onOpenChange?.(next, details);
+      }}
+      onOpenChangeComplete={(next) => {
+        if (!next) setOverlayActive(false);
+        onOpenChangeComplete?.(next);
+      }}
+    />
+  );
 }
 
 export type AlertTriggerProps = ComponentPropsWithoutRef<

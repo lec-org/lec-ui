@@ -46,3 +46,31 @@
     }
   }
 }
+
+/** macOS 27 极细圆角半透明悬浮滚动条（供 Select / Combobox / Menu / CommandPalette 等长列表浮层复用） */
+@mixin thin-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--lg-fg) 20%, transparent) transparent;
+
+  &::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+    margin-block: 4px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border: 2.5px solid transparent;
+    border-radius: var(--lg-radius-pill);
+    background: color-mix(in srgb, var(--lg-fg) 20%, transparent);
+    background-clip: content-box;
+  }
+
+  &:hover::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--lg-fg) 32%, transparent);
+    background-clip: content-box;
+  }
+}

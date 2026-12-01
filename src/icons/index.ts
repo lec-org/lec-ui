@@ -20,6 +20,7 @@ export {
   ChevronsRightIcon,
   ChevronUpIcon,
   ClockIcon,
+  CopyIcon,
   DotIcon,
   FileIcon,
   FlipHorizontalIcon,

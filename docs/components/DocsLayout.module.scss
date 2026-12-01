@@ -392,6 +392,94 @@
   flex-shrink: 0;
 }
 
+/* 基础原子二级 Apple HIG 分类折叠组 */
+.subGroupStack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.subGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.subGroupTrigger {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 28px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--lg-fg-muted);
+  font-family: var(--lg-font-sans);
+  font-size: var(--lg-text-caption);
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    background-color 140ms var(--lg-ease-out),
+    color 140ms var(--lg-ease-out);
+
+  @media (pointer: coarse) {
+    min-height: 36px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: var(--lg-well);
+      color: var(--lg-fg);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--lg-ring);
+    outline-offset: -1px;
+  }
+}
+
+.subGroupChevron {
+  flex-shrink: 0;
+  color: var(--lg-fg-faint);
+  transition: transform 160ms var(--lg-ease-out);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.subGroupChevronOpen {
+  transform: rotate(90deg);
+}
+
+.subGroupTitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.subGroupCount {
+  margin-inline-start: auto;
+  color: var(--lg-fg-faint);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.subGroupList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-inline-start: 14px;
+  padding-inline-start: 8px;
+  border-inline-start: 1px solid var(--lg-border);
+}
+
 /* 中央正文列 */
 .main {
   flex: 1 1 auto;
@@ -514,6 +602,14 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.searchItemTags {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  margin-inline-start: auto;
 }
 
 .mobileNavScroll {

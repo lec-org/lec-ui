@@ -69,7 +69,7 @@ import {
   AlertTitle,
   AlertTrigger,
 } from "../../src/primitives/alert";
-import { Avatar } from "../../src/primitives/avatar";
+import { Avatar, AvatarGroup } from "../../src/primitives/avatar";
 import {
   Breadcrumb,
   BreadcrumbEllipsis,
@@ -78,7 +78,13 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "../../src/primitives/breadcrumb";
-import { Button } from "../../src/primitives/button";
+import {
+  Button,
+  ButtonGroup,
+  CloseButton,
+  IconButton,
+} from "../../src/primitives/button";
+import { Calendar, type CalendarValue } from "../../src/primitives/calendar";
 import { Callout } from "../../src/primitives/callout";
 import {
   Card,
@@ -96,6 +102,7 @@ import {
   CarouselViewport,
 } from "../../src/primitives/carousel";
 import { ColorWell } from "../../src/primitives/color-picker";
+import { Collapse } from "../../src/primitives/collapse";
 import {
   Combobox,
   ComboboxClear,
@@ -136,6 +143,7 @@ import {
   ContextMenuSubTrigger,
   ContextMenuTrigger,
 } from "../../src/primitives/context-menu";
+import { CopyButton } from "../../src/primitives/copy-button";
 import {
   Dialog,
   DialogBackdrop,
@@ -146,6 +154,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  FloatingPanel,
 } from "../../src/primitives/dialog";
 import {
   DropdownMenu,
@@ -252,6 +261,8 @@ import { Slider } from "../../src/primitives/slider";
 import { SplitHandle, SplitPane, SplitView } from "../../src/primitives/split-view";
 import { Statistic } from "../../src/primitives/statistic";
 import { Stepper } from "../../src/primitives/stepper";
+import { Step, Steps } from "../../src/primitives/steps";
+import { Switch } from "../../src/primitives/switch";
 import {
   Table,
   TableBody,
@@ -268,6 +279,7 @@ import {
   TabsTrigger,
 } from "../../src/primitives/tabs";
 import { Tag, TagGroup } from "../../src/primitives/tag";
+import { TagsInput } from "../../src/primitives/tags-input";
 import { TimeInput } from "../../src/primitives/time-input";
 import { toast } from "../../src/primitives/toast";
 import { Toggle, ToggleGroup } from "../../src/primitives/toggle";
@@ -335,36 +347,69 @@ function PrimitiveFieldBasicDemo() {
 }
 
 function PrimitiveDialogBasicDemo() {
+  const [findText, setFindText] = useState("Liquid Glass");
   return (
-    <Dialog>
-      <DialogTrigger>打开模态对话框</DialogTrigger>
-      <DialogBackdrop />
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>发布组件库快照</DialogTitle>
-          <DialogDescription>
-            原生 Top Layer 叠层，纯净高对比表面确保表单与关键信息零干扰阅读。
-          </DialogDescription>
-        </DialogHeader>
-        <Field>
-          <FieldLabel>版本号</FieldLabel>
-          <Input defaultValue="2.0.0-beta.1" />
-        </Field>
-        <DialogFooter>
-          <DialogClose variant="ghost">取消</DialogClose>
-          <DialogClose
-            variant="primary"
-            action={async () => {
-              await delay(500);
-              toast.success("快照已提交");
-            }}
-          >
-            确认发布
-          </DialogClose>
-        </DialogFooter>
-        <DialogClose variant="icon" aria-label="关闭弹窗" />
-      </DialogContent>
-    </Dialog>
+    <div className={styles.row}>
+      <Dialog>
+        <DialogTrigger>打开模态对话框</DialogTrigger>
+        <DialogBackdrop />
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>发布组件库快照</DialogTitle>
+            <DialogDescription>
+              原生 Top Layer 叠层，纯净高对比表面确保表单与关键信息零干扰阅读。
+            </DialogDescription>
+          </DialogHeader>
+          <Field>
+            <FieldLabel>版本号</FieldLabel>
+            <Input defaultValue="0.6.0-beta.1" />
+          </Field>
+          <DialogFooter>
+            <DialogClose variant="ghost">取消</DialogClose>
+            <DialogClose
+              variant="primary"
+              action={async () => {
+                await delay(500);
+                toast.success("快照已提交");
+              }}
+            >
+              确认发布
+            </DialogClose>
+          </DialogFooter>
+          <DialogClose variant="icon" aria-label="关闭弹窗" />
+        </DialogContent>
+      </Dialog>
+
+      <FloatingPanel>
+        <DialogTrigger>非模态查找条（不锁页面）</DialogTrigger>
+        <DialogContent size="sm" placement="bottom-end" edgeOffset={24}>
+          <DialogHeader>
+            <DialogTitle>页内查找与替换</DialogTitle>
+            <DialogDescription>
+              非模态浮动面板：打开期间仍可自由滚动与点击页面正文，按 Esc 关闭。
+            </DialogDescription>
+          </DialogHeader>
+          <Input
+            size="sm"
+            value={findText}
+            onValueChange={setFindText}
+            placeholder="输入查找关键词…"
+            aria-label="查找关键词"
+          />
+          <DialogFooter>
+            <DialogClose render={<Button size="sm" variant="ghost">关闭</Button>} />
+            <Button
+              size="sm"
+              variant="primary"
+              onClick={() => toast.info(`已定位「${findText || "空"}」`)}
+            >
+              查找下一个
+            </Button>
+          </DialogFooter>
+          <DialogClose variant="icon" aria-label="关闭浮动查找条" />
+        </DialogContent>
+      </FloatingPanel>
+    </div>
   );
 }
 
@@ -489,11 +534,29 @@ function PrimitiveToastBasicDemo() {
 
 function PrimitiveAvatarBasicDemo() {
   return (
-    <div className={styles.row}>
-      <Avatar size="sm" fallback="LQ" />
-      <Avatar size="md" fallback="CM" />
-      <Avatar size="lg" shape="rounded" fallback="ZY" />
-      <Avatar size="xl" fallback="LG" />
+    <div style={{ display: "grid", gap: 16, justifyItems: "center" }}>
+      <div className={styles.row}>
+        <Avatar size="sm" fallback="LQ" />
+        <Avatar size="md" fallback="CM" />
+        <Avatar size="lg" shape="rounded" fallback="ZY" />
+        <Avatar size="xl" fallback="LG" />
+      </div>
+
+      <div className={styles.row}>
+        <AvatarGroup size="md" max={4}>
+          <Avatar fallback="AL" />
+          <Avatar fallback="BM" />
+          <Avatar fallback="CK" />
+          <Avatar fallback="DW" />
+          <Avatar fallback="EN" />
+          <Avatar fallback="FX" />
+        </AvatarGroup>
+        <AvatarGroup size="sm" max={3} total={12} shape="rounded">
+          <Avatar fallback="林" />
+          <Avatar fallback="陈" />
+          <Avatar fallback="周" />
+        </AvatarGroup>
+      </div>
     </div>
   );
 }
@@ -603,24 +666,103 @@ function PrimitiveTableBasicDemo() {
 }
 
 function PrimitiveButtonBasicDemo() {
+  const [bold, setBold] = useState(true);
+  const [italic, setItalic] = useState(false);
+  const [underline, setUnderline] = useState(false);
+  const [align, setAlign] = useState<"left" | "center" | "right">("left");
+
   return (
-    <div className={styles.row}>
-      <Button>默认描边</Button>
-      <Button
-        variant="primary"
-        icon={<Zap />}
-        onClick={async () => {
-          await delay(700);
-          toast.success("异步保存完成");
-        }}
-      >
-        主操作（异步）
-      </Button>
-      <Button variant="secondary" shape="pill">
-        次级药丸
-      </Button>
-      <Button variant="destructive">删除</Button>
-      <Button variant="ghost">幽灵按钮</Button>
+    <div style={{ display: "grid", gap: 14, justifyItems: "center" }}>
+      <div className={styles.row}>
+        <Button>默认描边</Button>
+        <Button
+          variant="primary"
+          icon={<Zap />}
+          onClick={async () => {
+            await delay(700);
+            toast.success("异步保存完成");
+          }}
+        >
+          主操作（异步）
+        </Button>
+        <Button variant="secondary" shape="pill">
+          次级药丸
+        </Button>
+        <Button variant="destructive">删除</Button>
+        <Button variant="ghost">幽灵按钮</Button>
+      </div>
+
+      <div className={styles.row}>
+        <ButtonGroup aria-label="文本样式">
+          <IconButton
+            variant="default"
+            size="sm"
+            active={bold}
+            aria-label="加粗"
+            onClick={() => setBold((v) => !v)}
+          >
+            <Bold />
+          </IconButton>
+          <IconButton
+            variant="default"
+            size="sm"
+            active={italic}
+            aria-label="斜体"
+            onClick={() => setItalic((v) => !v)}
+          >
+            <Italic />
+          </IconButton>
+          <IconButton
+            variant="default"
+            size="sm"
+            active={underline}
+            aria-label="下划线"
+            onClick={() => setUnderline((v) => !v)}
+          >
+            <Underline />
+          </IconButton>
+        </ButtonGroup>
+
+        <ButtonGroup aria-label="对齐方式">
+          <IconButton
+            variant="default"
+            size="sm"
+            active={align === "left"}
+            aria-label="左对齐"
+            onClick={() => setAlign("left")}
+          >
+            <AlignLeft />
+          </IconButton>
+          <IconButton
+            variant="default"
+            size="sm"
+            active={align === "center"}
+            aria-label="居中对齐"
+            onClick={() => setAlign("center")}
+          >
+            <AlignCenter />
+          </IconButton>
+          <IconButton
+            variant="default"
+            size="sm"
+            active={align === "right"}
+            aria-label="右对齐"
+            onClick={() => setAlign("right")}
+          >
+            <AlignRight />
+          </IconButton>
+        </ButtonGroup>
+
+        <ButtonGroup aria-label="历史操作">
+          <Button size="sm">撤销</Button>
+          <Button size="sm">重做</Button>
+        </ButtonGroup>
+
+        <CloseButton
+          size="sm"
+          onClick={() => toast.info("已点击 CloseButton")}
+        />
+      </div>
     </div>
   );
 }
@@ -1739,7 +1881,7 @@ function PrimitiveTreeDemo() {
                 value="primitives"
                 title="primitives"
                 icon={<Folder size={15} />}
-                meta="57"
+                meta="62"
               >
                 <TreeItem value="command-palette" title="command-palette.tsx" icon={<FileCode2 size={15} />} />
                 <TreeItem value="context-menu" title="context-menu.tsx" icon={<FileCode2 size={15} />} />
@@ -1751,7 +1893,7 @@ function PrimitiveTreeDemo() {
         </CardContent>
       </Card>
       <Text size="caption" tone="muted">
-        当前选中节点：{selected ?? "无"}（支持方向键 ↑↓←→ 与 Option+点击全部展开）
+        当前选中：{selected ?? "无"}（方向键游走 · Option+点击全展开）
       </Text>
     </div>
   );
@@ -2594,7 +2736,7 @@ function PrimitiveImageDemo() {
 function PrimitiveHoverCardDemo() {
   return (
     <div className={styles.panel} style={{ width: "100%", maxWidth: 460, gap: 12 }}>
-      <Text size="sm" tone="muted">
+      <Text as="div" size="sm" tone="muted">
         将指针悬停在{" "}
         <HoverCard>
           <HoverCardTrigger href="#member-preview" onClick={(e) => e.preventDefault()}>
@@ -2617,7 +2759,7 @@ function PrimitiveHoverCardDemo() {
             </Text>
             <div style={{ display: "flex", gap: 14, fontVariantNumeric: "tabular-nums" }}>
               <Text size="caption">
-                <strong>57</strong> <span style={{ color: "var(--lg-fg-muted)" }}>基础原语</span>
+                <strong>62</strong> <span style={{ color: "var(--lg-fg-muted)" }}>基础原语</span>
               </Text>
               <Text size="caption">
                 <strong>21</strong> <span style={{ color: "var(--lg-fg-muted)" }}>液态玻璃</span>
@@ -2808,6 +2950,7 @@ const UI_ICON_LIST: Array<{
   { name: "InboxIcon", label: "收件箱", Component: UiIcons.InboxIcon },
   { name: "UploadIcon", label: "上传", Component: UiIcons.UploadIcon },
   { name: "FileIcon", label: "文件", Component: UiIcons.FileIcon },
+  { name: "CopyIcon", label: "复制", Component: UiIcons.CopyIcon },
   { name: "PlayIcon", label: "播放", Component: UiIcons.PlayIcon },
   { name: "PauseIcon", label: "暂停", Component: UiIcons.PauseIcon },
   { name: "PipetteIcon", label: "吸管取色", Component: UiIcons.PipetteIcon },
@@ -2910,6 +3053,351 @@ function PrimitiveIconsDemo() {
   );
 }
 
+/* ---------- Calendar（独立内联月历） ---------- */
+function PrimitiveCalendarDemo() {
+  const [mode, setMode] = useState<"single" | "range" | "mini">("single");
+  const [single, setSingle] = useState<CalendarValue>("2026-12-08");
+  const [range, setRange] = useState<CalendarValue>([
+    "2026-12-10",
+    "2026-12-16",
+  ]);
+
+  const markers = {
+    "2026-12-03": "brand" as const,
+    "2026-12-08": ["brand", "success"] as const,
+    "2026-12-12": "warning" as const,
+    "2026-12-18": ["brand", "warning", "danger"] as const,
+    "2026-12-24": "success" as const,
+  };
+
+  return (
+    <div style={{ display: "grid", gap: 14, justifyItems: "center" }}>
+      <SegmentedControl
+        value={mode}
+        onValueChange={(v) => setMode(v as "single" | "range" | "mini")}
+        size="sm"
+        options={[
+          { value: "single", label: "年月快选 + 事件标记" },
+          { value: "mini", label: "侧栏迷你月历" },
+          { value: "range", label: "区间选择" },
+        ]}
+      />
+
+      {mode === "single" && (
+        <Calendar
+          value={single}
+          onValueChange={setSingle}
+          defaultMonth="2026-12"
+          captionLayout="dropdown"
+          showTodayButton
+          markers={markers}
+          footer={
+            <Text size="caption" tone="muted" style={{ fontVariantNumeric: "tabular-nums" }}>
+              已选：{typeof single === "string" ? single : "未选择"}
+            </Text>
+          }
+        />
+      )}
+
+      {mode === "mini" && (
+        <div style={{ width: 240 }}>
+          <Calendar
+            size="sm"
+            value={single}
+            onValueChange={setSingle}
+            defaultMonth="2026-12"
+            showTodayButton
+            markers={markers}
+          />
+        </div>
+      )}
+
+      {mode === "range" && (
+        <Calendar
+          mode="range"
+          value={range}
+          onValueChange={setRange}
+          defaultMonth="2026-12"
+          footer={
+            <Text size="caption" tone="muted" style={{ fontVariantNumeric: "tabular-nums" }}>
+              {Array.isArray(range) && range.length === 2
+                ? `${range[0]} → ${range[1]}`
+                : "点击起止日期"}
+            </Text>
+          }
+        />
+      )}
+    </div>
+  );
+}
+
+/* ---------- TagsInput（自由文本标签输入） ---------- */
+function PrimitiveTagsInputDemo() {
+  const [emails, setEmails] = useState<string[]>([
+    "alice@lec.studio",
+    "bob@lec.studio",
+  ]);
+  const [rejectMsg, setRejectMsg] = useState<string | null>(null);
+  const [domains, setDomains] = useState<string[]>([
+    "lec.studio",
+    "orbit.lec.studio",
+  ]);
+
+  return (
+    <div style={{ display: "grid", gap: 16, width: "100%", maxWidth: 460 }}>
+      <Field invalid={Boolean(rejectMsg)}>
+        <FieldLabel>批量邀请协作者邮箱</FieldLabel>
+        <TagsInput
+          value={emails}
+          onValueChange={(next) => {
+            setEmails(next);
+            setRejectMsg(null);
+          }}
+          onInputChange={() => {
+            if (rejectMsg) setRejectMsg(null);
+          }}
+          maxTags={6}
+          placeholder="输入邮箱后回车，或直接粘贴逗号/换行分隔列表…"
+          validate={(tag) =>
+            /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(tag) ||
+            `「${tag}」不是有效邮箱地址，请输入如 name@example.com`
+          }
+          onReject={(_val, _reason, msg) => setRejectMsg(msg ?? "输入无效")}
+          invalid={Boolean(rejectMsg)}
+        />
+        {rejectMsg ? (
+          <FieldError match>{rejectMsg}</FieldError>
+        ) : (
+          <FieldDescription>
+            支持逗号、分号或回车提交与批量粘贴拆分；空输入框按 Backspace 选中并删除末位标签。
+          </FieldDescription>
+        )}
+      </Field>
+
+      <Field>
+        <FieldLabel>SSO 允许登录域名（紧凑尺寸 sm）</FieldLabel>
+        <TagsInput
+          size="sm"
+          value={domains}
+          onValueChange={setDomains}
+          placeholder="输入域名如 example.com…"
+        />
+      </Field>
+    </div>
+  );
+}
+
+/* ---------- CopyButton（一键复制按钮） ---------- */
+function PrimitiveCopyButtonDemo() {
+  const token = "lec_live_sk_98a4f2c7e1b04d3a8f12";
+
+  return (
+    <div style={{ display: "grid", gap: 14, width: "100%", maxWidth: 460 }}>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 10,
+          padding: "8px 10px 8px 12px",
+          border: "1px solid var(--lg-border-strong)",
+          borderRadius: "var(--lg-radius-sm)",
+          background: "var(--lg-surface)",
+        }}
+      >
+        <Code>{token}</Code>
+        <CopyButton
+          value={token}
+          variant="ghost"
+          size="sm"
+          onCopied={() => toast.success("API 密钥已复制到剪贴板")}
+        />
+      </div>
+
+      <div className={styles.row}>
+        <CopyButton
+          value="pnpm add @lec-space/ui"
+          label="复制安装命令"
+          copiedLabel="已复制命令"
+          size="md"
+        />
+        <CopyButton
+          value="https://lec-org.github.io/lec-ui/"
+          variant="secondary"
+          shape="pill"
+          label="复制链接"
+          copiedLabel="已复制"
+          size="md"
+        />
+        <CopyButton value="LEC-2026-RECOVERY-8829">
+          {({ copied, copy }) => (
+            <Button
+              size="md"
+              variant={copied ? "secondary" : "primary"}
+              onClick={copy}
+            >
+              {copied ? "已复制恢复码 ✓" : "Render-Prop 自定义"}
+            </Button>
+          )}
+        </CopyButton>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Steps（流程步骤向导） ---------- */
+function PrimitiveStepsDemo() {
+  const [active, setActive] = useState(1);
+  const [orientation, setOrientation] = useState<"horizontal" | "vertical">(
+    "horizontal",
+  );
+
+  return (
+    <div style={{ display: "grid", gap: 16, width: "100%", maxWidth: 640 }}>
+      <div className={styles.row} style={{ justifyContent: "space-between" }}>
+        <SegmentedControl
+          size="sm"
+          value={orientation}
+          onValueChange={(v) =>
+            setOrientation(v as "horizontal" | "vertical")
+          }
+          options={[
+            { value: "horizontal", label: "水平向导" },
+            { value: "vertical", label: "垂直向导" },
+          ]}
+        />
+        <ButtonGroup attached={false}>
+          <Button
+            size="sm"
+            disabled={active <= 0}
+            onClick={() => setActive((s) => Math.max(0, s - 1))}
+          >
+            上一步
+          </Button>
+          <Button
+            size="sm"
+            variant="primary"
+            onClick={() => setActive((s) => (s >= 3 ? 0 : s + 1))}
+          >
+            {active >= 3 ? "重新演示" : active === 2 ? "完成配置" : "下一步"}
+          </Button>
+        </ButtonGroup>
+      </div>
+
+      <Steps
+        value={active}
+        onValueChange={setActive}
+        orientation={orientation}
+        allowClickSelect="completed"
+        completedContent={
+          <Text size="ui" weight="medium">
+            两步验证已全部启用，恢复密钥已安全备份。
+          </Text>
+        }
+      >
+        <Step title="绑定验证器" description="扫码添加 TOTP">
+          <Text size="ui" tone="muted">
+            请使用 1Password 或 Apple 密码 App 扫描页面二维码以绑定动态口令。
+          </Text>
+        </Step>
+        <Step title="核验动态码" description="输入 6 位验证码">
+          <Text size="ui" tone="muted">
+            输入验证器当前显示的 6 位数字验证码，确认设备时钟同步无误。
+          </Text>
+        </Step>
+        <Step title="保存恢复码" description="备份 10 组恢复码">
+          <Text size="ui" tone="muted">
+            请妥善保存一次性恢复码，设备丢失时可用于安全找回账号权限。
+          </Text>
+        </Step>
+      </Steps>
+    </div>
+  );
+}
+
+/* ---------- Collapse（无框体平滑折叠容器） ---------- */
+function PrimitiveCollapseDemo() {
+  const [showAdvanced, setShowAdvanced] = useState(false);
+  const [showPayload, setShowPayload] = useState(true);
+
+  return (
+    <div style={{ display: "grid", gap: 14, width: "100%", maxWidth: 460 }}>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 12,
+        }}
+      >
+        <Text size="ui" weight="medium">
+          开启自定义 Webhook 签名校验
+        </Text>
+        <Switch
+          checked={showAdvanced}
+          onCheckedChange={setShowAdvanced}
+          aria-label="开启自定义 Webhook 签名校验"
+        />
+      </div>
+
+      <Collapse open={showAdvanced}>
+        <div
+          style={{
+            display: "grid",
+            gap: 10,
+            padding: 12,
+            border: "1px solid var(--lg-border)",
+            borderRadius: "var(--lg-radius-sm)",
+            background: "var(--lg-surface)",
+          }}
+        >
+          <Field>
+            <FieldLabel>签名密钥（HMAC-SHA256）</FieldLabel>
+            <Input size="sm" placeholder="whsec_..." />
+          </Field>
+          <Text size="caption" tone="muted">
+            收起态自动施加 inert，避免隐藏表单项被 Tab 键盘焦点误触。
+          </Text>
+        </div>
+      </Collapse>
+
+      <div>
+        <Button
+          size="sm"
+          variant="secondary"
+          onClick={() => setShowPayload((v) => !v)}
+        >
+          {showPayload ? "收起审计事件 JSON" : "展开审计事件 JSON"}
+        </Button>
+        <Collapse open={showPayload}>
+          <pre
+            style={{
+              margin: "10px 0 0",
+              padding: 12,
+              borderRadius: "var(--lg-radius-sm)",
+              border: "1px solid var(--lg-border)",
+              background: "var(--lg-muted)",
+              fontFamily: "var(--lg-font-mono)",
+              fontSize: "var(--lg-text-caption)",
+              overflowX: "auto",
+            }}
+          >
+            {JSON.stringify(
+              {
+                event: "space.member.invited",
+                actor: "alice@lec.studio",
+                role: "editor",
+              },
+              null,
+              2,
+            )}
+          </pre>
+        </Collapse>
+      </div>
+    </div>
+  );
+}
+
 export const PRIMITIVE_DEMOS: Record<string, DemoEntry> = {
   "primitive-input-basic": {
     Component: PrimitiveInputBasicDemo,
@@ -2972,26 +3460,53 @@ export function Example({ invalid }: { invalid: boolean }) {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  FloatingPanel,
 } from "@lec-space/ui/dialog";
+import { Field, FieldLabel } from "@lec-space/ui/field";
+import { Input } from "@lec-space/ui/input";
 
 export function Example() {
   return (
-    <Dialog>
-      <DialogTrigger>打开模态对话框</DialogTrigger>
-      <DialogBackdrop />
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>发布组件库快照</DialogTitle>
-          <DialogDescription>支持异步关闭确认。</DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <DialogClose variant="ghost">取消</DialogClose>
-          <DialogClose variant="primary" action={() => submitRelease()}>
-            确认发布
-          </DialogClose>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <div style={{ display: "flex", gap: 12 }}>
+      <Dialog>
+        <DialogTrigger>打开模态对话框</DialogTrigger>
+        <DialogBackdrop />
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>发布组件库快照</DialogTitle>
+            <DialogDescription>支持异步关闭确认。</DialogDescription>
+          </DialogHeader>
+          <Field>
+            <FieldLabel>版本号</FieldLabel>
+            <Input defaultValue="0.6.0-beta.1" />
+          </Field>
+          <DialogFooter>
+            <DialogClose variant="ghost">取消</DialogClose>
+            <DialogClose variant="primary" action={() => submitRelease()}>
+              确认发布
+            </DialogClose>
+          </DialogFooter>
+          <DialogClose variant="icon" aria-label="关闭弹窗" />
+        </DialogContent>
+      </Dialog>
+
+      <FloatingPanel>
+        <DialogTrigger>非模态查找条（不锁页面）</DialogTrigger>
+        <DialogContent size="sm" placement="bottom-end" edgeOffset={24}>
+          <DialogHeader>
+            <DialogTitle>页内查找与替换</DialogTitle>
+            <DialogDescription>
+              非模态浮动面板：打开期间仍可自由滚动与点击页面正文，按 Esc 关闭。
+            </DialogDescription>
+          </DialogHeader>
+          <Input size="sm" defaultValue="Liquid Glass" placeholder="输入关键词…" />
+          <DialogFooter>
+            <DialogClose variant="ghost">关闭</DialogClose>
+            <DialogClose variant="primary">下一个</DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </FloatingPanel>
+    </div>
   );
 }`,
   },
@@ -3065,14 +3580,34 @@ export function Example() {
   },
   "primitive-avatar-basic": {
     Component: PrimitiveAvatarBasicDemo,
-    source: `import { Avatar } from "@lec-space/ui/avatar";
+    source: `import { Avatar, AvatarGroup } from "@lec-space/ui/avatar";
 
 export function Example() {
   return (
-    <div style={{ display: "flex", gap: 12 }}>
-      <Avatar size="sm" fallback="LQ" />
-      <Avatar size="md" fallback="CM" />
-      <Avatar size="lg" shape="rounded" fallback="ZY" />
+    <div style={{ display: "grid", gap: 16, justifyItems: "center" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+        <Avatar size="sm" fallback="LQ" />
+        <Avatar size="md" fallback="CM" />
+        <Avatar size="lg" shape="rounded" fallback="ZY" />
+        <Avatar size="xl" fallback="LG" />
+      </div>
+
+      <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+        <AvatarGroup size="md" max={4}>
+          <Avatar fallback="AL" />
+          <Avatar fallback="BM" />
+          <Avatar fallback="CK" />
+          <Avatar fallback="DW" />
+          <Avatar fallback="EN" />
+          <Avatar fallback="FX" />
+        </AvatarGroup>
+
+        <AvatarGroup size="sm" max={3} total={12} shape="rounded">
+          <Avatar fallback="林" />
+          <Avatar fallback="陈" />
+          <Avatar fallback="周" />
+        </AvatarGroup>
+      </div>
     </div>
   );
 }`,
@@ -3163,15 +3698,40 @@ export function Example() {
   },
   "primitive-button-basic": {
     Component: PrimitiveButtonBasicDemo,
-    source: `import { Button } from "@lec-space/ui/plain-button";
+    source: `import {
+  Button,
+  ButtonGroup,
+  CloseButton,
+  IconButton,
+} from "@lec-space/ui/plain-button";
+import { Bold, Italic, Underline, AlignLeft, AlignCenter, AlignRight } from "lucide-react";
 
 export function Example() {
   return (
-    <div style={{ display: "flex", gap: 8 }}>
-      <Button>默认描边</Button>
-      <Button variant="primary" onClick={() => saveAsync()}>主操作</Button>
-      <Button variant="secondary" shape="pill">次级药丸</Button>
-      <Button variant="destructive">删除</Button>
+    <div style={{ display: "grid", gap: 14 }}>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <Button>默认描边</Button>
+        <Button variant="primary" onClick={() => saveAsync()}>主操作</Button>
+        <Button variant="secondary" shape="pill">次级药丸</Button>
+        <Button variant="ghost">幽灵按钮</Button>
+        <Button variant="destructive">删除</Button>
+      </div>
+
+      <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+        <ButtonGroup aria-label="文本样式">
+          <IconButton size="sm" active aria-label="加粗"><Bold /></IconButton>
+          <IconButton size="sm" aria-label="斜体"><Italic /></IconButton>
+          <IconButton size="sm" aria-label="下划线"><Underline /></IconButton>
+        </ButtonGroup>
+
+        <ButtonGroup aria-label="对齐方式">
+          <IconButton size="sm" active aria-label="左对齐"><AlignLeft /></IconButton>
+          <IconButton size="sm" aria-label="居中对齐"><AlignCenter /></IconButton>
+          <IconButton size="sm" aria-label="右对齐"><AlignRight /></IconButton>
+        </ButtonGroup>
+
+        <CloseButton size="sm" aria-label="关闭面板" />
+      </div>
     </div>
   );
 }`,
@@ -4004,6 +4564,96 @@ export function Example() {
         <ActionSheetCancel>取消</ActionSheetCancel>
       </ActionSheetContent>
     </ActionSheet>
+  );
+}`,
+  },
+  "primitive-calendar": {
+    Component: PrimitiveCalendarDemo,
+    source: `import { useState } from "react";
+import { Calendar, type CalendarValue } from "@lec-space/ui/calendar";
+
+export function Example() {
+  const [date, setDate] = useState<CalendarValue>("2026-12-08");
+  return (
+    <Calendar
+      value={date}
+      onValueChange={setDate}
+      captionLayout="dropdown"
+      showTodayButton
+      markers={{
+        "2026-12-08": ["brand", "success"],
+        "2026-12-18": ["brand", "warning", "danger"],
+      }}
+    />
+  );
+}`,
+  },
+  "primitive-tags-input": {
+    Component: PrimitiveTagsInputDemo,
+    source: `import { useState } from "react";
+import { TagsInput } from "@lec-space/ui/tags-input";
+
+export function Example() {
+  const [emails, setEmails] = useState(["alice@lec.studio"]);
+  return (
+    <TagsInput
+      value={emails}
+      onValueChange={setEmails}
+      maxTags={6}
+      placeholder="输入邮箱后回车或粘贴批量列表…"
+      validate={(tag) =>
+        /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(tag) || "请输入有效邮箱"
+      }
+    />
+  );
+}`,
+  },
+  "primitive-copy-button": {
+    Component: PrimitiveCopyButtonDemo,
+    source: `import { CopyButton } from "@lec-space/ui/copy-button";
+
+export function Example() {
+  return (
+    <div style={{ display: "flex", gap: 8 }}>
+      <CopyButton value="pnpm add @lec-space/ui" label="复制命令" copiedLabel="已复制" />
+      <CopyButton value="lec_live_sk_98a4f2c7" variant="ghost" />
+    </div>
+  );
+}`,
+  },
+  "primitive-steps": {
+    Component: PrimitiveStepsDemo,
+    source: `import { useState } from "react";
+import { Step, Steps } from "@lec-space/ui/steps";
+
+export function Example() {
+  const [step, setStep] = useState(1);
+  return (
+    <Steps value={step} onValueChange={setStep} allowClickSelect="completed">
+      <Step title="绑定验证器" description="扫码添加 TOTP 密钥" />
+      <Step title="核验动态码" description="输入 6 位验证码" />
+      <Step title="保存恢复码" description="离线备份应急密钥" />
+    </Steps>
+  );
+}`,
+  },
+  "primitive-collapse": {
+    Component: PrimitiveCollapseDemo,
+    source: `import { useState } from "react";
+import { Collapse } from "@lec-space/ui/collapse";
+import { Button } from "@lec-space/ui/plain-button";
+
+export function Example() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div>
+      <Button size="sm" onClick={() => setOpen((v) => !v)}>
+        {open ? "收起高级选项" : "展开高级选项"}
+      </Button>
+      <Collapse open={open}>
+        <div style={{ paddingTop: 12 }}>仅展开时可聚焦并参与 Tab 顺序。</div>
+      </Collapse>
+    </div>
   );
 }`,
   },

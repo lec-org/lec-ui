@@ -2744,7 +2744,25 @@ function createEngine(): GlassEngine | null {
     true,
   )
   // Theme switches (class="dark", data-theme, color-scheme) re-read every colour.
-  new MutationObserver(invalidateAll).observe(document.documentElement, {
+  // 忽略模态弹窗 scroll-lock 对 <html> style（overflow / padding-right）的临时修改，避免开闭弹窗时误触发全页 WebGL 重绘。
+  let lastHtmlClass = document.documentElement.className
+  let lastHtmlTheme = document.documentElement.getAttribute('data-theme')
+  let lastColorScheme = getComputedStyle(document.documentElement).colorScheme
+  new MutationObserver(() => {
+    const nextClass = document.documentElement.className
+    const nextTheme = document.documentElement.getAttribute('data-theme')
+    const nextColorScheme = getComputedStyle(document.documentElement).colorScheme
+    if (
+      nextClass !== lastHtmlClass ||
+      nextTheme !== lastHtmlTheme ||
+      nextColorScheme !== lastColorScheme
+    ) {
+      lastHtmlClass = nextClass
+      lastHtmlTheme = nextTheme
+      lastColorScheme = nextColorScheme
+      invalidateAll()
+    }
+  }).observe(document.documentElement, {
     attributes: true,
     attributeFilter: ['class', 'data-theme', 'style'],
   })

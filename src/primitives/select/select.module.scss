@@ -23,7 +23,7 @@
     font-family: var(--lg-font-sans);
     font-size: var(--lg-sel-fs, var(--lg-text-ui));
     line-height: 1.4;
-    text-align: left;
+    text-align: start;
     cursor: pointer;
     user-select: none;
     transition:
@@ -73,18 +73,32 @@
     --lg-sel-h: 26px;
     --lg-sel-fs: var(--lg-text-caption);
     --lg-sel-radius: var(--lg-radius-xs);
+    --lg-sel-item-h: 26px;
+    --lg-sel-item-py: 3px;
+    --lg-sel-item-px: 6px;
+    --lg-sel-item-gap: 4px;
+    --lg-sel-check: 12px;
+    --lg-sel-item-r: var(--lg-radius-xs);
   }
 
   .md {
     --lg-sel-h: 32px;
     --lg-sel-fs: var(--lg-text-ui);
     --lg-sel-radius: var(--lg-radius-sm);
+    --lg-sel-item-h: 30px;
+    --lg-sel-item-py: 5px;
+    --lg-sel-item-px: 8px;
+    --lg-sel-item-r: 7px;
   }
 
   .lg {
     --lg-sel-h: 38px;
     --lg-sel-fs: var(--lg-text-body-sm);
     --lg-sel-radius: var(--lg-radius-sm);
+    --lg-sel-item-h: 34px;
+    --lg-sel-item-py: 6px;
+    --lg-sel-item-px: 10px;
+    --lg-sel-item-r: var(--lg-radius-sm);
   }
 
   .fullWidth {
@@ -122,6 +136,8 @@
   }
 
   .content {
+    @include mixins.thin-scrollbar;
+
     position: fixed;
     inset: auto;
     z-index: 60;
@@ -177,12 +193,13 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    min-height: 32px;
-    padding: 6px 10px;
-    border-radius: var(--lg-radius-sm);
-    font-size: var(--lg-text-ui);
-    line-height: 1.35;
+    gap: var(--lg-sel-item-gap, 8px);
+    box-sizing: border-box;
+    min-height: var(--lg-sel-item-h, 30px);
+    padding: var(--lg-sel-item-py, 5px) var(--lg-sel-item-px, 8px);
+    border-radius: var(--lg-sel-item-r, 7px);
+    font-size: var(--lg-sel-fs, var(--lg-text-ui));
+    line-height: 1.3;
     cursor: pointer;
     user-select: none;
     outline: none;
@@ -238,14 +255,14 @@
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    width: 14px;
-    height: 14px;
+    width: var(--lg-sel-check, 14px);
+    height: var(--lg-sel-check, 14px);
     color: var(--lg-brand);
     transition: scale 200ms var(--lg-ease-spring);
 
     svg {
-      width: 14px;
-      height: 14px;
+      width: var(--lg-sel-check, 14px);
+      height: var(--lg-sel-check, 14px);
     }
 
     @starting-style {

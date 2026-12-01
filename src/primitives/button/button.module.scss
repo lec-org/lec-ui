@@ -50,9 +50,31 @@
     &[data-pending] {
       cursor: default;
     }
+
+    &[data-active] {
+      border-color: color-mix(in srgb, var(--lg-brand) 42%, transparent);
+      background: color-mix(in srgb, var(--lg-brand) 14%, transparent);
+      color: var(--lg-brand);
+      box-shadow: none;
+    }
+  }
+
+  /* 等宽高纯图标按钮（对齐编辑器工具栏与表格行内动作） */
+  .iconOnly {
+    width: var(--lg-btn-h, 32px);
+    padding: 0;
+    gap: 0;
   }
 
   /* macOS 桌面紧凑尺寸阶梯 */
+  .xs {
+    --lg-btn-h: 22px;
+    --lg-btn-px: 6px;
+    --lg-btn-fs: var(--lg-text-micro);
+    --lg-btn-icon: 12px;
+    --lg-btn-radius: 5px;
+  }
+
   .sm {
     --lg-btn-h: 26px;
     --lg-btn-px: 10px;
@@ -88,7 +110,7 @@
     box-shadow:
       inset 0 0.5px 0 rgb(255 255 255 / 0.35),
       0 1px 2px color-mix(in srgb, var(--lg-brand) 32%, transparent);
-    color: #ffffff;
+    color: var(--lg-brand-fg);
 
     @media (hover: hover) and (pointer: fine) {
       &:hover:not(:disabled, [data-disabled]) {
@@ -113,11 +135,36 @@
     border-color: color-mix(in srgb, var(--lg-danger) 85%, #000);
     background: var(--lg-danger);
     box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.25);
-    color: #ffffff;
+    color: var(--lg-brand-fg);
 
     @media (hover: hover) and (pointer: fine) {
       &:hover:not(:disabled, [data-disabled]) {
         background: color-mix(in srgb, var(--lg-danger) 88%, #000);
+      }
+    }
+
+    /* 深色模式下 --lg-danger 面向文字较浅，实心危险按钮改用高对比深红底以严格满足 WCAG AA (>= 4.5:1) */
+    :where([data-theme="dark"]) & {
+      border-color: color-mix(in srgb, #c82838 82%, #000);
+      background: #c82838;
+
+      @media (hover: hover) and (pointer: fine) {
+        &:hover:not(:disabled, [data-disabled]) {
+          background: #b0202f;
+        }
+      }
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :where(:root:not([data-theme="light"])) & {
+        border-color: color-mix(in srgb, #c82838 82%, #000);
+        background: #c82838;
+
+        @media (hover: hover) and (pointer: fine) {
+          &:hover:not(:disabled, [data-disabled]) {
+            background: #b0202f;
+          }
+        }
       }
     }
   }
@@ -126,10 +173,12 @@
     border-color: transparent;
     background: transparent;
     box-shadow: none;
+    color: var(--lg-fg-muted);
 
     @media (hover: hover) and (pointer: fine) {
       &:hover:not(:disabled, [data-disabled]) {
         background: var(--lg-well);
+        color: var(--lg-fg);
       }
     }
   }
@@ -139,6 +188,69 @@
 
     @media (prefers-reduced-motion: reduce) {
       animation: none;
+    }
+  }
+
+  /* ===== 无玻璃按钮组（水平/垂直，贴合共享边线或离散间距） ===== */
+  .group {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+  }
+
+  .groupVertical {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .groupSpaced {
+    gap: var(--lg-space-2);
+  }
+
+  .groupAttached {
+    gap: 0;
+
+    > * {
+      position: relative;
+      border-radius: 0;
+
+      &:hover,
+      &:focus-visible,
+      &[data-active] {
+        z-index: 1;
+      }
+    }
+
+    &:not(.groupVertical) > * {
+      &:not(:first-child) {
+        margin-inline-start: -1px;
+      }
+
+      &:first-child {
+        border-start-start-radius: var(--lg-btn-radius, var(--lg-radius-sm));
+        border-end-start-radius: var(--lg-btn-radius, var(--lg-radius-sm));
+      }
+
+      &:last-child {
+        border-start-end-radius: var(--lg-btn-radius, var(--lg-radius-sm));
+        border-end-end-radius: var(--lg-btn-radius, var(--lg-radius-sm));
+      }
+    }
+
+    &.groupVertical > * {
+      &:not(:first-child) {
+        margin-block-start: -1px;
+      }
+
+      &:first-child {
+        border-start-start-radius: var(--lg-btn-radius, var(--lg-radius-sm));
+        border-start-end-radius: var(--lg-btn-radius, var(--lg-radius-sm));
+      }
+
+      &:last-child {
+        border-end-start-radius: var(--lg-btn-radius, var(--lg-radius-sm));
+        border-end-end-radius: var(--lg-btn-radius, var(--lg-radius-sm));
+      }
     }
   }
 }

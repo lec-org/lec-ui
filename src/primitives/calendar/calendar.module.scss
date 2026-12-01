@@ -1,0 +1,426 @@
+@use "../../styles/mixins" as mixins;
+
+@layer lg.components {
+  /* ===== Apple HIG · macOS 27 独立内联月历（零 WebGL） ===== */
+  .calendar {
+    display: inline-flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    padding: 12px;
+    border-radius: var(--lg-radius-md);
+    background: var(--lg-surface);
+    color: var(--lg-fg);
+    font-family: var(--lg-font-sans);
+    user-select: none;
+
+    --lg-cal-cell-w: 36px;
+    --lg-cal-cell-h: 34px;
+    --lg-cal-inner: 32px;
+    --lg-cal-radius: 8px;
+    --lg-cal-fs: var(--lg-text-ui);
+    --lg-cal-nav: 28px;
+
+    &[data-disabled] {
+      opacity: 0.56;
+      pointer-events: none;
+    }
+  }
+
+  .bordered {
+    border: 1px solid var(--lg-border-strong);
+    box-shadow:
+      inset 0 1px 0 var(--lg-surface-highlight, transparent),
+      0 2px 8px rgb(0 0 0 / 0.04);
+  }
+
+  .borderless {
+    padding: 4px;
+    background: transparent;
+  }
+
+  .sm {
+    padding: 10px;
+
+    --lg-cal-cell-w: 30px;
+    --lg-cal-cell-h: 28px;
+    --lg-cal-inner: 26px;
+    --lg-cal-radius: 6px;
+    --lg-cal-fs: var(--lg-text-caption);
+    --lg-cal-nav: 24px;
+  }
+
+  .borderless.sm {
+    padding: 2px;
+  }
+
+  /* ===== 顶部导航栏（上月 / 标题或年月 Select 快跳 / 下月） ===== */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-block-end: 10px;
+  }
+
+  .heading {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    text-align: center;
+    font-size: var(--lg-text-ui);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+    color: var(--lg-fg);
+    line-height: 1.3;
+  }
+
+  .sm .heading {
+    font-size: var(--lg-text-caption);
+  }
+
+  .dropdowns {
+    display: inline-flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  /* 覆盖基础 Select 的紧凑头部尺寸，保留其完整 Top-Layer 动效与箭头旋转 */
+  .captionSelect {
+    min-width: 0;
+    height: var(--lg-cal-nav);
+    gap: 4px;
+    padding-inline: 8px 6px;
+    border-color: var(--lg-border);
+    border-radius: var(--lg-radius-xs);
+    font-size: var(--lg-cal-fs);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    box-shadow: none;
+  }
+
+  /* 严格贴合触发器宽度，并以 8px 内距 + 8×26px 项高整数倍限高避免腰斩半行 */
+  .captionSelectContent {
+    min-width: var(--anchor-width, 76px);
+    width: max-content;
+    max-height: 216px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .navBtn {
+    @include mixins.focus-ring;
+
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--lg-cal-nav);
+    height: var(--lg-cal-nav);
+    padding: 0;
+    border: 0;
+    border-radius: var(--lg-radius-xs);
+    background: transparent;
+    color: var(--lg-fg-muted);
+    cursor: pointer;
+    transition:
+      background-color 120ms var(--lg-ease-out),
+      color 120ms var(--lg-ease-out),
+      scale 100ms var(--lg-ease-out);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled, [data-disabled]) {
+        background: var(--lg-well);
+        color: var(--lg-fg);
+      }
+    }
+
+    &:active:not(:disabled, [data-disabled]) {
+      scale: 0.9;
+    }
+
+    &:disabled,
+    &[data-disabled] {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+      scale: 1 !important;
+    }
+  }
+
+  /* ===== 多月并排容器与单月表格网格 ===== */
+  .months {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .monthPane {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .monthSubheading {
+    text-align: center;
+    font-size: var(--lg-text-caption);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--lg-fg-muted);
+    line-height: 1.3;
+  }
+
+  .grid {
+    border-collapse: collapse;
+    border-spacing: 0;
+    table-layout: fixed;
+  }
+
+  .weekdays th {
+    padding-block: 0 6px;
+  }
+
+  .weekday {
+    width: var(--lg-cal-cell-w);
+    height: 22px;
+    font-size: var(--lg-text-caption);
+    font-weight: 500;
+    color: var(--lg-fg-faint);
+    text-align: center;
+    letter-spacing: var(--lg-tracking-caption);
+  }
+
+  .sm .weekday {
+    font-size: var(--lg-text-micro);
+  }
+
+  /* CalendarDay 本身渲染为 <td>，保持 table-cell 语义与 7 列严格对齐 */
+  .day {
+    @include mixins.focus-ring;
+
+    position: relative;
+    width: var(--lg-cal-cell-w);
+    height: var(--lg-cal-cell-h);
+    padding: 1px 0;
+    text-align: center;
+    vertical-align: middle;
+    cursor: pointer;
+
+    &[data-unavailable],
+    &[data-disabled] {
+      cursor: not-allowed;
+    }
+
+    /* 区间中段与悬停预览带 */
+    &[data-range-middle] .dayInner,
+    &[data-preview] .dayInner {
+      width: 100%;
+      border-radius: 0;
+      background: color-mix(in srgb, var(--lg-brand) 14%, transparent);
+      color: var(--lg-fg);
+    }
+
+    /* 选中态与区间起止端点 */
+    &[data-selected]:not([data-range-middle]) .dayInner,
+    &[data-range-start] .dayInner,
+    &[data-range-end] .dayInner {
+      background: var(--lg-brand);
+      color: var(--lg-brand-fg);
+      font-weight: 600;
+    }
+
+    /* 使用逻辑圆角属性自动兼容 RTL 方向镜像 */
+    &[data-range-start] .dayInner {
+      width: 100%;
+      border-radius: 0;
+      border-start-start-radius: var(--lg-cal-radius);
+      border-end-start-radius: var(--lg-cal-radius);
+    }
+
+    &[data-range-end] .dayInner {
+      width: 100%;
+      border-radius: 0;
+      border-start-end-radius: var(--lg-cal-radius);
+      border-end-end-radius: var(--lg-cal-radius);
+    }
+
+    &[data-range-start][data-range-end] .dayInner {
+      width: var(--lg-cal-inner);
+      border-radius: var(--lg-cal-radius);
+    }
+
+    /* 今日态（未选中时品牌色高亮 + 内描边） */
+    &[data-today]:not([data-selected]) .dayInner {
+      color: var(--lg-brand);
+      font-weight: 600;
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lg-brand) 42%, transparent);
+    }
+
+    &[data-outside] .dayInner {
+      color: var(--lg-fg-faint);
+      opacity: 0.42;
+    }
+
+    &[data-unavailable] .dayInner {
+      color: var(--lg-fg-faint);
+      text-decoration: line-through;
+      opacity: 0.4;
+    }
+
+    &[data-disabled] .dayInner {
+      color: var(--lg-fg-faint);
+      opacity: 0.28;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not([data-disabled], [data-unavailable], [data-selected]) .dayInner {
+        background: var(--lg-well);
+      }
+    }
+
+    &:active:not([data-disabled], [data-unavailable]) .dayInner {
+      scale: 0.9;
+    }
+
+    /* 选中态内的事件标记点自动切高对比前景色 */
+    &[data-selected]:not([data-range-middle]) .markerDot,
+    &[data-range-start] .markerDot,
+    &[data-range-end] .markerDot {
+      background: currentColor;
+      opacity: 0.9;
+    }
+  }
+
+  .dayInner {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: var(--lg-cal-inner);
+    height: var(--lg-cal-inner);
+    border-radius: var(--lg-cal-radius);
+    color: var(--lg-fg);
+    font-family: inherit;
+    font-size: var(--lg-cal-fs);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    transition:
+      background-color 110ms var(--lg-ease-out),
+      color 110ms var(--lg-ease-out),
+      scale 110ms var(--lg-ease-out);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+      scale: 1 !important;
+    }
+  }
+
+  /* ===== 日程/事件语义标记点（最多展示 3 枚） ===== */
+  .markers {
+    position: absolute;
+    inset-block-end: 2px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    pointer-events: none;
+  }
+
+  .markerDot {
+    width: 4px;
+    height: 4px;
+    border-radius: var(--lg-radius-pill);
+    background: var(--lg-brand);
+  }
+
+  .sm .markerDot {
+    width: 3px;
+    height: 3px;
+  }
+
+  .markerNeutral {
+    background: var(--lg-fg-muted);
+  }
+
+  .markerSuccess {
+    background: var(--lg-success);
+  }
+
+  .markerWarning {
+    background: var(--lg-warning);
+  }
+
+  .markerDanger {
+    background: var(--lg-danger);
+  }
+
+  /* ===== 底部操作栏（今天按钮 / 自定义插槽） ===== */
+  .footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-block-start: 10px;
+    padding-block-start: 10px;
+    border-block-start: 1px solid var(--lg-border);
+  }
+
+  .todayBtn {
+    @include mixins.focus-ring;
+    @include mixins.pressable;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 26px;
+    padding-inline: 10px;
+    border: 1px solid var(--lg-border);
+    border-radius: var(--lg-radius-pill);
+    background: var(--lg-surface-elevated, var(--lg-surface));
+    color: var(--lg-fg);
+    font-family: inherit;
+    font-size: var(--lg-text-caption);
+    font-weight: 500;
+    cursor: pointer;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled) {
+        border-color: var(--lg-border-strong);
+        background: var(--lg-well);
+      }
+    }
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+  }
+
+  .footerExtra {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    font-size: var(--lg-text-caption);
+    color: var(--lg-fg-muted);
+  }
+
+  @media (prefers-contrast: more) {
+    .day[data-today]:not([data-selected]) .dayInner {
+      box-shadow: inset 0 0 0 1.5px var(--lg-brand);
+    }
+
+    .day[data-range-middle] .dayInner,
+    .day[data-preview] .dayInner {
+      background: color-mix(in srgb, var(--lg-brand) 24%, transparent);
+    }
+  }
+}

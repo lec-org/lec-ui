@@ -21,11 +21,26 @@ import {
   ComboboxTrigger as SdkComboboxTrigger,
   type ComboboxProps,
 } from "@ui-sdk/react/combobox";
-import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useState,
+  type ComponentPropsWithoutRef,
+  type ReactNode,
+} from "react";
 import { cx, mergeClassName } from "../../utils/cx";
 import styles from "./combobox.module.scss";
 
 export type ComboboxSize = "sm" | "md" | "lg";
+
+interface ComboboxAnchorContextValue {
+  anchor: HTMLDivElement | null;
+  setAnchor: (node: HTMLDivElement | null) => void;
+}
+
+const ComboboxAnchorContext = createContext<ComboboxAnchorContextValue | null>(
+  null,
+);
 
 /**
  * 可搜索下拉选择器根容器（基于 `@ui-sdk/react/combobox` 无头内核，零 WebGL）。
@@ -35,7 +50,12 @@ export function Combobox<
   T = string,
   Multiple extends boolean | undefined = false,
 >(props: ComboboxProps<T, Multiple>) {
-  return <SdkCombobox<T, Multiple> {...props} />;
+  const [anchor, setAnchor] = useState<HTMLDivElement | null>(null);
+  return (
+    <ComboboxAnchorContext.Provider value={{ anchor, setAnchor }}>
+      <SdkCombobox<T, Multiple> {...props} />
+    </ComboboxAnchorContext.Provider>
+  );
 }
 
 export interface ComboboxControlProps extends ComponentPropsWithoutRef<"div"> {
@@ -43,14 +63,19 @@ export interface ComboboxControlProps extends ComponentPropsWithoutRef<"div"> {
   size?: ComboboxSize;
 }
 
-/** 输入与清空/下拉按钮的统一外壳 */
+/** 输入与清空/下拉按钮的统一外壳（自动向 ComboboxContent 提供等宽锚点） */
 export function ComboboxControl({
   size = "md",
   className,
   ...rest
 }: ComboboxControlProps) {
+  const ctx = useContext(ComboboxAnchorContext);
   return (
-    <div className={cx(styles.control, styles[size], className)} {...rest} />
+    <div
+      ref={ctx?.setAnchor}
+      className={cx(styles.control, styles[size], className)}
+      {...rest}
+    />
   );
 }
 
@@ -110,15 +135,18 @@ export type ComboboxContentProps = ComponentPropsWithoutRef<
   typeof SdkComboboxContent
 >;
 
-/** 浮层选项面板（自动对齐输入框宽度与视口边界） */
+/** 浮层选项面板（自动对齐外层输入框宽度与视口边界） */
 export function ComboboxContent({
   sideOffset = 6,
+  anchor,
   className,
   ...rest
 }: ComboboxContentProps) {
+  const ctx = useContext(ComboboxAnchorContext);
   return (
     <SdkComboboxContent
       sideOffset={sideOffset}
+      anchor={anchor ?? ctx?.anchor ?? undefined}
       {...rest}
       className={mergeClassName(styles.content, className)}
     />
