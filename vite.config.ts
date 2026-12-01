@@ -98,6 +98,11 @@ const PRIMITIVE_ENTRIES = [
   "dropdown-menu",
   "context-menu",
   "command-palette",
+  "popover",
+  "breadcrumb",
+  "tree",
+  "split-view",
+  "tabs",
 ] as const;
 
 export default defineConfig({

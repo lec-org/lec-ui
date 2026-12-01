@@ -1796,4 +1796,182 @@ export const PRIMITIVE_PAGES: DocPage[] = [
       },
     ],
   },
+  {
+    slug: "plain-popover",
+    group: "primitives",
+    title: "气泡浮层与情境提示 Popover / Tip",
+    exportName: "Popover / Tip",
+    subpath: "plain-popover",
+    tag: "HIG 引导帮助",
+    signature: "内容区零 WebGL 轻浮层与对标 Apple TipKit 的情境微提示卡，支持非阻断定位与 localStorage 记忆关闭。",
+    description:
+      "基于 `@ui-sdk/react/popover` 构建，包含通用 `Popover` 轻浮层与专为 Apple HIG「用户引导 / 提供帮助」设计的 `Tip` 组件：首次触达功能时轻柔出现，关闭后可自动记忆不再反复打扰。",
+    hero: { id: "primitive-popover", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "install",
+        subpath: "plain-popover",
+        imports: [
+          "Popover",
+          "PopoverTrigger",
+          "PopoverContent",
+          "PopoverTitle",
+          "PopoverDescription",
+          "PopoverClose",
+          "Tip",
+        ],
+      },
+      {
+        type: "when",
+        use: [
+          "正文与表单区域内的就地帮助、轻筛选器、属性快编等非阻断浮层（`Popover`）",
+          "对标 Apple TipKit 的轻量情境引导（`Tip`），替代冗长多页强制教程墙",
+        ],
+        avoid: [
+          "悬浮顶栏或 Dock 上的液态玻璃浮层请使用 `@lec-space/ui/popover`（`GlassPopover`）",
+          "简短纯文本悬停说明请使用 `@lec-space/ui/tooltip`（`Tooltip`）",
+        ],
+      },
+      {
+        type: "props",
+        rows: [
+          { name: "open / defaultOpen / onOpenChange", type: "boolean", description: "（Popover / Tip）受控或非受控显隐状态" },
+          { name: "side / align / sideOffset", type: '"top" | "bottom" | "left" | "right" / "start" | "center" | "end" / number', default: "sideOffset=8", description: "（PopoverContent / Tip）相对触发器的浮现方向与偏移" },
+          { name: "title / description / icon", type: "ReactNode", description: "（Tip）提示标题、一句话说明与左侧图标" },
+          { name: "trigger / actionLabel / dismissLabel", type: "ReactElement / string / string", default: 'dismissLabel="知道了"', description: "（Tip）传入 `trigger` 以锚定气泡展示，省略则以行内可折叠卡片展示" },
+          { name: "storageKey", type: "string", description: "（Tip）持久化键名，用户关闭后写入 `localStorage` 避免再次弹出" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "breadcrumb",
+    group: "primitives",
+    title: "面包屑 Breadcrumb",
+    exportName: "Breadcrumb",
+    subpath: "breadcrumb",
+    tag: "HIG 路径导航",
+    signature: "对标 macOS Finder 路径栏的语义面包屑原语，零 WebGL、支持中段折叠省略与 RTL 分隔符镜像。",
+    description:
+      "采用 `<nav>` + `<ol>` + `aria-current=\"page\"` 标准无障碍结构，支持长层级标题优雅截断、图标前缀与点击 `BreadcrumbEllipsis` 展开隐藏路径。",
+    hero: { id: "primitive-breadcrumb", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "install",
+        subpath: "breadcrumb",
+        imports: [
+          "Breadcrumb",
+          "BreadcrumbItem",
+          "BreadcrumbLink",
+          "BreadcrumbPage",
+          "BreadcrumbSeparator",
+          "BreadcrumbEllipsis",
+        ],
+      },
+      {
+        type: "props",
+        rows: [
+          { name: "label", type: "string", default: '"面包屑导航"', description: "（Breadcrumb）`aria-label` 导航区域无障碍名称" },
+          { name: "href / onClick / icon / asButton", type: "string / function / ReactNode / boolean", description: "（BreadcrumbLink）父级回跳链接或按钮回调与前导图标" },
+          { name: "children", type: "ReactNode", description: "（BreadcrumbPage / BreadcrumbSeparator）末级当前页标题或自定义分隔符号" },
+          { name: "onClick / label", type: "function / string", default: 'label="展开隐藏路径"', description: "（BreadcrumbEllipsis）中段折叠按钮点击事件与无障碍名称" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "tree",
+    group: "primitives",
+    title: "树形大纲 Tree",
+    exportName: "Tree / TreeItem",
+    subpath: "tree",
+    tag: "HIG 文件大纲",
+    signature: "基于 @ui-sdk/react/tree 的 macOS Finder / Xcode 风格目录大纲原语，单行精准高亮、零 WebGL。",
+    description:
+      "支持多级嵌套分支与叶子节点、方向键（`↑↓←→` / `Home` / `End` / typeahead）游走、`Alt/Option` 一键展开子树与 `loadChildren` 异步懒加载。",
+    hero: { id: "primitive-tree", backdrop: "neutral" },
+    blocks: [
+      { type: "install", subpath: "tree", imports: ["Tree", "TreeItem", "TreeGroup"] },
+      {
+        type: "when",
+        use: [
+          "桌面级文件目录浏览器、文档大纲、组件层级树与嵌套资源导航",
+        ],
+        avoid: [
+          "仅有 1 层平铺导航列表时直接使用 `GlassSidebar` 或普通列表即可",
+        ],
+      },
+      {
+        type: "props",
+        rows: [
+          { name: "value / defaultValue / onValueChange", type: "string | null (单选) 或 string[] (多选)", description: "（Tree）受控或非受控选中节点值" },
+          { name: "expanded / defaultExpanded / onExpandedChange", type: "string[]", description: "（Tree）展开的分支节点键值数组" },
+          { name: "mode / checkable / loadChildren", type: '"single" | "multiple" | "none" / boolean / async fn', default: 'mode="single"', description: "选择模式、复选框模式与异步懒加载子节点回调" },
+          { name: "value / title / icon / meta / branch", type: "string / ReactNode / ReactNode / ReactNode / boolean", description: "（TreeItem）节点标识、标题、图标、右侧辅助元信息与显式分支标记" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "split-view",
+    group: "primitives",
+    title: "可调分栏 SplitView",
+    exportName: "SplitView / SplitPane / SplitHandle",
+    subpath: "split-view",
+    tag: "HIG 多任务分屏",
+    signature: "对标 macOS NSSplitView 的多栏可拖拽分屏容器，1px 发丝线 + 9px 隐形热区，零重渲染 60fps 流畅缩放。",
+    description:
+      "基于 `@ui-sdk/react/resizable` 构建，拖拽期间直接写入 `--resizable-panel-size` CSS 变量实现零 React 重渲染；支持水平/垂直三栏拓扑、键盘方向键微调、双击复位与布局持久化。",
+    hero: { id: "primitive-split-view", backdrop: "neutral" },
+    blocks: [
+      { type: "install", subpath: "split-view", imports: ["SplitView", "SplitPane", "SplitHandle"] },
+      {
+        type: "props",
+        rows: [
+          { name: "orientation / bordered", type: '"horizontal" | "vertical" / boolean', default: '"horizontal" / false', description: "（SplitView）水平或垂直分栏方向与是否附带外框圆角" },
+          { name: "layout / defaultLayout / onLayoutChange", type: "number[]", description: "（SplitView）各面板初始/受控占比数组（总和 100）" },
+          { name: "minSize / maxSize / defaultSize / collapsible", type: "number / number / number / boolean", description: "（SplitPane）单栏最小/最大尺寸约束与是否支持拖至阈值折叠" },
+          { name: "disabled / aria-label", type: "boolean / string", default: 'aria-label="调整分栏尺寸"', description: "（SplitHandle）禁用拖拽与无障碍手柄名称" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "plain-tabs",
+    group: "primitives",
+    title: "选项卡 Tabs",
+    exportName: "Tabs",
+    subpath: "plain-tabs",
+    tag: "无玻璃",
+    signature: "内容区零 WebGL 选项卡原语，提供发丝底线与凹槽胶囊双变体，内置 StrictMode 安全滑动指示条。",
+    description:
+      "基于 `@ui-sdk/react/tabs` 构建，专为卡片内部、设置弹窗与详情页中部子视图切换设计；首帧零飞入闪跳，切换时指示条按 `--lg-ease-drawer` 顺滑滑行，支持水平与垂直方向。",
+    hero: { id: "primitive-tabs", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "install",
+        subpath: "plain-tabs",
+        imports: ["Tabs", "TabsList", "TabsTrigger", "TabsContent"],
+      },
+      {
+        type: "when",
+        use: [
+          "卡片、弹窗或详情页内部 3~6 个关联内容面板的切换",
+        ],
+        avoid: [
+          "顶部悬浮导航壳层请使用 `@lec-space/ui/tabs`（`GlassTabs`）",
+          "2~4 项紧凑态状态切换（不带独立面板）请使用 `@lec-space/ui/segmented-control`",
+        ],
+      },
+      {
+        type: "props",
+        rows: [
+          { name: "value / defaultValue / onValueChange", type: "string | null", description: "（Tabs）受控或非受控当前激活选项卡键值" },
+          { name: "orientation / activation", type: '"horizontal" | "vertical" / "automatic" | "manual"', default: '"horizontal" / "automatic"', description: "（Tabs）排列方向与方向键聚焦激活策略" },
+          { name: "variant", type: '"underline" | "pill"', default: '"underline"', description: "（TabsList）发丝底线滑条或凹槽胶囊滑块外观" },
+          { name: "value / icon / mirrorIcon / disabled", type: "string / ReactNode / boolean / boolean", description: "（TabsTrigger）唯一键值、前导图标、RTL 镜像与禁用态" },
+        ],
+      },
+    ],
+  },
 ];

@@ -346,6 +346,12 @@
     color: var(--lg-fg-muted);
     font-size: var(--lg-text-body-sm);
     text-align: center;
+    opacity: 1;
+    transition: opacity 150ms var(--lg-ease-out);
+
+    @starting-style {
+      opacity: 0;
+    }
 
     /* 保持 aria-live 节点常驻 DOM 以便读屏器播报，仅在无内容时折叠高度消除底部空隙 */
     &:empty {
@@ -357,6 +363,10 @@
 
     &[hidden] {
       display: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
     }
   }
 
