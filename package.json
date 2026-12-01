@@ -331,6 +331,26 @@
         "types": "./dist/types/primitives/command-palette/index.d.ts",
         "import": "./dist/primitives/command-palette/index.js"
       },
+      "./plain-popover": {
+        "types": "./dist/types/primitives/popover/index.d.ts",
+        "import": "./dist/primitives/popover/index.js"
+      },
+      "./breadcrumb": {
+        "types": "./dist/types/primitives/breadcrumb/index.d.ts",
+        "import": "./dist/primitives/breadcrumb/index.js"
+      },
+      "./tree": {
+        "types": "./dist/types/primitives/tree/index.d.ts",
+        "import": "./dist/primitives/tree/index.js"
+      },
+      "./split-view": {
+        "types": "./dist/types/primitives/split-view/index.d.ts",
+        "import": "./dist/primitives/split-view/index.js"
+      },
+      "./plain-tabs": {
+        "types": "./dist/types/primitives/tabs/index.d.ts",
+        "import": "./dist/primitives/tabs/index.js"
+      },
       "./form": {
         "types": "./dist/types/form/index.d.ts",
         "import": "./dist/form/index.js"

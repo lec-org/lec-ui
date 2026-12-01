@@ -6,7 +6,7 @@
 
 # 介绍与组件总览
 
-> LEC 平台统一 UI 组件库：21 组单共享 WebGL2 液态玻璃原子 + 38 组零 WebGL 内容区原语 + @lec-space/ui/form 表单方案。
+> LEC 平台统一 UI 组件库：21 组单共享 WebGL2 液态玻璃原子 + 43 组零 WebGL 内容区原语 + @lec-space/ui/form 表单方案。
 
 `@lec-space/ui` 是面向 macOS 27 / 桌面与 Web 应用的双层设计系统：内部清晰划分为 `@lec-space/ui/glass`（液态玻璃壳层与交互焦点）与 `@lec-space/ui/primitives`（克制清晰的内容区无玻璃原语），零 Tailwind、零 Three.js。
 
@@ -135,7 +135,7 @@ import { Button, SegmentedControl, GroupBox, Input } from "@lec-space/ui/primiti
 
 | HIG 原则 | 核心含义 | 本库工程落地红线 |
 | :--- | :--- | :--- |
-| **目标感 Purpose** | 明确不做什么比做什么更重要 | 本库仅沉淀纯净原子与表单方案（21 组液态玻璃 + 38 组基础原子 + `@lec-space/ui/form`），严禁混入业务组件 |
+| **目标感 Purpose** | 明确不做什么比做什么更重要 | 本库仅沉淀纯净原子与表单方案（21 组液态玻璃 + 43 组基础原子 + `@lec-space/ui/form`），严禁混入业务组件 |
 | **能动性 Agency** | 让用户掌控局面、可撤销、无意外 | 可逆动作优先直接执行 + 可撤销 `Toast` / `⌘Z`；真正不可逆动作才用 `Alert` / `GlassSlideToConfirm`；异步按钮内置防连点 |
 | **责任感 Responsibility** | 安全、隐私与无障碍包容性 | 全组件响应减弱动效、降低透明度、增强对比度三件套，不单靠颜色传达信息，遵循敏感输入隐私保护 |
 | **熟悉感 Familiarity** | 尊重既有平台习惯与空间一致性 | 遵循 macOS 惯例：`⌘K` 检索、`⌘Z`/`⇧⌘Z` 撤销重做、`Esc` 关浮层、方向键游走、视觉一致则行为一致 |
@@ -224,11 +224,11 @@ import { Button, SegmentedControl, GroupBox, Input } from "@lec-space/ui/primiti
 | **设置 Settings** | 按主题分组、高频项置顶；桌面常规开关**即时生效**无需额外保存按钮；复杂项配副标题说明后果；外观/语言优先提供「跟随系统」 | `GroupBox` / `Switch` / `GlassSwitch` / `SegmentedControl` / `Radio` |
 | **撤销和重做 Undo and redo** | **能撤销就不弹窗**：可逆删除/归档直接执行并给带「撤销」的 `Toast` + 支持 `⌘Z`/`⇧⌘Z`；仅不可逆高危操作走二次确认 | `Toast`（action）/ `GlassSlideToConfirm` / `Alert` |
 | **拖放 Drag and drop** | 呈现提起态、悬停目标高亮/插入线、落位归位三阶段；区分移动与复制；**必须提供键盘/菜单替代路径** | `FileInput`（拖拽上传）；列表排序按需扩展 |
-| **文件管理 File management** | 自动保存优先，展示同步状态；上传展示文件名/体积/校验/单文件进度与取消；删除提供撤销或二次确认；空目录给新建/拖入引导 | `FileInput` / `Progress` / `Empty` / `Alert` |
+| **文件管理 File management** | 自动保存优先，展示同步状态；上传展示文件名/体积/校验/单文件进度与取消；删除提供撤销或二次确认；空目录给新建/拖入引导 | `FileInput` / `Tree` / `Breadcrumb` / `Progress` / `Empty` / `Alert` |
 | **管理通知 Notifications** | 按紧急度分层（红点 → `Toast` → `Callout`）；同类高频通知合并限频；`Toast` 悬停暂停计时且支持手动关闭；禁冷启动索要系统通知权限 | `Toast` / `GlassToast` / `Badge` / `Callout` |
 | **提供帮助 Offering help** | 界面自解释优先；按 `Field description → Tooltip（含快捷键） → Popover` 就地分层；`Tooltip` 不承载交互按钮或长段文 | `Tooltip` / `Popover` / `Field` / `Callout` |
-| **用户引导 Onboarding** | 尽快进入真实产品价值，**严禁强制多页引导墙**；引导简短可跳过且不再强弹；优先采用情境微提示（对标 TipKit） | `Popover` / `Empty` / `Callout`（规划轻量化 `Tip`） |
-| **多任务处理 Multitasking** | 半屏/窄屏无横向溢出；侧栏/正文/检查器独立滚动、窄屏自动转 `Drawer`；切视图保留滚动与草稿；尊重 `⌘+Click` 新标签打开 | `GlassSidebar` / `GlassToolbar` / `Drawer` / `GlassTabs` |
+| **用户引导 Onboarding** | 尽快进入真实产品价值，**严禁强制多页引导墙**；引导简短可跳过且不再强弹；优先采用情境微提示（对标 TipKit） | `Tip` / `Popover` / `Empty` / `Callout` |
+| **多任务处理 Multitasking** | 半屏/窄屏无横向溢出；侧栏/正文/检查器独立滚动、窄屏自动转 `Drawer`；切视图保留滚动与草稿；尊重 `⌘+Click` 新标签打开 | `SplitView` / `GlassSidebar` / `GlassToolbar` / `Drawer` / `Tabs` / `GlassTabs` |
 | **协作和共享 Collaboration** | 共享权限档位直白无歧义，复制链接即时轻反馈；`Avatar` + `Mention` 清晰区分本人实心主色与他人柔淡底色 | `Avatar` / `Mention` / `GlassMention` / `Popover` |
 
 ## 二、场景化桌面体验模式（8 项）
@@ -2065,5 +2065,132 @@ import { CommandPalette, Command, CommandInput, CommandList, CommandGroup, Comma
 | `onAction` | `(value: string, details) => void` | — | 回车或点击选中命令时的统一执行回调 |
 | `value / keywords / icon / description / shortcutHint` | `string / string[] / ReactNode / ReactNode / string` | — | （CommandItem）命令标识与展示名、额外搜索关键词、图标、副标题与快捷键提示 |
 | `embedded` | `boolean` | `false` | （Command）独立内嵌渲染时是否附带外框表面 |
+
+---
+
+# 气泡浮层与情境提示 Popover / Tip (`Popover / Tip`)
+
+> 内容区零 WebGL 轻浮层与对标 Apple TipKit 的情境微提示卡，支持非阻断定位与 localStorage 记忆关闭。
+
+- 子路径导入：`@lec-space/ui/plain-popover`
+
+基于 `@ui-sdk/react/popover` 构建，包含通用 `Popover` 轻浮层与专为 Apple HIG「用户引导 / 提供帮助」设计的 `Tip` 组件：首次触达功能时轻柔出现，关闭后可自动记忆不再反复打扰。
+
+```tsx
+import { Popover, PopoverTrigger, PopoverContent, PopoverTitle, PopoverDescription, PopoverClose, Tip } from "@lec-space/ui/plain-popover";
+```
+
+### 适用场景
+- ✅ 正文与表单区域内的就地帮助、轻筛选器、属性快编等非阻断浮层（`Popover`）
+- ✅ 对标 Apple TipKit 的轻量情境引导（`Tip`），替代冗长多页强制教程墙
+
+### 避免场景
+- ⛔ 悬浮顶栏或 Dock 上的液态玻璃浮层请使用 `@lec-space/ui/popover`（`GlassPopover`）
+- ⛔ 简短纯文本悬停说明请使用 `@lec-space/ui/tooltip`（`Tooltip`）
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `open / defaultOpen / onOpenChange` | `boolean` | — | （Popover / Tip）受控或非受控显隐状态 |
+| `side / align / sideOffset` | `"top" \| "bottom" \| "left" \| "right" / "start" \| "center" \| "end" / number` | `sideOffset=8` | （PopoverContent / Tip）相对触发器的浮现方向与偏移 |
+| `title / description / icon` | `ReactNode` | — | （Tip）提示标题、一句话说明与左侧图标 |
+| `trigger / actionLabel / dismissLabel` | `ReactElement / string / string` | `dismissLabel="知道了"` | （Tip）传入 `trigger` 以锚定气泡展示，省略则以行内可折叠卡片展示 |
+| `storageKey` | `string` | — | （Tip）持久化键名，用户关闭后写入 `localStorage` 避免再次弹出 |
+
+---
+
+# 面包屑 Breadcrumb (`Breadcrumb`)
+
+> 对标 macOS Finder 路径栏的语义面包屑原语，零 WebGL、支持中段折叠省略与 RTL 分隔符镜像。
+
+- 子路径导入：`@lec-space/ui/breadcrumb`
+
+采用 `<nav>` + `<ol>` + `aria-current="page"` 标准无障碍结构，支持长层级标题优雅截断、图标前缀与点击 `BreadcrumbEllipsis` 展开隐藏路径。
+
+```tsx
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator, BreadcrumbEllipsis } from "@lec-space/ui/breadcrumb";
+```
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `label` | `string` | `"面包屑导航"` | （Breadcrumb）`aria-label` 导航区域无障碍名称 |
+| `href / onClick / icon / asButton` | `string / function / ReactNode / boolean` | — | （BreadcrumbLink）父级回跳链接或按钮回调与前导图标 |
+| `children` | `ReactNode` | — | （BreadcrumbPage / BreadcrumbSeparator）末级当前页标题或自定义分隔符号 |
+| `onClick / label` | `function / string` | `label="展开隐藏路径"` | （BreadcrumbEllipsis）中段折叠按钮点击事件与无障碍名称 |
+
+---
+
+# 树形大纲 Tree (`Tree / TreeItem`)
+
+> 基于 @ui-sdk/react/tree 的 macOS Finder / Xcode 风格目录大纲原语，单行精准高亮、零 WebGL。
+
+- 子路径导入：`@lec-space/ui/tree`
+
+支持多级嵌套分支与叶子节点、方向键（`↑↓←→` / `Home` / `End` / typeahead）游走、`Alt/Option` 一键展开子树与 `loadChildren` 异步懒加载。
+
+```tsx
+import { Tree, TreeItem, TreeGroup } from "@lec-space/ui/tree";
+```
+
+### 适用场景
+- ✅ 桌面级文件目录浏览器、文档大纲、组件层级树与嵌套资源导航
+
+### 避免场景
+- ⛔ 仅有 1 层平铺导航列表时直接使用 `GlassSidebar` 或普通列表即可
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `value / defaultValue / onValueChange` | `string \| null (单选) 或 string[] (多选)` | — | （Tree）受控或非受控选中节点值 |
+| `expanded / defaultExpanded / onExpandedChange` | `string[]` | — | （Tree）展开的分支节点键值数组 |
+| `mode / checkable / loadChildren` | `"single" \| "multiple" \| "none" / boolean / async fn` | `mode="single"` | 选择模式、复选框模式与异步懒加载子节点回调 |
+| `value / title / icon / meta / branch` | `string / ReactNode / ReactNode / ReactNode / boolean` | — | （TreeItem）节点标识、标题、图标、右侧辅助元信息与显式分支标记 |
+
+---
+
+# 可调分栏 SplitView (`SplitView / SplitPane / SplitHandle`)
+
+> 对标 macOS NSSplitView 的多栏可拖拽分屏容器，1px 发丝线 + 9px 隐形热区，零重渲染 60fps 流畅缩放。
+
+- 子路径导入：`@lec-space/ui/split-view`
+
+基于 `@ui-sdk/react/resizable` 构建，拖拽期间直接写入 `--resizable-panel-size` CSS 变量实现零 React 重渲染；支持水平/垂直三栏拓扑、键盘方向键微调、双击复位与布局持久化。
+
+```tsx
+import { SplitView, SplitPane, SplitHandle } from "@lec-space/ui/split-view";
+```
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `orientation / bordered` | `"horizontal" \| "vertical" / boolean` | `"horizontal" / false` | （SplitView）水平或垂直分栏方向与是否附带外框圆角 |
+| `layout / defaultLayout / onLayoutChange` | `number[]` | — | （SplitView）各面板初始/受控占比数组（总和 100） |
+| `minSize / maxSize / defaultSize / collapsible` | `number / number / number / boolean` | — | （SplitPane）单栏最小/最大尺寸约束与是否支持拖至阈值折叠 |
+| `disabled / aria-label` | `boolean / string` | `aria-label="调整分栏尺寸"` | （SplitHandle）禁用拖拽与无障碍手柄名称 |
+
+---
+
+# 选项卡 Tabs (`Tabs`)
+
+> 内容区零 WebGL 选项卡原语，提供发丝底线与凹槽胶囊双变体，内置 StrictMode 安全滑动指示条。
+
+- 子路径导入：`@lec-space/ui/plain-tabs`
+
+基于 `@ui-sdk/react/tabs` 构建，专为卡片内部、设置弹窗与详情页中部子视图切换设计；首帧零飞入闪跳，切换时指示条按 `--lg-ease-drawer` 顺滑滑行，支持水平与垂直方向。
+
+```tsx
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@lec-space/ui/plain-tabs";
+```
+
+### 适用场景
+- ✅ 卡片、弹窗或详情页内部 3~6 个关联内容面板的切换
+
+### 避免场景
+- ⛔ 顶部悬浮导航壳层请使用 `@lec-space/ui/tabs`（`GlassTabs`）
+- ⛔ 2~4 项紧凑态状态切换（不带独立面板）请使用 `@lec-space/ui/segmented-control`
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `value / defaultValue / onValueChange` | `string \| null` | — | （Tabs）受控或非受控当前激活选项卡键值 |
+| `orientation / activation` | `"horizontal" \| "vertical" / "automatic" \| "manual"` | `"horizontal" / "automatic"` | （Tabs）排列方向与方向键聚焦激活策略 |
+| `variant` | `"underline" \| "pill"` | `"underline"` | （TabsList）发丝底线滑条或凹槽胶囊滑块外观 |
+| `value / icon / mirrorIcon / disabled` | `string / ReactNode / boolean / boolean` | — | （TabsTrigger）唯一键值、前导图标、RTL 镜像与禁用态 |
 
 ---

@@ -442,6 +442,7 @@ function SearchIcon() {
       strokeWidth="1.75"
       strokeLinecap="round"
       strokeLinejoin="round"
+      aria-hidden="true"
     >
       <circle cx="7.2" cy="7.2" r="4.8" />
       <path d="m11 11 3 3" />

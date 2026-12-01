@@ -216,6 +216,7 @@ function ChevronDownIcon() {
       strokeWidth="1.75"
       strokeLinecap="round"
       strokeLinejoin="round"
+      aria-hidden="true"
     >
       <path d="M4 6l4 4 4-4" />
     </svg>

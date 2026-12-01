@@ -1,0 +1,319 @@
+@use "../../styles/mixins" as mixins;
+
+@layer lg.components {
+  /* ===== Apple HIG 轻浮层与情境引导 · Popover & Tip（零 WebGL） ===== */
+  .trigger {
+    @include mixins.focus-ring;
+    @include mixins.pressable;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-sizing: border-box;
+    height: 32px;
+    padding-inline: 12px;
+    border: 1px solid var(--lg-border-strong);
+    border-radius: var(--lg-radius-sm);
+    background: var(--lg-surface);
+    color: var(--lg-fg);
+    font-family: var(--lg-font-sans);
+    font-size: var(--lg-text-ui);
+    font-weight: 500;
+    line-height: 1.4;
+    cursor: pointer;
+    user-select: none;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled, [data-disabled]) {
+        background: var(--lg-muted);
+      }
+    }
+
+    &:disabled,
+    &[data-disabled] {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  }
+
+  /* 非阻断轻浮层：不加黑幕，保持上下文可见；外圆角 14px，内距 14px */
+  .content {
+    position: fixed;
+    z-index: 55;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-sizing: border-box;
+    width: min(var(--lg-popover-w, 296px), calc(100vw - 24px));
+    margin: 0;
+    padding: 14px;
+    border: 1px solid var(--lg-border-strong);
+    border-radius: 14px;
+    background: var(--lg-surface-elevated, var(--lg-surface));
+    box-shadow:
+      inset 0 1px 0 var(--lg-surface-highlight, transparent),
+      0 16px 38px rgb(0 0 0 / 0.14),
+      0 4px 12px rgb(0 0 0 / 0.08);
+    color: var(--lg-fg);
+    font-family: var(--lg-font-sans);
+    outline: none;
+    transform-origin: top center;
+    transition:
+      opacity 180ms var(--lg-ease-out),
+      translate 220ms var(--lg-ease-drawer),
+      scale 220ms var(--lg-ease-drawer);
+
+    &[data-side="top"] {
+      transform-origin: bottom center;
+    }
+
+    &[data-side="left"] {
+      transform-origin: center right;
+    }
+
+    &[data-side="right"] {
+      transform-origin: center left;
+    }
+
+    &[data-starting-style] {
+      opacity: 0;
+      scale: 0.96;
+      translate: 0 -5px;
+    }
+
+    &[data-side="top"][data-starting-style] {
+      translate: 0 5px;
+    }
+
+    &[data-side="left"][data-starting-style] {
+      translate: 5px 0;
+    }
+
+    &[data-side="right"][data-starting-style] {
+      translate: -5px 0;
+    }
+
+    &[data-ending-style] {
+      opacity: 0;
+      scale: 0.97;
+      translate: 0 -3px;
+      transition-duration: 145ms;
+      transition-timing-function: var(--lg-ease-out);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: opacity 110ms linear;
+      scale: none !important;
+      translate: none !important;
+    }
+  }
+
+  .header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--lg-space-2);
+  }
+
+  .title {
+    margin: 0;
+    color: var(--lg-fg);
+    font-size: var(--lg-text-body-sm);
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: start;
+  }
+
+  .description {
+    margin: 0;
+    color: var(--lg-fg-muted);
+    font-size: var(--lg-text-ui);
+    line-height: 1.5;
+    text-align: start;
+  }
+
+  .footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--lg-space-2);
+    padding-block-start: 2px;
+  }
+
+  .closeBtn {
+    @include mixins.focus-ring;
+    @include mixins.pressable;
+
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--lg-radius-xs);
+    background: transparent;
+    color: var(--lg-fg-muted);
+    cursor: pointer;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: var(--lg-well);
+        color: var(--lg-fg);
+      }
+    }
+  }
+
+  .arrow {
+    width: 10px;
+    height: 10px;
+    background: var(--lg-surface-elevated, var(--lg-surface));
+    border-inline-start: 1px solid var(--lg-border-strong);
+    border-block-start: 1px solid var(--lg-border-strong);
+    transform: rotate(45deg);
+    pointer-events: none;
+  }
+
+  /* ===== Apple TipKit 风格情境微提示（Onboarding & Offering Help） ===== */
+  .tipCard {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--lg-space-3);
+    box-sizing: border-box;
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid color-mix(in srgb, var(--lg-brand) 24%, var(--lg-border));
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--lg-brand) 5%, var(--lg-surface));
+    box-shadow: inset 0 1px 0 var(--lg-surface-highlight, transparent);
+    color: var(--lg-fg);
+    font-family: var(--lg-font-sans);
+  }
+
+  .tipPopover {
+    --lg-popover-w: 312px;
+
+    padding: 14px;
+    border-color: color-mix(in srgb, var(--lg-brand) 28%, var(--lg-border-strong));
+  }
+
+  .tipRow {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--lg-space-3);
+    min-width: 0;
+    width: 100%;
+  }
+
+  .tipIcon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: var(--lg-radius-sm);
+    background: color-mix(in srgb, var(--lg-brand) 14%, transparent);
+    color: var(--lg-brand);
+  }
+
+  .tipBody {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .tipActions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--lg-space-2);
+    margin-block-start: 6px;
+  }
+
+  .tipActionBtn {
+    @include mixins.focus-ring;
+    @include mixins.pressable;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 26px;
+    padding-inline: 10px;
+    border: 0;
+    border-radius: var(--lg-radius-xs);
+    background: var(--lg-brand);
+    color: var(--lg-brand-fg);
+    font-family: inherit;
+    font-size: var(--lg-text-caption);
+    font-weight: 500;
+    cursor: pointer;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: color-mix(in srgb, var(--lg-brand) 88%, #000);
+      }
+    }
+  }
+
+  .tipDismissBtn {
+    @include mixins.focus-ring;
+    @include mixins.pressable;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 26px;
+    padding-inline: 10px;
+    border: 0;
+    border-radius: var(--lg-radius-xs);
+    background: var(--lg-well);
+    color: var(--lg-fg);
+    font-family: inherit;
+    font-size: var(--lg-text-caption);
+    font-weight: 500;
+    cursor: pointer;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: color-mix(in srgb, var(--lg-fg) 12%, transparent);
+      }
+    }
+  }
+
+  /* 行内 Tip 卡片进出折叠（CSS Grid 1fr ↔ 0fr，入场轻柔浮现） */
+  .tipCollapse {
+    display: grid;
+    grid-template-rows: 1fr;
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      grid-template-rows 200ms var(--lg-ease-drawer),
+      opacity 160ms var(--lg-ease-out),
+      translate 180ms var(--lg-ease-drawer);
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 -4px;
+    }
+
+    &[data-closing] {
+      grid-template-rows: 0fr;
+      opacity: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: opacity 120ms linear;
+      translate: none !important;
+    }
+  }
+
+  .tipCollapseInner {
+    overflow: hidden;
+    min-height: 0;
+  }
+}

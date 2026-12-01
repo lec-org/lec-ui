@@ -56,11 +56,11 @@
 | 6 | **设置 Settings** | ① 按逻辑主题分区（`GroupBox` / 侧栏分节），高频开关置顶；② **桌面即时生效优先**：偏好切换通常立即生效并落盘（无需底部「保存」按钮），仅高成本批处理配置才提供显式「保存/还原」；③ 每项复杂开关配简短副标题说明影响；④ 外观/语言优先提供「跟随系统」 | `GroupBox` / `Switch` / `GlassSwitch` / `SegmentedControl` / `Radio` / `Select`（已覆盖） |
 | 7 | **撤销和重做 Undo and redo** | ① **能撤销就不弹窗**：删除/归档/批量修改等可逆动作直接执行，立即弹出带明确对象与「撤销」按钮的 `Toast`（如「已删除“设计稿” · 撤销」），真正不可逆高危操作才用 `Alert` 或 `GlassSlideToConfirm`；② 桌面支持 `⌘Z` 撤销与 `⇧⌘Z` 重做；③ 区分输入框文本撤销与业务对象撤销栈 | `Toast`（支持 action 按钮）/ `GlassSlideToConfirm` / `Alert`（已覆盖，撤销栈由上层状态管理承接） |
 | 8 | **拖放 Drag and drop** | ① 三阶段视觉契约：**提起态**（微抬/阴影/半透预览）→ **目标悬停态**（清晰高亮投放区或插入指示线，非法目标显式拒绝态）→ **落位态**（弹簧归位或回弹取消）；② 清晰区分「同容器移动」与「跨容器复制」；③ **无障碍铁律**：任何拖放必须具备键盘/菜单替代路径（如文件选择按钮、上移/下移菜单项） | `FileInput`（已有拖拽上传）；列表/卡片通用排序按需扩展 |
-| 9 | **文件管理 File management** | ① 自动保存优先，清晰显示保存/同步状态；② 上传/导出展示文件名、体积、格式限制提示、单文件进度与取消/重试；③ 删除文件走撤销/回收站或明确后果的二次确认；④ 空目录用 `Empty` 提供直接新建或拖入引导 | `FileInput` / `Progress` / `Empty` / `Alert`（已覆盖） |
+| 9 | **文件管理 File management** | ① 自动保存优先，清晰显示保存/同步状态；② 上传/导出展示文件名、体积、格式限制提示、单文件进度与取消/重试；③ 删除文件走撤销/回收站或明确后果的二次确认；④ 空目录用 `Empty` 提供直接新建或拖入引导 | `FileInput` / `Tree` / `Breadcrumb` / `Progress` / `Empty` / `Alert`（已覆盖） |
 | 10 | **管理通知 Managing notifications** | ① 按紧急度分级（静默红点 `Badge` → 自动收起 `Toast` → 需人工确认的持久 `Callout`）；② 同类高频通知做聚合或限频，避免弹窗轰炸；③ `Toast` 只承载简短消息与最多 1 个轻动作，**指针悬停时暂停自动计时**并支持手动关闭；④ 绝不在冷启动向用户索要系统通知权限 | `Toast` / `GlassToast` / `Badge` / `Callout`（已覆盖） |
-| 11 | **提供帮助 Offering help** | ① **界面自解释优于写说明书**；② 帮助按层级就地呈现：字段 `description`（常驻轻说明）→ 图标 `Tooltip`（简短释义 + 快捷键键帽）→ 按需点击的 `Popover` 帮助卡；③ `Tooltip` 不承载可交互按钮或长段落 | `Tooltip` / `Popover` / `Field` / `Callout`（已覆盖） |
-| 12 | **用户引导 Onboarding** | ① 让用户尽快进入真实工作区，**严禁冗长多页强制引导墙**；② 引导必须简短、可跳过、可交互，跳过后不再反复强弹；③ **优先采用情境微提示（Contextual Tip，对标 Apple TipKit）**，首次触达功能时轻柔提示一次；④ 登录与系统权限延后到使用相关功能时按需触发 | `Popover` / `Empty` / `Callout`（可复用）；**可选补齐：轻量情境提示卡 `Tip` / `Disclosure`** |
-| 13 | **多任务处理 Multitasking** | ① 窗口缩放弹性适配（半屏/窄分屏/宽屏无横向溢出与重叠）；② `Sidebar` / `Content` / `Inspector` 独立滚动，窄屏自动折叠或转为 `Drawer`；③ 切换标签或面板时保留用户滚动位置与未提交草稿；④ 导航链接尊重 `⌘+Click` / 中键新标签打开 | `GlassSidebar` / `GlassToolbar` / `Drawer` / `GlassTabs`（已覆盖） |
+| 11 | **提供帮助 Offering help** | ① **界面自解释优于写说明书**；② 帮助按层级就地呈现：字段 `description`（常驻轻说明）→ 图标 `Tooltip`（简短释义 + 快捷键键帽）→ 按需点击的 `Popover` 帮助卡；③ `Tooltip` 不承载可交互按钮或长段落 | `Tooltip` / `Popover` / `Tip` / `Field` / `Callout`（已覆盖） |
+| 12 | **用户引导 Onboarding** | ① 让用户尽快进入真实工作区，**严禁冗长多页强制引导墙**；② 引导必须简短、可跳过、可交互，跳过后不再反复强弹；③ **优先采用情境微提示（Contextual Tip，对标 Apple TipKit）**，首次触达功能时轻柔提示一次；④ 登录与系统权限延后到使用相关功能时按需触发 | `Tip` / `Popover` / `Empty` / `Callout`（已覆盖） |
+| 13 | **多任务处理 Multitasking** | ① 窗口缩放弹性适配（半屏/窄分屏/宽屏无横向溢出与重叠）；② `Sidebar` / `Content` / `Inspector` 独立滚动，窄屏自动折叠或转为 `Drawer`；③ 切换标签或面板时保留用户滚动位置与未提交草稿；④ 导航链接尊重 `⌘+Click` / 中键新标签打开 | `SplitView` / `GlassSidebar` / `GlassToolbar` / `Drawer` / `Tabs` / `GlassTabs`（已覆盖） |
 | 14 | **协作和共享 Collaboration and sharing** | ① 共享入口清晰明了，权限档位（仅查看/可编辑/公开链接）直白无歧义，复制链接给即时轻反馈；② 协作者用 `Avatar` + `Mention` / `GlassMention` 明确区分「自己（实心主色）」与「他人（柔淡底色）」；③ 在线与编辑状态克制呈现，不遮挡核心内容 | `Avatar` / `Mention` / `GlassMention` / `Popover`（已覆盖） |
 
 ### B 类 · 场景化 Web 桌面模式（8 项 · 业务页面落地准绳）

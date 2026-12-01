@@ -24,7 +24,7 @@ export const SPEC_PAGES: DocPage[] = [
           [
             "**目标感 Purpose**",
             "明确不做什么比做什么更重要",
-            "本库仅沉淀纯净原子与表单方案（21 组液态玻璃 + 38 组基础原子 + `@lec-space/ui/form`），严禁混入业务组件",
+            "本库仅沉淀纯净原子与表单方案（21 组液态玻璃 + 43 组基础原子 + `@lec-space/ui/form`），严禁混入业务组件",
           ],
           [
             "**能动性 Agency**",
@@ -234,7 +234,7 @@ export const SPEC_PAGES: DocPage[] = [
           [
             "**文件管理 File management**",
             "自动保存优先，展示同步状态；上传展示文件名/体积/校验/单文件进度与取消；删除提供撤销或二次确认；空目录给新建/拖入引导",
-            "`FileInput` / `Progress` / `Empty` / `Alert`",
+            "`FileInput` / `Tree` / `Breadcrumb` / `Progress` / `Empty` / `Alert`",
           ],
           [
             "**管理通知 Notifications**",
@@ -249,12 +249,12 @@ export const SPEC_PAGES: DocPage[] = [
           [
             "**用户引导 Onboarding**",
             "尽快进入真实产品价值，**严禁强制多页引导墙**；引导简短可跳过且不再强弹；优先采用情境微提示（对标 TipKit）",
-            "`Popover` / `Empty` / `Callout`（规划轻量化 `Tip`）",
+            "`Tip` / `Popover` / `Empty` / `Callout`",
           ],
           [
             "**多任务处理 Multitasking**",
             "半屏/窄屏无横向溢出；侧栏/正文/检查器独立滚动、窄屏自动转 `Drawer`；切视图保留滚动与草稿；尊重 `⌘+Click` 新标签打开",
-            "`GlassSidebar` / `GlassToolbar` / `Drawer` / `GlassTabs`",
+            "`SplitView` / `GlassSidebar` / `GlassToolbar` / `Drawer` / `Tabs` / `GlassTabs`",
           ],
           [
             "**协作和共享 Collaboration**",

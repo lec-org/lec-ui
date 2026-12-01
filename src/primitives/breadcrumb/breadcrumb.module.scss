@@ -1,0 +1,148 @@
+@use "../../styles/mixins" as mixins;
+
+@layer lg.components {
+  /* ===== Apple HIG 路径导航 · Breadcrumb（对标 macOS Finder 路径栏，零 WebGL） ===== */
+  .nav {
+    display: block;
+    min-width: 0;
+    color: var(--lg-fg-muted);
+    font-family: var(--lg-font-sans);
+    font-size: var(--lg-text-ui);
+    line-height: 1.4;
+  }
+
+  .list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .item {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+    opacity: 1;
+    transition: opacity 150ms var(--lg-ease-out);
+
+    @starting-style {
+      opacity: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  .link {
+    @include mixins.focus-ring;
+    @include mixins.pressable;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    box-sizing: border-box;
+    max-width: var(--lg-bc-max-w, 180px);
+    min-height: 24px;
+    padding-block: 2px;
+    padding-inline: 6px;
+    border: 0;
+    border-radius: var(--lg-radius-xs);
+    background: transparent;
+    color: var(--lg-fg-muted);
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: 450;
+    line-height: inherit;
+    text-decoration: none;
+    cursor: pointer;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: var(--lg-well);
+        color: var(--lg-fg);
+      }
+    }
+  }
+
+  .label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    color: var(--lg-fg-faint);
+  }
+
+  .page {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    box-sizing: border-box;
+    max-width: var(--lg-bc-max-w, 220px);
+    min-height: 24px;
+    padding-block: 2px;
+    padding-inline: 6px;
+    color: var(--lg-fg);
+    font-weight: 550;
+  }
+
+  .separator {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    color: var(--lg-fg-faint);
+    user-select: none;
+
+    :dir(rtl) & svg {
+      transform: scaleX(-1);
+    }
+  }
+
+  .ellipsis {
+    @include mixins.focus-ring;
+    @include mixins.pressable;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 24px;
+    padding-inline: 4px;
+    border: 0;
+    border-radius: var(--lg-radius-xs);
+    background: transparent;
+    color: var(--lg-fg-muted);
+    font-family: inherit;
+    font-size: inherit;
+    cursor: pointer;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: var(--lg-well);
+        color: var(--lg-fg);
+      }
+    }
+  }
+
+  .ellipsisStatic {
+    cursor: default;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: transparent;
+        color: var(--lg-fg-muted);
+      }
+    }
+  }
+}

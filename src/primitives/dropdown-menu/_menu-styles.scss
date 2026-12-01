@@ -272,5 +272,15 @@
         animation: none;
       }
     }
+
+    @media (prefers-contrast: more) {
+      .item[data-highlighted]:not([data-disabled]) {
+        box-shadow: inset 0 0 0 1px var(--lg-brand);
+      }
+
+      .item[data-destructive][data-highlighted]:not([data-disabled]) {
+        box-shadow: inset 0 0 0 1px var(--lg-danger);
+      }
+    }
   }
 }

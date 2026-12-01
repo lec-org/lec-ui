@@ -1,9 +1,14 @@
 import {
   Copy,
+  FileCode2,
   FileText,
+  Folder,
   FolderOpen,
   Globe,
+  HelpCircle,
+  Home,
   Info,
+  Layers,
   MoreHorizontal,
   Palette,
   Pencil,
@@ -40,6 +45,14 @@ import {
   AlertTrigger,
 } from "../../src/primitives/alert";
 import { Avatar } from "../../src/primitives/avatar";
+import {
+  Breadcrumb,
+  BreadcrumbEllipsis,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "../../src/primitives/breadcrumb";
 import { Button } from "../../src/primitives/button";
 import { Callout } from "../../src/primitives/callout";
 import {
@@ -166,7 +179,19 @@ import {
 import { RadioGroup, RadioItem } from "../../src/primitives/radio";
 import { SegmentedControl } from "../../src/primitives/segmented-control";
 import { Separator } from "../../src/primitives/separator";
+import {
+  Popover,
+  PopoverClose,
+  PopoverContent,
+  PopoverDescription,
+  PopoverFooter,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+  Tip,
+} from "../../src/primitives/popover";
 import { Skeleton, SkeletonGroup } from "../../src/primitives/skeleton";
+import { SplitHandle, SplitPane, SplitView } from "../../src/primitives/split-view";
 import { Statistic } from "../../src/primitives/statistic";
 import { Stepper } from "../../src/primitives/stepper";
 import {
@@ -178,6 +203,12 @@ import {
   TableHeader,
   TableRow,
 } from "../../src/primitives/table";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "../../src/primitives/tabs";
 import { Tag, TagGroup } from "../../src/primitives/tag";
 import { toast } from "../../src/primitives/toast";
 import {
@@ -186,6 +217,7 @@ import {
   TooltipShortcut,
   TooltipTrigger,
 } from "../../src/primitives/tooltip";
+import { Tree, TreeItem } from "../../src/primitives/tree";
 import { Code, Heading, Kbd, Text } from "../../src/primitives/typography";
 import type { DemoEntry } from "./glass-demos";
 import styles from "./demos.module.scss";
@@ -1491,6 +1523,270 @@ function PrimitiveCommandPaletteDemo() {
   );
 }
 
+function PrimitivePopoverTipDemo() {
+  const [showInlineTip, setShowInlineTip] = useState(true);
+  return (
+    <div className={styles.panel} style={{ maxWidth: 480 }}>
+      <div className={styles.row}>
+        <Popover>
+          <PopoverTrigger
+            render={
+              <Button variant="secondary">
+                <HelpCircle size={15} aria-hidden="true" />
+                查看快捷键帮助
+              </Button>
+            }
+          />
+          <PopoverContent align="start">
+            <PopoverHeader>
+              <PopoverTitle>桌面效率快捷键</PopoverTitle>
+              <PopoverClose />
+            </PopoverHeader>
+            <PopoverDescription>
+              按 <Kbd>⌘K</Kbd> 快速检索任意页面或命令；在卡片上点击右键或按 <Kbd>Shift+F10</Kbd> 呼出上下文菜单。
+            </PopoverDescription>
+            <PopoverFooter>
+              <PopoverClose render={<Button size="sm" variant="primary">知道了</Button>} />
+            </PopoverFooter>
+          </PopoverContent>
+        </Popover>
+
+        <Tip
+          trigger={
+            <Button variant="ghost">
+              <Sparkles size={15} aria-hidden="true" />
+              锚定引导气泡
+            </Button>
+          }
+          title="试试键盘直接操作"
+          description="所有列表与大纲均支持方向键游走，无须频繁切换鼠标。"
+          actionLabel="体验命令面板"
+          onAction={() => toast.info("可前往 CommandPalette 页面体验 Spotlight ⌘K")}
+        />
+      </div>
+
+      {showInlineTip ? (
+        <Tip
+          open={showInlineTip}
+          onOpenChange={setShowInlineTip}
+          title="情境微提示（对标 Apple TipKit）"
+          description="首次触达功能时轻柔出现一次，关闭时按 CSS Grid 平滑折叠退场；传入 storageKey 后会记住选择，绝不反复打扰。"
+          dismissLabel="知道了"
+        />
+      ) : (
+        <Button size="sm" variant="ghost" onClick={() => setShowInlineTip(true)}>
+          重新展示行内 Tip
+        </Button>
+      )}
+    </div>
+  );
+}
+
+function PrimitiveBreadcrumbDemo() {
+  const [collapsed, setCollapsed] = useState(true);
+  return (
+    <div className={styles.panel} style={{ maxWidth: 540 }}>
+      <Breadcrumb>
+        <BreadcrumbItem>
+          <BreadcrumbLink
+            icon={<Home size={13} />}
+            onClick={() => toast.info("返回「全部工作区」")}
+          >
+            工作区
+          </BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        {collapsed ? (
+          <>
+            <BreadcrumbItem>
+              <BreadcrumbEllipsis
+                label="展开中间路径"
+                onClick={() => setCollapsed(false)}
+              />
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+          </>
+        ) : (
+          <>
+            <BreadcrumbItem>
+              <BreadcrumbLink onClick={() => toast.info("进入「设计资产」")}>
+                设计资产
+              </BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbLink onClick={() => toast.info("进入「macOS 规范」")}>
+                macOS 规范
+              </BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+          </>
+        )}
+        <BreadcrumbItem>
+          <BreadcrumbLink
+            icon={<Folder size={13} />}
+            onClick={() => toast.info("进入「模式组件」")}
+          >
+            模式组件
+          </BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem>
+          <BreadcrumbPage>面包屑导航</BreadcrumbPage>
+        </BreadcrumbItem>
+      </Breadcrumb>
+
+      {!collapsed && (
+        <div className={styles.row}>
+          <Button size="sm" variant="ghost" onClick={() => setCollapsed(true)}>
+            折叠中段路径
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function PrimitiveTreeDemo() {
+  const [selected, setSelected] = useState<string | null>("command-palette");
+  return (
+    <div className={styles.panel} style={{ maxWidth: 420 }}>
+      <Card>
+        <CardContent>
+          <Tree
+            value={selected}
+            onValueChange={(next) => setSelected(next)}
+            defaultExpanded={["packages", "primitives"]}
+            aria-label="项目目录树"
+          >
+            <TreeItem
+              value="packages"
+              title="packages/ui"
+              icon={<Folder size={15} />}
+              meta="3 项"
+            >
+              <TreeItem
+                value="glass"
+                title="glass"
+                icon={<Layers size={15} />}
+                meta="21"
+              >
+                <TreeItem value="dock" title="glass-dock.tsx" icon={<FileCode2 size={15} />} />
+                <TreeItem value="toolbar" title="glass-toolbar.tsx" icon={<FileCode2 size={15} />} />
+              </TreeItem>
+              <TreeItem
+                value="primitives"
+                title="primitives"
+                icon={<Folder size={15} />}
+                meta="43"
+              >
+                <TreeItem value="command-palette" title="command-palette.tsx" icon={<FileCode2 size={15} />} />
+                <TreeItem value="context-menu" title="context-menu.tsx" icon={<FileCode2 size={15} />} />
+                <TreeItem value="tree" title="tree.tsx" icon={<FileCode2 size={15} />} />
+              </TreeItem>
+              <TreeItem value="agents" title="AGENTS.md" icon={<FileText size={15} />} />
+            </TreeItem>
+          </Tree>
+        </CardContent>
+      </Card>
+      <Text size="caption" tone="muted">
+        当前选中节点：{selected ?? "无"}（支持方向键 ↑↓←→ 与 Option+点击全部展开）
+      </Text>
+    </div>
+  );
+}
+
+function PrimitiveSplitViewDemo() {
+  return (
+    <div className={styles.panel} style={{ width: "100%", maxWidth: 620 }}>
+      <div style={{ height: 220, width: "100%" }}>
+        <SplitView bordered defaultLayout={[30, 44, 26]}>
+          <SplitPane minSize={18} maxSize={45}>
+            <div style={{ padding: 14, display: "flex", flexDirection: "column", gap: 6 }}>
+              <Text size="caption" tone="muted" weight="semibold">
+                侧栏大纲
+              </Text>
+              <Text size="ui">概览</Text>
+              <Text size="ui" tone="muted">
+                组件资产
+              </Text>
+              <Text size="ui" tone="muted">
+                发布记录
+              </Text>
+            </div>
+          </SplitPane>
+          <SplitHandle aria-label="调整侧栏与正文宽度" />
+          <SplitPane minSize={30}>
+            <div style={{ padding: 14, display: "flex", flexDirection: "column", gap: 8 }}>
+              <Text weight="semibold">中央正文画布</Text>
+              <Text size="sm" tone="muted">
+                左右拖动中间 1px 发丝分隔线（内置 9px 隐形热区），或聚焦手柄后用方向键精准微调，双击复位。
+              </Text>
+            </div>
+          </SplitPane>
+          <SplitHandle aria-label="调整正文与检查器宽度" />
+          <SplitPane minSize={18} maxSize={40}>
+            <div style={{ padding: 14, display: "flex", flexDirection: "column", gap: 6 }}>
+              <Text size="caption" tone="muted" weight="semibold">
+                Inspector 检查器
+              </Text>
+              <Text size="caption" tone="muted">
+                宽屏三栏独立滚动，零重渲染 60fps 流畅缩放。
+              </Text>
+            </div>
+          </SplitPane>
+        </SplitView>
+      </div>
+    </div>
+  );
+}
+
+function PrimitiveTabsDemo() {
+  return (
+    <div className={styles.panel} style={{ maxWidth: 520, gap: 20 }}>
+      <Tabs defaultValue="general">
+        <TabsList variant="underline">
+          <TabsTrigger value="general" icon={<Settings size={14} />}>
+            通用设置
+          </TabsTrigger>
+          <TabsTrigger value="appearance" icon={<Palette size={14} />}>
+            外观主题
+          </TabsTrigger>
+          <TabsTrigger value="shortcuts" icon={<Zap size={14} />}>
+            快捷键
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent value="general">
+          卡片与弹窗内部推荐使用 <code>underline</code> 发丝底线风格，切换时品牌指示条顺滑跟手。
+        </TabsContent>
+        <TabsContent value="appearance">
+          自动同步系统深浅色与 Display P3 广色域，所有指示条遵循 StrictMode 安全首帧定位。
+        </TabsContent>
+        <TabsContent value="shortcuts">
+          支持键盘方向键 <Kbd>←</Kbd> / <Kbd>→</Kbd>、<Kbd>Home</Kbd> 与 <Kbd>End</Kbd> 快速切换。
+        </TabsContent>
+      </Tabs>
+
+      <Tabs defaultValue="preview">
+        <TabsList variant="pill">
+          <TabsTrigger value="preview">实时预览</TabsTrigger>
+          <TabsTrigger value="tokens">设计 Token</TabsTrigger>
+          <TabsTrigger value="a11y">无障碍</TabsTrigger>
+        </TabsList>
+        <TabsContent value="preview">
+          <code>pill</code> 风格采用柔和凹槽 + 抬升滑块，外 10px / 内 7px 同心圆角。
+        </TabsContent>
+        <TabsContent value="tokens">
+          全部消费 <code>--lg-*</code> 语义变量，零硬编码色值。
+        </TabsContent>
+        <TabsContent value="a11y">
+          减弱动效模式下指示条自动降级为柔和透明度渐隐。
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}
+
 export const PRIMITIVE_DEMOS: Record<string, DemoEntry> = {
   "primitive-input-basic": {
     Component: PrimitiveInputBasicDemo,
@@ -2184,6 +2480,128 @@ export function Example() {
       <CommandEmpty />
       <CommandFooter />
     </CommandPalette>
+  );
+}`,
+  },
+  "primitive-popover": {
+    Component: PrimitivePopoverTipDemo,
+    source: `import { Button } from "@lec-space/ui/plain-button";
+import {
+  Popover,
+  PopoverClose,
+  PopoverContent,
+  PopoverDescription,
+  PopoverFooter,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+  Tip,
+} from "@lec-space/ui/plain-popover";
+
+export function Example() {
+  return (
+    <>
+      <Popover>
+        <PopoverTrigger render={<Button variant="secondary">查看帮助</Button>} />
+        <PopoverContent align="start">
+          <PopoverHeader>
+            <PopoverTitle>桌面快捷键</PopoverTitle>
+            <PopoverClose />
+          </PopoverHeader>
+          <PopoverDescription>按 ⌘K 快速搜索任意命令与页面。</PopoverDescription>
+          <PopoverFooter>
+            <PopoverClose render={<Button size="sm" variant="primary">知道了</Button>} />
+          </PopoverFooter>
+        </PopoverContent>
+      </Popover>
+
+      <Tip
+        storageKey="tip-cmd-palette"
+        title="情境微提示"
+        description="用户关闭后会记住状态，不再重复打扰。"
+      />
+    </>
+  );
+}`,
+  },
+  "primitive-breadcrumb": {
+    Component: PrimitiveBreadcrumbDemo,
+    source: `import {
+  Breadcrumb,
+  BreadcrumbEllipsis,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@lec-space/ui/breadcrumb";
+
+export function Example() {
+  return (
+    <Breadcrumb>
+      <BreadcrumbItem><BreadcrumbLink onClick={() => {}}>工作区</BreadcrumbLink></BreadcrumbItem>
+      <BreadcrumbSeparator />
+      <BreadcrumbItem><BreadcrumbEllipsis onClick={() => {}} /></BreadcrumbItem>
+      <BreadcrumbSeparator />
+      <BreadcrumbItem><BreadcrumbLink onClick={() => {}}>模式组件</BreadcrumbLink></BreadcrumbItem>
+      <BreadcrumbSeparator />
+      <BreadcrumbItem><BreadcrumbPage>面包屑导航</BreadcrumbPage></BreadcrumbItem>
+    </Breadcrumb>
+  );
+}`,
+  },
+  "primitive-tree": {
+    Component: PrimitiveTreeDemo,
+    source: `import { useState } from "react";
+import { Tree, TreeItem } from "@lec-space/ui/tree";
+
+export function Example() {
+  const [selected, setSelected] = useState<string | null>("command-palette");
+  return (
+    <Tree value={selected} onValueChange={setSelected} defaultExpanded={["packages", "primitives"]}>
+      <TreeItem value="packages" title="packages/ui">
+        <TreeItem value="primitives" title="primitives">
+          <TreeItem value="command-palette" title="command-palette.tsx" />
+          <TreeItem value="tree" title="tree.tsx" />
+        </TreeItem>
+      </TreeItem>
+    </Tree>
+  );
+}`,
+  },
+  "primitive-split-view": {
+    Component: PrimitiveSplitViewDemo,
+    source: `import { SplitHandle, SplitPane, SplitView } from "@lec-space/ui/split-view";
+
+export function Example() {
+  return (
+    <div style={{ height: 240 }}>
+      <SplitView bordered defaultLayout={[28, 46, 26]}>
+        <SplitPane minSize={18}>侧栏大纲</SplitPane>
+        <SplitHandle />
+        <SplitPane minSize={30}>中央正文</SplitPane>
+        <SplitHandle />
+        <SplitPane minSize={18}>Inspector 检查器</SplitPane>
+      </SplitView>
+    </div>
+  );
+}`,
+  },
+  "primitive-tabs": {
+    Component: PrimitiveTabsDemo,
+    source: `import { Tabs, TabsContent, TabsList, TabsTrigger } from "@lec-space/ui/plain-tabs";
+
+export function Example() {
+  return (
+    <Tabs defaultValue="general">
+      <TabsList variant="underline">
+        <TabsTrigger value="general">通用设置</TabsTrigger>
+        <TabsTrigger value="appearance">外观主题</TabsTrigger>
+        <TabsTrigger value="shortcuts">快捷键</TabsTrigger>
+      </TabsList>
+      <TabsContent value="general">通用设置内容</TabsContent>
+      <TabsContent value="appearance">外观主题内容</TabsContent>
+      <TabsContent value="shortcuts">快捷键内容</TabsContent>
+    </Tabs>
   );
 }`,
   },

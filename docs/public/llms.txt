@@ -9,7 +9,7 @@
 
 ## 开始使用（架构、HIG 规范与接入）
 
-- [介绍与组件总览](/docs/introduction): LEC 平台统一 UI 组件库：21 组单共享 WebGL2 液态玻璃原子 + 38 组零 WebGL 内容区原语 + @lec-space/ui/form 表单方案。
+- [介绍与组件总览](/docs/introduction): LEC 平台统一 UI 组件库：21 组单共享 WebGL2 液态玻璃原子 + 43 组零 WebGL 内容区原语 + @lec-space/ui/form 表单方案。
 - [安装与按需导入](/docs/installation): 一条命令安装，一次引入全局 Token，支持按层级汇总或单组件子路径精确按需加载。
 - [设计原则与 AI 指南](/docs/design-principles): 克制使用玻璃、严守性能红线，并同步生成 llms.txt 供 AI 编程工具准确调用。
 - [视觉与基础规范（HIG Foundations）](/docs/visual-spec): 对标 Apple HIG「基础 Foundations」（18 项）的材质分层、颜色、深色模式、排印、同心圆角、图标、图像、RTL、文案与隐私契约。
@@ -84,3 +84,8 @@
 - [下拉菜单 DropdownMenu](/docs/plain-dropdown-menu) [`@lec-space/ui/plain-dropdown-menu`]: 内容区零 WebGL 下拉菜单，支持动作项、复选、单选、二级子菜单、快捷键回显与危险项语义分层。
 - [右键菜单 ContextMenu](/docs/context-menu) [`@lec-space/ui/context-menu`]: 在指针处按右键、长按或键盘 Shift+F10 唤出的桌面级上下文菜单，零 WebGL、支持子菜单与无障碍替代路径。
 - [命令面板 CommandPalette](/docs/command-palette) [`@lec-space/ui/command-palette`]: 对标 macOS Spotlight 的全局命令与搜索面板（⌘K），顶部锚定防过滤跳动、自动高亮命中字并支持内嵌模式。
+- [气泡浮层与情境提示 Popover / Tip](/docs/plain-popover) [`@lec-space/ui/plain-popover`]: 内容区零 WebGL 轻浮层与对标 Apple TipKit 的情境微提示卡，支持非阻断定位与 localStorage 记忆关闭。
+- [面包屑 Breadcrumb](/docs/breadcrumb) [`@lec-space/ui/breadcrumb`]: 对标 macOS Finder 路径栏的语义面包屑原语，零 WebGL、支持中段折叠省略与 RTL 分隔符镜像。
+- [树形大纲 Tree](/docs/tree) [`@lec-space/ui/tree`]: 基于 @ui-sdk/react/tree 的 macOS Finder / Xcode 风格目录大纲原语，单行精准高亮、零 WebGL。
+- [可调分栏 SplitView](/docs/split-view) [`@lec-space/ui/split-view`]: 对标 macOS NSSplitView 的多栏可拖拽分屏容器，1px 发丝线 + 9px 隐形热区，零重渲染 60fps 流畅缩放。
+- [选项卡 Tabs](/docs/plain-tabs) [`@lec-space/ui/plain-tabs`]: 内容区零 WebGL 选项卡原语，提供发丝底线与凹槽胶囊双变体，内置 StrictMode 安全滑动指示条。
