@@ -108,6 +108,11 @@ const PRIMITIVE_ENTRIES = [
   "carousel",
   "scroll-area",
   "undo",
+  "slider",
+  "toggle",
+  "gauge",
+  "color-picker",
+  "time-input",
 ] as const;
 
 export default defineConfig({

@@ -1,0 +1,231 @@
+@layer lg.components {
+  /* ===== Apple HIG 状态指示 · Gauge / ActivityRings（基于 @ui-sdk/react/meter，零 WebGL） ===== */
+  .tone_brand {
+    --lg-gauge-color: var(--lg-brand);
+  }
+
+  .tone_success {
+    --lg-gauge-color: var(--lg-success);
+  }
+
+  .tone_warning {
+    --lg-gauge-color: var(--lg-rating);
+  }
+
+  .tone_danger {
+    --lg-gauge-color: var(--lg-danger);
+  }
+
+  .linearRoot {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    color: var(--lg-fg);
+    font-family: var(--lg-font-sans);
+  }
+
+  .linearHeader {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--lg-space-2);
+  }
+
+  .label {
+    color: var(--lg-fg);
+    font-size: var(--lg-text-ui);
+    font-weight: 500;
+  }
+
+  .value {
+    color: var(--lg-fg-muted);
+    font-size: var(--lg-text-caption);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  .track {
+    position: relative;
+    width: 100%;
+    height: var(--lg-gauge-h, 7px);
+    overflow: hidden;
+    border-radius: var(--lg-radius-pill);
+    background: var(--lg-well);
+    box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.06);
+  }
+
+  .sm {
+    --lg-gauge-h: 5px;
+  }
+
+  .md {
+    --lg-gauge-h: 7px;
+  }
+
+  .lg {
+    --lg-gauge-h: 10px;
+  }
+
+  .indicator {
+    height: 100%;
+    border-radius: var(--lg-radius-pill);
+    background: var(--lg-gauge-color, var(--lg-brand));
+    transition:
+      width 280ms var(--lg-ease-drawer),
+      background-color 200ms var(--lg-ease-out);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: background-color 120ms linear;
+    }
+  }
+
+  .bounds {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--lg-fg-faint);
+    font-size: var(--lg-text-micro);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ===== 环形 / 开口弧仪表盘 ===== */
+  .radialRoot {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    color: var(--lg-fg);
+    font-family: var(--lg-font-sans);
+  }
+
+  .radialStage {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .radialSvg {
+    display: block;
+    overflow: visible;
+  }
+
+  .radialTrack {
+    stroke: var(--lg-well);
+  }
+
+  .ringTrackSoft {
+    stroke: color-mix(in srgb, var(--lg-gauge-color, var(--lg-brand)) 18%, transparent);
+  }
+
+  .radialFill {
+    stroke: var(--lg-gauge-color, var(--lg-brand));
+    transition:
+      stroke-dasharray 320ms var(--lg-ease-drawer),
+      stroke 200ms var(--lg-ease-out);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: stroke 120ms linear;
+    }
+  }
+
+  .radialCenter {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .radialValue {
+    color: var(--lg-fg);
+    font-size: var(--lg-text-body-sm);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.015em;
+    direction: ltr;
+    unicode-bidi: isolate;
+
+    .sm & {
+      font-size: var(--lg-text-caption);
+    }
+
+    .lg & {
+      font-size: var(--lg-text-lead);
+    }
+  }
+
+  .arcBounds {
+    position: absolute;
+    inset-inline: 8px;
+    bottom: 2px;
+    display: flex;
+    justify-content: space-between;
+    color: var(--lg-fg-faint);
+    font-size: var(--lg-text-micro);
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+
+  .radialLabel {
+    color: var(--lg-fg-muted);
+    font-size: var(--lg-text-caption);
+    font-weight: 500;
+  }
+
+  /* ===== ActivityRings 多环 ===== */
+  .ringsRoot {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--lg-space-4);
+    font-family: var(--lg-font-sans);
+  }
+
+  .ringsLegend {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .legendRow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--lg-text-caption);
+  }
+
+  .legendDot {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--lg-radius-pill);
+    background: var(--lg-gauge-color, var(--lg-brand));
+    flex-shrink: 0;
+  }
+
+  .legendLabel {
+    color: var(--lg-fg-muted);
+  }
+
+  .legendValue {
+    margin-inline-start: auto;
+    color: var(--lg-fg);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (prefers-contrast: more) {
+    .track {
+      outline: 1px solid var(--lg-border-strong);
+    }
+
+    .radialTrack {
+      stroke: var(--lg-border-strong);
+    }
+  }
+}

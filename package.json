@@ -86,6 +86,11 @@
     "./carousel": "./src/primitives/carousel/index.ts",
     "./scroll-area": "./src/primitives/scroll-area/index.ts",
     "./undo": "./src/primitives/undo/index.ts",
+    "./plain-slider": "./src/primitives/slider/index.ts",
+    "./toggle": "./src/primitives/toggle/index.ts",
+    "./gauge": "./src/primitives/gauge/index.ts",
+    "./color-picker": "./src/primitives/color-picker/index.ts",
+    "./time-input": "./src/primitives/time-input/index.ts",
     "./form": "./src/form/index.ts"
   },
   "publishConfig": {
@@ -385,6 +390,26 @@
       "./undo": {
         "types": "./dist/types/primitives/undo/index.d.ts",
         "import": "./dist/primitives/undo/index.js"
+      },
+      "./plain-slider": {
+        "types": "./dist/types/primitives/slider/index.d.ts",
+        "import": "./dist/primitives/slider/index.js"
+      },
+      "./toggle": {
+        "types": "./dist/types/primitives/toggle/index.d.ts",
+        "import": "./dist/primitives/toggle/index.js"
+      },
+      "./gauge": {
+        "types": "./dist/types/primitives/gauge/index.d.ts",
+        "import": "./dist/primitives/gauge/index.js"
+      },
+      "./color-picker": {
+        "types": "./dist/types/primitives/color-picker/index.d.ts",
+        "import": "./dist/primitives/color-picker/index.js"
+      },
+      "./time-input": {
+        "types": "./dist/types/primitives/time-input/index.d.ts",
+        "import": "./dist/primitives/time-input/index.js"
       },
       "./form": {
         "types": "./dist/types/form/index.d.ts",

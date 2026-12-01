@@ -9,7 +9,7 @@
 
 ## 开始使用（架构、HIG 规范与接入）
 
-- [介绍与组件总览](/docs/introduction): LEC 平台统一 UI 组件库：21 组单共享 WebGL2 液态玻璃原子 + 48 组零 WebGL 内容区原语 + @lec-space/ui/form 表单方案。
+- [介绍与组件总览](/docs/introduction): LEC 平台统一 UI 组件库：21 组单共享 WebGL2 液态玻璃原子 + 53 组零 WebGL 内容区原语 + @lec-space/ui/form 表单方案。
 - [安装与按需导入](/docs/installation): 一条命令安装，一次引入全局 Token，支持按层级汇总或单组件子路径精确按需加载。
 - [设计原则与 AI 指南](/docs/design-principles): 克制使用玻璃、严守性能红线，并同步生成 llms.txt 供 AI 编程工具准确调用。
 - [视觉与基础规范（HIG Foundations）](/docs/visual-spec): 对标 Apple HIG「基础 Foundations」（18 项）的材质分层、颜色、深色模式、排印、同心圆角、图标、图像、RTL、文案与隐私契约。
@@ -94,3 +94,8 @@
 - [轮播视图 Carousel](/docs/carousel) [`@lec-space/ui/carousel`]: 基于原生 CSS Scroll Snap 与 @ui-sdk/react/carousel 的惯性轮播原语，离屏切片自动 inert 保障无障碍。
 - [滚动容器 ScrollArea](/docs/scroll-area) [`@lec-space/ui/scroll-area`]: 仿 macOS 悬浮细滚动条容器，隐藏笨重原生滚动条而不牺牲惯性/键盘/页内查找，可选 Scroll Edge 羽化。
 - [撤销与重做 useUndo](/docs/undo) [`@lec-space/ui/undo`]: 贯彻 Apple HIG「能撤销就不弹窗」的轻量级状态撤销栈 Hook，内置 ⌘Z/⇧⌘Z 快捷键与 Toast 一键撤销。
+- [滑块 Slider](/docs/plain-slider) [`@lec-space/ui/plain-slider`]: 内容区零 WebGL 滑块原语，原生支持单值与双滑块区间（Range）、水平/垂直方向与刻度标记。
+- [开关按钮 Toggle](/docs/toggle) [`@lec-space/ui/toggle`]: 对标 Apple HIG Toggles（按钮态）的无玻璃开关与工具条按钮组，以 aria-pressed 表达持续按下态。
+- [仪表盘 Gauge](/docs/gauge) [`@lec-space/ui/gauge`]: 对标 Apple HIG Gauges 与 Activity Rings 的量表状态原语，严格区别于 Progress 任务进度。
+- [颜色选择器 ColorPicker / ColorWell](/docs/color-picker) [`@lec-space/ui/color-picker`]: 对标 Apple HIG Color Wells 的零 WebGL 取色原语，提供紧凑色块触发器与完整 2D 色盘/透明度/吸管/预设色板。
+- [时间输入 TimeInput](/docs/time-input) [`@lec-space/ui/time-input`]: 对标 macOS 系统时钟控件的分段键盘时间输入原语，零 WebGL、支持数字直输自动跳段与 12h/24h 制。
