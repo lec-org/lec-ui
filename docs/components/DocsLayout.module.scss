@@ -152,17 +152,40 @@
 }
 
 .brandMark {
-  display: inline-grid;
-  place-items: center;
+  display: block;
   flex-shrink: 0;
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
-  background: linear-gradient(135deg, #2f89ff 0%, #16b877 100%);
-  color: #ffffff;
-  font-size: 12px;
-  font-weight: 700;
-  box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.45);
+}
+
+.brandMarkU {
+  fill: #145fb9;
+  transition: fill 180ms var(--lg-ease-out);
+}
+
+.brandMarkPill {
+  fill: #008675;
+  transition: fill 180ms var(--lg-ease-out);
+}
+
+:global([data-theme="dark"]) {
+  .brandMarkU {
+    fill: #73b5ff;
+  }
+
+  .brandMarkPill {
+    fill: #50dbbe;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme="light"])) {
+    .brandMarkU {
+      fill: #73b5ff;
+    }
+
+    .brandMarkPill {
+      fill: #50dbbe;
+    }
+  }
 }
 
 .mobileMenuBtn {

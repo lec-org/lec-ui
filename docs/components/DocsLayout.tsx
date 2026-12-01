@@ -40,6 +40,29 @@ import styles from "./DocsLayout.module.scss";
 
 const BASE_PREFIX = (import.meta.env.BASE_URL || "/").replace(/\/+$/, "");
 
+/** `@lec-space/ui` 官方矢量品牌图标（蓝色 U + 绿色悬浮控件，明暗主题自动切换配色） */
+function LecUiLogo({ size = 24 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 192 192"
+      fill="none"
+      className={styles.brandMark}
+      aria-hidden="true"
+    >
+      <path
+        className={styles.brandMarkU}
+        d="M22.5 54C22.5 47.7 26.1 42.3 31.95 40.05L57.9 30C63.6 27.75 69 31.8 69 37.65V102.75C69 120.6 79.65 132 96.75 132C113.85 132 124.5 120.6 124.5 102.75V84C124.5 77.4 129.9 72 136.5 72H159C165.6 72 171 77.4 171 84V102.75C171 144.6 141.6 174 96.75 174C51.9 174 22.5 144.6 22.5 102.75V54Z"
+      />
+      <path
+        className={styles.brandMarkPill}
+        d="M126 16.5H150C161.55 16.5 171 25.95 171 37.5C171 49.05 161.55 58.5 150 58.5H126C114.45 58.5 105 49.05 105 37.5C105 25.95 114.45 16.5 126 16.5Z"
+      />
+    </svg>
+  );
+}
+
 export type DocsLayoutProps = {
   /** 当前展示的文档页 */
   page: DocPage;
@@ -218,6 +241,7 @@ export function DocsLayout({
               <DrawerContent>
                 <DrawerHeader>
                   <div className={styles.drawerTitleRow}>
+                    <LecUiLogo size={22} />
                     <DrawerTitle>@lec-space/ui</DrawerTitle>
                     <Tag size="sm" tone="brand">
                       v2 Docs
@@ -242,9 +266,7 @@ export function DocsLayout({
                 handleSelectSlug("introduction");
               }}
             >
-              <span className={styles.brandMark} aria-hidden="true">
-                LG
-              </span>
+              <LecUiLogo size={24} />
               <span className={styles.brandText}>@lec-space/ui</span>
             </a>
             <span className={styles.brandBadge}>
