@@ -4,7 +4,8 @@
  * 设计原则：
  * 1. 所有视觉 Token 放在 @layer lg.base 中，宿主样式无需 !important 即可自然覆盖。
  * 2. 界面壳子保持克制的高对比中性灰，深色模式以 L0→L3 明度递增 + 亮发丝边构建空间深度。
- * 3. 字距与行高随字号反向联动；内置 Display P3 广色域渐进增强与无障碍三件套降级。
+ * 3. 字距与行高随字号反向联动；内置 Display P3 广色域渐进增强与无障碍三件套降级
+ *    （同时兼容显式 [data-theme="dark"] 与系统 prefers-color-scheme: dark）。
  */
 @layer components, lg.base, lg.components;
 
@@ -18,11 +19,13 @@
   --lg-surface-highlight: rgb(255 255 255 / 0.12);
 
   --lg-fg: #f4f4f6;
-  --lg-fg-muted: #9899a3;
-  --lg-fg-faint: #7d7e88;
+  --lg-fg-muted: #a0a1ab;
+  --lg-fg-faint: #8a8b96;
   --lg-border: rgb(255 255 255 / 0.09);
   --lg-border-strong: rgb(255 255 255 / 0.16);
 
+  /* 深色模式 sRGB 语义色（确保非 P3 屏同样定义完整） */
+  --lg-brand: #3b96ff;
   --lg-ring: #3b96ff;
   --lg-success: #4fd6a0;
   --lg-warning: #f2c27b;
@@ -46,6 +49,27 @@
     --lg-warning: color(display-p3 0.96 0.76 0.45);
     --lg-danger: color(display-p3 0.97 0.51 0.62);
   }
+}
+
+@mixin reduced-transparency-dark-tokens {
+  --lg-glass-fallback-bg: rgb(28 30 38 / 0.96);
+  --lg-glass-fallback-border: rgb(255 255 255 / 0.26);
+  --lg-glass-card-fallback-bg: rgb(24 26 32 / 0.97);
+  --lg-glass-card-fallback-border: rgb(255 255 255 / 0.26);
+}
+
+@mixin high-contrast-dark-tokens {
+  --lg-fg: #ffffff;
+  --lg-fg-muted: #c8c9d2;
+  --lg-fg-faint: #b2b3be;
+  --lg-border: rgb(255 255 255 / 0.28);
+  --lg-border-strong: rgb(255 255 255 / 0.46);
+  --lg-brand: #3b96ff;
+  --lg-ring: #6eb3ff;
+  --lg-ring-width: 2.5px;
+  --lg-success: #62e3ae;
+  --lg-warning: #f7cf92;
+  --lg-danger: #ff9db6;
 }
 
 @layer lg.base {
@@ -107,8 +131,8 @@
     --lg-surface-highlight: rgb(255 255 255 / 0.85);
 
     --lg-fg: #0b0b0c;
-    --lg-fg-muted: #66666e;
-    --lg-fg-faint: #6f6f76;
+    --lg-fg-muted: #5c5c64;
+    --lg-fg-faint: #6a6a73;
     --lg-border: rgb(0 0 0 / 0.08);
     --lg-border-strong: rgb(0 0 0 / 0.14);
 
@@ -165,30 +189,39 @@
     }
 
     :where([data-theme="dark"]) {
-      --lg-glass-fallback-bg: rgb(28 30 38 / 0.96);
-      --lg-glass-fallback-border: rgb(255 255 255 / 0.26);
-      --lg-glass-card-fallback-bg: rgb(24 26 32 / 0.97);
-      --lg-glass-card-fallback-border: rgb(255 255 255 / 0.26);
+      @include reduced-transparency-dark-tokens;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :where(:root:not([data-theme="light"])) {
+        @include reduced-transparency-dark-tokens;
+      }
     }
   }
 
-  /* 无障碍：增强对比度（prefers-contrast: more）→ 加深边界与加粗焦点环 */
+  /* 无障碍：增强对比度（prefers-contrast: more）→ 加深文字、品牌色与边界，加粗焦点环 */
   @media (prefers-contrast: more) {
     :where(:root, [data-theme="light"]) {
       --lg-fg-muted: #3f3f46;
       --lg-fg-faint: #4b4b54;
       --lg-border: rgb(0 0 0 / 0.24);
       --lg-border-strong: rgb(0 0 0 / 0.42);
+      --lg-brand: #0055c4;
+      --lg-ring: #004eb8;
       --lg-ring-width: 2.5px;
+      --lg-success: #005a36;
+      --lg-warning: #784000;
+      --lg-danger: #a31827;
     }
 
     :where([data-theme="dark"]) {
-      --lg-fg: #ffffff;
-      --lg-fg-muted: #c8c9d2;
-      --lg-fg-faint: #b2b3be;
-      --lg-border: rgb(255 255 255 / 0.28);
-      --lg-border-strong: rgb(255 255 255 / 0.46);
-      --lg-ring-width: 2.5px;
+      @include high-contrast-dark-tokens;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :where(:root:not([data-theme="light"])) {
+        @include high-contrast-dark-tokens;
+      }
     }
   }
 }

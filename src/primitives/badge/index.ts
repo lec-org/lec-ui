@@ -1,6 +1,7 @@
 export {
   Badge,
   isBadgeElement,
+  type BadgeOverlap,
   type BadgePlacement,
   type BadgeProps,
   type BadgeSize,

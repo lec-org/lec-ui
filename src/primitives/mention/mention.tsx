@@ -382,7 +382,7 @@ export interface MentionTriggerConfig {
   options: readonly MentionOption[];
   /** 该触发符下默认胶囊色调 */
   tone?: MentionTone;
-  /** 触发边界规则，默认 `anywhere`（中文无需前置空格即可在 `请@唐欣` 处直接唤出） */
+  /** 触发边界规则，默认 `anywhere`（中文无需前置空格即可在 `请@苏晚晴` 处直接唤出） */
   boundary?: TriggerBoundary;
 }
 

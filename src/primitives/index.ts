@@ -1,9 +1,10 @@
 /**
- * @lec-space/ui/primitives — 内容区无玻璃基础原语汇总入口（33 组 · 零 WebGL 依赖）。
+ * @lec-space/ui/primitives — 内容区无玻璃基础原语汇总入口（38 组 · 零 WebGL 依赖）。
  *
  * 严格遵循 Apple HIG（macOS 27）双层结构：内容画布、表单与设置面板使用本层组件，
  * 零 WebGL2 开销、零 Tailwind 依赖；也可按单组件子路径导入（如 `@lec-space/ui/segmented-control`）。
  */
+export * from "./accordion";
 export * from "./alert";
 export * from "./avatar";
 export * from "./badge";
@@ -12,9 +13,12 @@ export * from "./callout";
 export * from "./card";
 export * from "./checkbox";
 export * from "./combobox";
+export * from "./command-palette";
+export * from "./context-menu";
 export * from "./date-picker";
 export * from "./dialog";
 export * from "./drawer";
+export * from "./dropdown-menu";
 export * from "./empty";
 export * from "./field";
 export * from "./file-input";
@@ -29,6 +33,7 @@ export * from "./radio";
 export * from "./segmented-control";
 export * from "./select";
 export * from "./separator";
+export * from "./skeleton";
 export * from "./statistic";
 export * from "./stepper";
 export * from "./switch";

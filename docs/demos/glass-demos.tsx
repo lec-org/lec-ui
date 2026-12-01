@@ -739,39 +739,39 @@ function GlassToastBasicDemo() {
 
 const GLASS_COMBOBOX_OPTIONS = [
   {
-    value: "tangxin",
-    label: "唐欣",
-    description: "@tangxin.llec · 2026 级",
-    icon: <Avatar size="sm" fallback="唐" />,
+    value: "suwanqing",
+    label: "苏晚晴",
+    description: "@su.wanqing · 2026 级",
+    icon: <Avatar size="sm" fallback="苏" />,
   },
   {
-    value: "lizijia",
-    label: "李子佳",
-    description: "@lizijia.lzj123 · 2026 级",
-    icon: <Avatar size="sm" fallback="李" />,
+    value: "guqingyan",
+    label: "顾清晏",
+    description: "@gu.qy · 2026 级",
+    icon: <Avatar size="sm" fallback="顾" />,
   },
   {
-    value: "linjiazheng",
-    label: "林佳政",
-    description: "@linjiazheng.theo · 2025 级",
-    icon: <Avatar size="sm" fallback="林" />,
+    value: "chenmingyuan",
+    label: "陈明远",
+    description: "@chen.my · 2025 级",
+    icon: <Avatar size="sm" fallback="陈" />,
   },
   {
-    value: "wangshuo",
-    label: "王硕",
-    description: "@wangshuo.cddy · 工作室队长",
-    icon: <Avatar size="sm" fallback="王" />,
+    value: "zhouxubai",
+    label: "周叙白",
+    description: "@zhou.xb · 项目负责人",
+    icon: <Avatar size="sm" fallback="周" />,
   },
   {
-    value: "zhaoyikang",
-    label: "赵亦康",
-    description: "@zhaoyikang.patri · 2025 级",
-    icon: <Avatar size="sm" fallback="赵" />,
+    value: "xuzhiwei",
+    label: "许知微",
+    description: "@xu.zw · 2025 级",
+    icon: <Avatar size="sm" fallback="许" />,
   },
 ];
 
 function GlassComboboxBasicDemo() {
-  const [member, setMember] = useState<string | null>("tangxin");
+  const [member, setMember] = useState<string | null>("suwanqing");
   return (
     <GlassCombobox
       options={GLASS_COMBOBOX_OPTIONS}
@@ -784,10 +784,10 @@ function GlassComboboxBasicDemo() {
 }
 
 const GLASS_MENTION_MEMBERS: MentionOption[] = [
-  { id: "tangxin", name: "唐欣", self: true, description: "@tangxin.llec · 2026 级", roleLabel: "前端", keywords: ["tx", "tangxin"] },
-  { id: "lizijia", name: "李子佳", description: "@lizijia.lzj123 · 2026 级", roleLabel: "全栈", keywords: ["lzj", "lizijia"] },
-  { id: "linjiazheng", name: "林佳政", description: "@linjiazheng.theo · 2025 级", roleLabel: "工坊作者", keywords: ["ljz", "theo"] },
-  { id: "wangshuo", name: "王硕", description: "@wangshuo.cddy · 2025 级", roleLabel: "队长", keywords: ["ws", "cddy"] },
+  { id: "suwanqing", name: "苏晚晴", self: true, description: "@su.wanqing · 2026 级", roleLabel: "前端", keywords: ["swq", "suwanqing"] },
+  { id: "guqingyan", name: "顾清晏", description: "@gu.qy · 2026 级", roleLabel: "全栈", keywords: ["gqy", "guqingyan"] },
+  { id: "chenmingyuan", name: "陈明远", description: "@chen.my · 2025 级", roleLabel: "工坊作者", keywords: ["cmy", "chen"] },
+  { id: "zhouxubai", name: "周叙白", description: "@zhou.xb · 2025 级", roleLabel: "队长", keywords: ["zxb", "zhou"] },
 ];
 
 const GLASS_MENTION_APPS: MentionOption[] = [
@@ -797,11 +797,11 @@ const GLASS_MENTION_APPS: MentionOption[] = [
 ];
 
 const GLASS_MENTION_GROUP_ITEMS: MentionGroupItem[] = [
-  { id: "tangxin", name: "唐欣", self: true },
-  { id: "linjiazheng", name: "林佳政" },
-  { id: "wangshuo", name: "王硕" },
-  { id: "lizijia", name: "李子佳" },
-  { id: "zhaoyikang", name: "赵亦康" },
+  { id: "suwanqing", name: "苏晚晴", self: true },
+  { id: "chenmingyuan", name: "陈明远" },
+  { id: "zhouxubai", name: "周叙白" },
+  { id: "guqingyan", name: "顾清晏" },
+  { id: "xuzhiwei", name: "许知微" },
 ];
 
 function GlassMentionInputDemo() {
@@ -809,16 +809,16 @@ function GlassMentionInputDemo() {
   const [val, setVal] = useState<TokenInputValue>([
     {
       type: "mention",
-      value: "tangxin",
-      label: "唐欣",
-      data: { name: "唐欣", self: true, tone: "accent", prefix: "" },
+      value: "suwanqing",
+      label: "苏晚晴",
+      data: { name: "苏晚晴", self: true, tone: "accent", prefix: "" },
     },
     " ",
     {
       type: "mention",
-      value: "linjiazheng",
-      label: "林佳政",
-      data: { name: "林佳政", tone: "accent", prefix: "" },
+      value: "chenmingyuan",
+      label: "陈明远",
+      data: { name: "陈明远", tone: "accent", prefix: "" },
     },
     " 你好，键入 @ 提及成员或 # 引用应用：",
   ]);
@@ -874,13 +874,13 @@ function GlassMentionPillsDemo() {
     <div style={{ display: "flex", flexDirection: "column", gap: 14, alignItems: "flex-start" }}>
       <p style={{ margin: 0, fontSize: 15, lineHeight: 1.9, color: "var(--lg-fg)" }}>
         <GlassMention
-          name="唐欣"
+          name="苏晚晴"
           self
           onClick={() => toast.info("点击了自己的液态提及胶囊")}
         />{" "}
         <GlassMention
-          name="林佳政"
-          onClick={() => toast.info("打开 林佳政 成员名片")}
+          name="陈明远"
+          onClick={() => toast.info("打开 陈明远 成员名片")}
         />{" "}
         你好，悬停或按住拖动胶囊感受同心液态物理。
       </p>
@@ -1353,13 +1353,13 @@ import { GlassCombobox } from "@lec-space/ui/glass-combobox";
 import { Avatar } from "@lec-space/ui/avatar";
 
 const MEMBERS = [
-  { value: "tangxin", label: "唐欣", description: "@tangxin.llec · 2026 级", icon: <Avatar size="sm" fallback="唐" /> },
-  { value: "lizijia", label: "李子佳", description: "@lizijia.lzj123 · 2026 级", icon: <Avatar size="sm" fallback="李" /> },
-  { value: "wangshuo", label: "王硕", description: "@wangshuo.cddy · 工作室队长", icon: <Avatar size="sm" fallback="王" /> },
+  { value: "suwanqing", label: "苏晚晴", description: "@su.wanqing · 2026 级", icon: <Avatar size="sm" fallback="苏" /> },
+  { value: "guqingyan", label: "顾清晏", description: "@gu.qy · 2026 级", icon: <Avatar size="sm" fallback="顾" /> },
+  { value: "zhouxubai", label: "周叙白", description: "@zhou.xb · 项目负责人", icon: <Avatar size="sm" fallback="周" /> },
 ];
 
 export function Example() {
-  const [member, setMember] = useState<string | null>("tangxin");
+  const [member, setMember] = useState<string | null>("suwanqing");
   return (
     <GlassCombobox
       options={MEMBERS}
@@ -1377,8 +1377,8 @@ import { GlassMentionInput, toText } from "@lec-space/ui/glass-mention";
 import type { TokenInputValue } from "@lec-space/ui/mention";
 
 const MEMBERS = [
-  { id: "tangxin", name: "唐欣", description: "@tangxin.llec", roleLabel: "前端" },
-  { id: "linjiazheng", name: "林佳政", description: "@linjiazheng.theo", roleLabel: "作者" },
+  { id: "suwanqing", name: "苏晚晴", description: "@su.wanqing", roleLabel: "前端" },
+  { id: "chenmingyuan", name: "陈明远", description: "@chen.my", roleLabel: "作者" },
 ];
 
 export function Example() {
@@ -1400,15 +1400,15 @@ export function Example() {
 export function Example() {
   return (
     <>
-      <GlassMention name="林佳政" roleLabel="作者" onClick={() => {}} />
-      <GlassMention name="唐欣" material="tinted" tone="brand" onClick={() => {}} />
+      <GlassMention name="陈明远" roleLabel="作者" onClick={() => {}} />
+      <GlassMention name="苏晚晴" material="tinted" tone="brand" onClick={() => {}} />
       <GlassMentionGroup
         maxVisible={3}
         items={[
-          { id: "1", name: "林佳政", roleLabel: "作者" },
-          { id: "2", name: "唐欣", tone: "success" },
-          { id: "3", name: "王硕", tone: "warning" },
-          { id: "4", name: "李子佳" },
+          { id: "1", name: "陈明远", roleLabel: "作者" },
+          { id: "2", name: "苏晚晴", tone: "success" },
+          { id: "3", name: "周叙白", tone: "warning" },
+          { id: "4", name: "顾清晏" },
         ]}
       />
     </>
