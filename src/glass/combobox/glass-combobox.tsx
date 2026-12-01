@@ -1,6 +1,12 @@
 "use client";
 
 import {
+  CheckIcon,
+  ChevronDownIcon,
+  SearchIcon,
+  XIcon,
+} from "../../icons";
+import {
   Combobox,
   ComboboxClear,
   ComboboxContent,
@@ -105,50 +111,16 @@ export function GlassCombobox({
           className={cx(styles.control, styles[size])}
         >
           <GlassPopupAnchor popup={popup} />
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 20 20"
-            fill="none"
-            className={styles.searchIcon}
-          >
-            <circle
-              cx="9"
-              cy="9"
-              r="5.75"
-              stroke="currentColor"
-              strokeWidth="1.6"
-            />
-            <path
-              d="M13.5 13.5L17 17"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-            />
-          </svg>
+          <SearchIcon className={styles.searchIcon} strokeWidth={1.8} />
           <ComboboxInput placeholder={placeholder} className={styles.input} />
           <ComboboxClear aria-label="清空选择" className={styles.iconBtn}>
-            <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true">
-              <path
-                d="M3.25 3.25l6.5 6.5M9.75 3.25l-6.5 6.5"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-            </svg>
+            <XIcon size={13} strokeWidth={2} />
           </ComboboxClear>
           <ComboboxTrigger
             aria-label="展开选项"
             className={cx(styles.iconBtn, styles.trigger)}
           >
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-              <path
-                d="M3.5 5.25L7 8.75l3.5-3.5"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+            <ChevronDownIcon size={14} strokeWidth={2} />
           </ComboboxTrigger>
         </div>
       </div>
@@ -181,15 +153,7 @@ export function GlassCombobox({
                 )}
               </span>
               <ComboboxItemIndicator className={styles.indicator}>
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                  <path
-                    d="M3 7.2l2.6 2.6L11 4.4"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
+                <CheckIcon size={14} strokeWidth={2.2} />
               </ComboboxItemIndicator>
             </ComboboxItem>
           ))}

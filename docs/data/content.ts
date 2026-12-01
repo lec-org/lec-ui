@@ -10,7 +10,7 @@ const START_PAGES: DocPage[] = [
     group: "start",
     title: "介绍与组件总览",
     signature:
-      "LEC 平台统一 UI 组件库：21 组单共享 WebGL2 液态玻璃原子 + 53 组零 WebGL 内容区原语 + @lec-space/ui/form 表单方案。",
+      "LEC 平台统一 UI 组件库：21 组单共享 WebGL2 液态玻璃原子 + 57 组零 WebGL 内容区原语 + 31 组统一矢量图标集 + @lec-space/ui/form 表单方案。",
     description:
       "`@lec-space/ui` 是面向 macOS 27 / 桌面与 Web 应用的双层设计系统：内部清晰划分为 `@lec-space/ui/glass`（液态玻璃壳层与交互焦点）与 `@lec-space/ui/primitives`（克制清晰的内容区无玻璃原语），零 Tailwind、零 Three.js。",
     blocks: [
@@ -23,8 +23,8 @@ const START_PAGES: DocPage[] = [
         items: [
           "**双层入口架构**：支持按层聚合导入（`@lec-space/ui/glass` / `@lec-space/ui/primitives`）与单组件扁平子路径按需导入（如 `@lec-space/ui/dock`、`@lec-space/ui/segmented-control`）。",
           "**单共享原生 WebGL2 引擎**：21 组液态玻璃组件彻底去除 `three` 依赖，共享唯一 WebGL2 Context。",
-          "**行为内核（`@ui-sdk/react`）**：原生 Top Layer 浮层、焦点陷阱、方向键导航、屏幕阅读器 ARIA 与手势物理全由无头内核接管。",
-          "**样式隔离（`*.module.scss` + `@layer`）**：零 Tailwind v4 耦合，按子路径导入自动只加载当前组件 0.3~5.5 kB 的作用域 CSS。",
+          "**行为内核（@ui-sdk/react）**：原生 Top Layer 浮层、焦点陷阱、方向键导航、屏幕阅读器 ARIA 与手势物理全由无头内核接管。",
+          "**样式隔离（*.module.scss + @layer）**：零 Tailwind v4 耦合，按子路径导入自动只加载当前组件 0.3~5.5 kB 的作用域 CSS。",
           "**双层原子纪律**：业务复合组件（日程、导入向导、成员选择器等）严格剥离至上层业务包，本库保持纯粹可复用的原子契约。",
         ],
       },

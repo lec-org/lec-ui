@@ -2,7 +2,7 @@ import type { DocPage } from "./types";
 
 /**
  * 基于 Apple Human Interface Guidelines（macOS 基准 · 基础 Foundations + 模式 Patterns）
- * 沉淀的正式设计与交互规范章节。
+ * 与官方《Adopting Liquid Glass》指南沉淀的正式设计与交互规范章节。
  * 与全部组件文档共享单源数据，同步输出至文档站与 llms.txt / llms-full.txt。
  */
 export const SPEC_PAGES: DocPage[] = [
@@ -24,7 +24,7 @@ export const SPEC_PAGES: DocPage[] = [
           [
             "**目标感 Purpose**",
             "明确不做什么比做什么更重要",
-            "本库仅沉淀纯净原子与表单方案（21 组液态玻璃 + 53 组基础原子 + `@lec-space/ui/form`），严禁混入业务组件",
+            "本库仅沉淀纯净原子与表单方案（21 组液态玻璃 + 57 组基础原子 + `@lec-space/ui/form`），严禁混入业务组件",
           ],
           [
             "**能动性 Agency**",
@@ -54,7 +54,7 @@ export const SPEC_PAGES: DocPage[] = [
           [
             "**匠心 Craft**",
             "间距、同心圆角、字距与阻尼经得起逐帧审视",
-            "同心圆角公式、字号反向联动字距、静止 0% GPU 消耗、61 项导出与体积门禁",
+            "同心圆角公式、字号反向联动字距、静止 0% GPU 消耗、85 项导出与体积门禁",
           ],
           [
             "**愉悦感 Delight**",
@@ -93,7 +93,7 @@ export const SPEC_PAGES: DocPage[] = [
           [
             "**Clear 通透折射**",
             "`GlassCard(blur:2, tint:0.35)`、`GlassSlider(restFrost:0)`",
-            "悬浮在高饱和图片、彩色画布或视频之上的控制层",
+            "仅限悬浮在高饱和图片、视频或彩色画布之上的媒体控制层（底层偏亮时加约 `35%` 暗色压暗层）",
             "密集纯文字背景（可读性会崩塌）",
           ],
           [
@@ -168,10 +168,94 @@ export const SPEC_PAGES: DocPage[] = [
       {
         type: "list",
         items: [
-          "**编写（Writing）**：按钮使用动作导向动词（如「删除文件」「保存草稿」，禁用模糊「确定/是/否」）；错误文案讲清「原因 + 解决动作」不责怪用户、不裸露错误码；中文使用规范全角标点，英文 macOS 标题/按钮用 Title Case、说明句用 Sentence case，按钮末尾不加句号。",
+          "**编写（Writing）**：按钮使用动作导向动词（如「删除文件」「保存草稿」，禁用模糊「确定/是/否」）；列表/表格/表单的 **Section Header 统一使用 Title Case（告别旧版全大写）**；错误文案讲清「原因 + 解决动作」不责怪用户、不裸露错误码；中文使用规范全角标点，英文 macOS 标题/按钮用 Title Case、说明句用 Sentence case，按钮末尾不加句号。",
           "**品牌与包容性（Branding & Inclusion）**：品牌表达克制退后（内容优先，用 `--lg-brand` 与排印建立识别而非满屏 Logo）；默认文案与示例数据保持中立包容；按钮与导航禁止写死固定宽度以预留多语言文本膨胀（30%–100%）。",
           "**从右到左（RTL）**：优先使用 CSS 逻辑属性（`margin-inline` / `padding-inline` / `inset-inline` / `text-align: start`）；`dir=\"rtl\"` 下方向性箭头、进度条与滑块镜像翻转，时钟、对勾、播放键、数字、代码与品牌 Logo 保持不翻转。",
           "**隐私（Privacy）**：密码与令牌默认掩码、配置准确 `autocomplete`、**绝不预填密码**、禁止将敏感值写入 `data-*` 或控制台日志；系统权限仅在用户触发相关功能的上下文按需申请；录音/录屏/共享态保持常驻清晰指示。",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "liquid-glass-spec",
+    group: "start",
+    title: "液态玻璃采用规范（Adopting Liquid Glass）",
+    tag: "Liquid Glass",
+    signature:
+      "对标 Apple 官方《Adopting Liquid Glass》指南、HIG Materials 与 Custom Views 的变体选型、工具栏分组、背景延展、模态演进与合批形变规范。",
+    description:
+      "Liquid Glass 不是给每个盒子加模糊滤镜，而是一套悬浮于内容之上的功能层架构。本规范完整转译 Apple 官方 8 大实践维度，指导在 Web 桌面端克制、精准地采用液态玻璃。",
+    blocks: [
+      { type: "h", id: "lg-variants", text: "一、材质分层、双变体（Regular vs Clear）与去自定义背景" },
+      {
+        type: "note",
+        text: "核心铁律：严禁在内容层铺设 Liquid Glass（仅滑块/开关/复选框可在按压瞬间化为瞬态玻璃）；同时移除导航栏、工具栏、分栏、Sheet 与 Popover 上冗余的自定义实色或模糊背板，避免遮挡玻璃折射或破坏滚动边缘（Scroll Edge）效果。",
+      },
+      {
+        type: "table",
+        columns: ["变体", "光学与可读性机制", "适用场景", "压暗层与红线"],
+        rows: [
+          [
+            "**Regular（标准，默认）**",
+            "模糊底层并自动调节明度以保障前景文字与图标清晰，配合 Scroll Edge 强化对比",
+            "Toolbar、Sidebar、Popover、Alert、常规按钮与文字较多的浮层",
+            "默认首选；严禁两层玻璃直接堆叠",
+          ],
+          [
+            "**Clear（通透，媒体专用）**",
+            "极高通透度，最大化透出底层视觉丰富的媒体内容",
+            "**仅限照片、视频、高饱和彩色画布上方**的沉浸控制层",
+            "底层偏亮时须在玻璃后叠加约 **35% 暗色压暗层（dimming layer）**；严禁用于密集文字底板",
+          ],
+          [
+            "**Tinted（着色突出）**",
+            "在玻璃上叠加品牌/语义染色以传达主次强调（对标 `glassProminent`）",
+            "页面主 CTA、高优先级状态徽标",
+            "同屏高饱和 `tinted` 玻璃按钮 `<= 3`；需具备浅/深/增强对比完整变体",
+          ],
+        ],
+      },
+      { type: "h", id: "lg-controls-nav", text: "二、控件、导航与背景延展（Controls & Navigation）" },
+      {
+        type: "list",
+        items: [
+          "**交互唤醒与标准按钮**：滑块与开关旋钮在交互瞬间化为液态玻璃；按钮流畅形变为菜单与 Popover（`useGlassPopup`）；优先使用标准玻璃按钮样式，避免为单按钮硬编码滤镜。",
+          "**滚动边缘效果（Scroll Edge Effect）**：内容滚动至悬浮栏下方时，通过滚动边缘羽化柔化底层文字以保持前景控件可读（`GlassToolbar` 的 `scrollEdge`；悬浮胶囊态需左右 12% 线性渐隐羽化）。",
+          "**同心圆角与自适应导航**：控件与窗口保持同心曲率 `R_inner = max(4px, R_outer - Padding)`；支持 Tab Bar ⇄ Sidebar 视口自适应及 Split View（Sidebar + Content + Inspector）连续流式缩放。",
+          "**背景延展效果（Background Extension Effect）**：针对产品 Hero 图、相册或媒体页，将相邻边缘图像做镜像延展并柔和模糊铺于侧栏/检查器下方，无需真实把正文塞进侧栏底下即可实现端到端全出血视觉延伸。",
+          "**Tab Bar 随滚动自动微缩**：移动端/紧凑视口向下滚动内容时可自动收起 Tab Bar 退让内容，向上回滚时展开恢复。",
+        ],
+      },
+      { type: "h", id: "lg-menus-toolbars", text: "三、菜单与工具栏分组纪律（Menus & Toolbars）" },
+      {
+        type: "list",
+        items: [
+          "**同功能共享玻璃胶囊 + Fixed Spacer 分组**：将功能相近或作用于同一区域的操作放入同一共享玻璃胶囊（如「撤销 + 重做」一组，「批注 + 更多」一组），不同功能组之间用固定间隔（Fixed Spacer）分离成独立胶囊。",
+          "**同组严禁图文混排**：共享同一玻璃背景的工具栏项**绝不混排纯图标与纯文字按钮**；常用操作优先采用标准图标减噪。",
+          "**全量图标无障碍标签**：无论是否可见文字，每个工具栏图标必须声明 `aria-label`（桌面建议配 `Tooltip`）。",
+          "**隐藏整项不留空洞**：条件隐藏工具栏按钮时须隐藏整个工具栏项节点，绝不只隐藏内部内容而在玻璃条中留下空白占位。",
+          "**上下文菜单对齐滑动操作**：常用菜单项配标准图标加速扫视；上下文菜单顶部高频操作必须与该条目的滑动快捷操作（Swipe Actions）保持一致。",
+        ],
+      },
+      { type: "h", id: "lg-modals-layout-search", text: "四、窗口、模态、列表排印与搜索（Windows, Modals, Layout & Search）" },
+      {
+        type: "list",
+        items: [
+          "**连续流式缩放**：窗口与分栏支持任意宽高连续平滑缩放，配合安全区避免内容撞击窗口控制条与标题栏。",
+          "**Sheet 材质演进**：Sheet 采用更大圆角并审视边缘留白；**Half Sheet** 四周内缩（inset）透出底层上下文，展开至 **Full Height** 时过渡为更高不透明度的实感表面聚焦当前任务。",
+          "**Action Sheet 源锚定（Source Anchoring）**：优先锚定在触发它的源控件附近内联浮现且不完全阻断外部交互（宽屏/桌面用 `GlassMenu` / `Popover` / `DropdownMenu`；移动端窄屏保留底部双卡 `ActionSheet`）。",
+          "**列表宽松呼吸感 & Section Header 用 Title Case**：列表、表格与分组表单加大行高、内边距与分区圆角；**分组标题统一改用 Title Case 首字母大写，不再强制全大写（ALL CAPS）**。",
+          "**搜索位置与尾端独立胶囊**：桌面端置于工具栏右上角，移动端置于底部工具栏并避让软键盘；集成在 Tab Bar 中时作为独立语义搜索胶囊置于**尾端（Trailing End）**。",
+        ],
+      },
+      { type: "h", id: "lg-custom-perf", text: "五、自定义玻璃合批、双过渡模式与性能红线" },
+      {
+        type: "list",
+        items: [
+          "**统一容器合批渲染**：多个相邻液态玻璃必须纳入共享容器（对应 Apple `GlassEffectContainer` 与本库唯一共享 WebGL2 引擎 `src/engine/engine.ts`），既降低采样开销，又使相邻元素产生真实 SDF 融合（Blending / Union）。",
+          "**双过渡模式**：位于容器融合间距内的元素切换使用 **`matchedGeometry`**（几何匹配拉丝形变，如按钮展开为菜单）；远距出现/消失使用 **`materialize`**（伴随光学材质成形，而非单一透明度淡入）。",
+          "**形状与交互克制**：默认胶囊（Capsule），大面板用同心圆角矩形；仅可交互控件开启指针/触控按压流体响应，静态玻璃不乱响应按压。",
+          "**多配置验收与 0% 静止功耗**：严控同屏液态玻璃数量；默认 `live={false}` 静止自动停机与离屏休眠；每次改动须在 **浅色 / 深色 × 常规 / 降低透明度 / 减弱动效 / 增强对比度** 全组合下验证。",
         ],
       },
     ],

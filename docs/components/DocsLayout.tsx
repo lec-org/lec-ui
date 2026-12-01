@@ -217,7 +217,12 @@ export function DocsLayout({
               <DrawerBackdrop />
               <DrawerContent>
                 <DrawerHeader>
-                  <DrawerTitle>@lec-space/ui</DrawerTitle>
+                  <div className={styles.drawerTitleRow}>
+                    <DrawerTitle>@lec-space/ui</DrawerTitle>
+                    <Tag size="sm" tone="brand">
+                      v2 Docs
+                    </Tag>
+                  </div>
                 </DrawerHeader>
                 <div className={styles.mobileNavScroll}>
                   <SidebarNav
@@ -240,9 +245,11 @@ export function DocsLayout({
               <span className={styles.brandMark} aria-hidden="true">
                 LG
               </span>
-              <span>@lec-space/ui</span>
+              <span className={styles.brandText}>@lec-space/ui</span>
             </a>
-            <GlassBadge>v2 Docs</GlassBadge>
+            <span className={styles.brandBadge}>
+              <GlassBadge>v2 Docs</GlassBadge>
+            </span>
           </div>
 
           <div className={styles.headerRight}>
@@ -251,11 +258,14 @@ export function DocsLayout({
               variant="default"
               shape="pill"
               className={styles.searchTrigger}
+              aria-label="搜索组件与文档"
               onClick={() => setSearchOpen(true)}
             >
               <Search size={14} />
               <span className={styles.searchLabel}>搜索组件与文档…</span>
-              <Kbd>⌘K</Kbd>
+              <span className={styles.searchKbd}>
+                <Kbd>⌘K</Kbd>
+              </span>
             </Button>
 
             <Tooltip>
@@ -276,16 +286,29 @@ export function DocsLayout({
               </TooltipContent>
             </Tooltip>
 
-            <GlassTabs<"light" | "dark">
-              aria-label="切换文档站主题"
-              size="sm"
-              value={theme}
-              onValueChange={onThemeChange}
-              options={[
-                { value: "light", label: "浅色", icon: <Sun /> },
-                { value: "dark", label: "深色", icon: <Moon /> },
-              ]}
-            />
+            <Button
+              size="md"
+              variant="default"
+              shape="pill"
+              className={styles.mobileThemeBtn}
+              aria-label={theme === "dark" ? "切换为浅色模式" : "切换为深色模式"}
+              onClick={() => onThemeChange(theme === "dark" ? "light" : "dark")}
+            >
+              {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
+            </Button>
+
+            <div className={styles.desktopThemeTabs}>
+              <GlassTabs<"light" | "dark">
+                aria-label="切换文档站主题"
+                size="sm"
+                value={theme}
+                onValueChange={onThemeChange}
+                options={[
+                  { value: "light", label: "浅色", icon: <Sun /> },
+                  { value: "dark", label: "深色", icon: <Moon /> },
+                ]}
+              />
+            </div>
           </div>
         </div>
       </header>

@@ -1,5 +1,6 @@
 "use client";
 
+import { FileIcon, UploadIcon, XIcon } from "../../icons";
 import {
   FileInput as SdkFileInput,
   FileInputDropzone as SdkFileInputDropzone,
@@ -56,55 +57,15 @@ export interface FileInputProps {
 }
 
 function UploadCloudIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M12 15V5.5M12 5.5L8.25 9.25M12 5.5l3.75 3.75"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M4.75 15.25v2.25A2.25 2.25 0 0 0 7 19.75h10a2.25 2.25 0 0 0 2.25-2.25v-2.25"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
+  return <UploadIcon size={24} strokeWidth={1.7} />;
 }
 
 function FileDocIcon() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path
-        d="M4 2.25h5.2L12.75 5.8v7.95a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V3.25a1 1 0 0 1 1-1Z"
-        stroke="currentColor"
-        strokeWidth="1.3"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M9 2.25V6h3.75"
-        stroke="currentColor"
-        strokeWidth="1.3"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
+  return <FileIcon size={16} strokeWidth={1.7} />;
 }
 
 function RemoveIcon() {
-  return (
-    <svg viewBox="0 0 14 14" fill="none" aria-hidden="true">
-      <path
-        d="M4 4l6 6M10 4l-6 6"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
+  return <XIcon size={14} strokeWidth={2} />;
 }
 
 /**

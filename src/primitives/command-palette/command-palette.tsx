@@ -1,3 +1,4 @@
+import { SearchIcon as BaseSearchIcon } from "../../icons";
 import {
   Command as SdkCommand,
   CommandEmpty as SdkCommandEmpty,
@@ -432,20 +433,5 @@ export function CommandFooter({
 }
 
 function SearchIcon() {
-  return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <circle cx="7.2" cy="7.2" r="4.8" />
-      <path d="m11 11 3 3" />
-    </svg>
-  );
+  return <BaseSearchIcon size={16} strokeWidth={2} />;
 }

@@ -40,13 +40,19 @@
 
 .pre {
   margin: 0;
-  padding: 16px 18px;
+  padding: 12px 14px;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   font-family: var(--lg-font-mono);
-  font-size: 13px;
+  font-size: 12.5px;
   line-height: 1.65;
   color: var(--lg-fg);
   tab-size: 2;
+
+  @media (min-width: 640px) {
+    padding: 16px 18px;
+    font-size: 13px;
+  }
 }
 
 /* 轻量化语法高亮配色（浅色 / 深色双套高对比） */

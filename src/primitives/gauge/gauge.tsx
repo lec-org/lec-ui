@@ -199,6 +199,7 @@ export function Gauge({
           />
           <circle
             className={styles.radialFill}
+            data-empty={percent <= 0 ? "" : undefined}
             cx={dim / 2}
             cy={dim / 2}
             r={radius}
@@ -305,6 +306,7 @@ export function ActivityRings({
               />
               <circle
                 className={styles.radialFill}
+                data-empty={pct <= 0 ? "" : undefined}
                 cx={size / 2}
                 cy={size / 2}
                 r={radius}

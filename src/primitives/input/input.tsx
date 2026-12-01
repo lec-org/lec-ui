@@ -1,3 +1,4 @@
+import { XIcon } from "../../icons";
 import {
   Input as SdkInput,
   InputClear as SdkInputClear,
@@ -86,22 +87,7 @@ export function InputClear({
       aria-label={ariaLabel}
       className={mergeClassName(styles.clear, className)}
     >
-      {children ?? (
-        <svg
-          width="14"
-          height="14"
-          viewBox="0 0 14 14"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path
-            d="M4 4l6 6M10 4l-6 6"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-          />
-        </svg>
-      )}
+      {children ?? <XIcon size={14} strokeWidth={2} />}
     </SdkInputClear>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { XIcon } from "../../icons";
 import {
   TokenInput,
   TokenInputEditor,
@@ -278,14 +279,7 @@ export function GlassMention({
             handleRemove();
           }}
         >
-          <svg viewBox="0 0 12 12" fill="none" aria-hidden="true">
-            <path
-              d="M3 3l6 6M9 3L3 9"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-            />
-          </svg>
+          <XIcon size={12} strokeWidth={2.2} />
         </button>
       )}
     </span>
@@ -635,14 +629,7 @@ export function GlassMentionInput({
         </span>
         {removableTokens && (
           <TokenInputTokenRemove className={styles.inlineRemove}>
-            <svg viewBox="0 0 12 12" fill="none" aria-hidden="true">
-              <path
-                d="M3 3l6 6M9 3L3 9"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-            </svg>
+            <XIcon size={12} strokeWidth={2.2} />
           </TokenInputTokenRemove>
         )}
       </TokenInputToken>

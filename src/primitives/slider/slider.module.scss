@@ -147,6 +147,7 @@
       inset: -8px;
     }
 
+    &:focus-visible,
     &:has(:focus-visible) {
       border-color: var(--lg-ring);
       outline: var(--lg-ring-width, 2px) solid var(--lg-ring);

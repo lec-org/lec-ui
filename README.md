@@ -3,7 +3,8 @@
 LEC 平台统一 UI 组件库（对标 Apple HIG · macOS 27），采用清晰的双层原子架构：
 
 - **Liquid Glass 液态玻璃层（`@lec-space/ui/glass`）**：21 组基于**单共享原生 WebGL2 光学引擎**（零 `three` 依赖）的交互原子与桌面壳层，静止时自动停机 0% GPU 消耗。
-- **Primitives 内容区基础原语层（`@lec-space/ui/primitives`）**：53 组**零 WebGL 依赖**、基于 `@ui-sdk/react` 行为内核与 `*.module.scss` 的桌面级内容与表单原语。
+- **Primitives 内容区基础原语层（`@lec-space/ui/primitives`）**：57 组**零 WebGL 依赖**、基于 `@ui-sdk/react` 行为内核与 `*.module.scss` 的桌面级内容与表单原语。
+- **Icons 统一矢量图标层（`@lec-space/ui/icons`）**：31 组 SF Symbols 光学对齐 24×24 矢量图标（零外部依赖、支持按需 Tree-shaking）。
 - **Form 表单方案（`@lec-space/ui/form`）**：基于 `@tanstack/react-form` 隔离封装的受控表单、栅格布局与 17 组预绑定字段组件。
 - **样式与无障碍**：全量样式隔离于 `@layer components, lg.base, lg.components`，零 Tailwind 依赖；原生支持浅/深色模式、Display P3 广色域渐进增强，以及 `prefers-reduced-motion`、`prefers-reduced-transparency`、`prefers-contrast` 无障碍降级。
 

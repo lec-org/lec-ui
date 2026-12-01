@@ -1,3 +1,24 @@
+/* ===== 移动端原生级基础保障（消闪烁、防横溢、消 300ms 点击延迟、防 iOS 输入框自动放大） ===== */
+:global(html) {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
+}
+
+:global(button),
+:global(a),
+:global([role="button"]) {
+  touch-action: manipulation;
+}
+
+@media (pointer: coarse) {
+  :global(input),
+  :global(textarea),
+  :global(select) {
+    font-size: 16px;
+  }
+}
+
 .shell {
   min-height: 100dvh;
   background: var(--lg-bg);
@@ -10,12 +31,17 @@
   position: sticky;
   top: 0;
   z-index: 30;
-  height: 60px;
+  min-height: 56px;
+  padding-top: env(safe-area-inset-top, 0px);
   border-bottom: 1px solid transparent;
   background: var(--lg-bg);
   transition:
     background-color 180ms var(--lg-ease-out),
     border-color 180ms var(--lg-ease-out);
+
+  @media (min-width: 640px) {
+    min-height: 60px;
+  }
 
   &::after {
     content: "";
@@ -57,34 +83,78 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 8px;
+  box-sizing: border-box;
   max-width: 1380px;
-  height: 100%;
+  height: 56px;
   margin: 0 auto;
-  padding: 0 20px;
+  padding-inline: max(12px, env(safe-area-inset-left, 0px)) max(12px, env(safe-area-inset-right, 0px));
+
+  @media (min-width: 640px) {
+    gap: 16px;
+    height: 60px;
+    padding-inline: 20px;
+  }
 }
 
 .brandGroup {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
+  flex: 1 1 auto;
+
+  @media (min-width: 640px) {
+    gap: 10px;
+    flex: 0 1 auto;
+  }
 }
 
 .brandLink {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  min-width: 0;
   color: var(--lg-fg);
   text-decoration: none;
   font-weight: 650;
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   letter-spacing: -0.02em;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+
+  @media (min-width: 640px) {
+    gap: 10px;
+    font-size: 0.95rem;
+  }
+}
+
+.brandText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.brandBadge {
+  display: none;
+  flex-shrink: 0;
+
+  @media (min-width: 768px) {
+    display: inline-flex;
+  }
+}
+
+.drawerTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .brandMark {
   display: inline-grid;
   place-items: center;
+  flex-shrink: 0;
   width: 26px;
   height: 26px;
   border-radius: 8px;
@@ -96,8 +166,10 @@
 }
 
 .mobileMenuBtn {
-  width: 32px;
+  width: 34px;
+  height: 34px;
   padding: 0;
+  flex-shrink: 0;
 
   @media (min-width: 1024px) {
     display: none;
@@ -107,13 +179,24 @@
 .headerRight {
   display: flex;
   align-items: center;
-  gap: 10px;
+  flex-shrink: 0;
+  gap: 8px;
+
+  @media (min-width: 640px) {
+    gap: 10px;
+  }
 }
 
 .searchTrigger {
   color: var(--lg-fg-muted);
   padding: 0 9px 0 11px;
   gap: 7px;
+
+  @media (max-width: 639px) {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+  }
 }
 
 .searchLabel {
@@ -121,6 +204,33 @@
 
   @media (min-width: 640px) {
     display: inline;
+  }
+}
+
+.searchKbd {
+  display: none;
+
+  @media (min-width: 640px) {
+    display: inline-flex;
+  }
+}
+
+.mobileThemeBtn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  color: var(--lg-fg-muted);
+
+  @media (min-width: 640px) {
+    display: none;
+  }
+}
+
+.desktopThemeTabs {
+  display: none;
+
+  @media (min-width: 640px) {
+    display: inline-flex;
   }
 }
 
@@ -155,9 +265,14 @@
   display: flex;
   align-items: flex-start;
   gap: 36px;
+  box-sizing: border-box;
   max-width: 1380px;
   margin: 0 auto;
-  padding: 0 20px;
+  padding-inline: max(14px, env(safe-area-inset-left, 0px)) max(14px, env(safe-area-inset-right, 0px));
+
+  @media (min-width: 640px) {
+    padding-inline: 20px;
+  }
 }
 
 /* 左侧吸顶目录 */
@@ -208,16 +323,22 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 33px;
+  min-height: 33px;
   padding: 0 10px;
   border-radius: 9px;
   color: var(--lg-fg-muted);
   font-size: var(--lg-text-ui);
   text-decoration: none;
+  user-select: none;
+  -webkit-user-select: none;
   transition:
     background-color 140ms var(--lg-ease-out),
     color 140ms var(--lg-ease-out),
     scale 140ms var(--lg-ease-spring);
+
+  @media (pointer: coarse) {
+    min-height: 40px;
+  }
 
   @media (hover: hover) and (pointer: fine) {
     &:hover {
@@ -253,7 +374,11 @@
   flex: 1 1 auto;
   min-width: 0;
   max-width: 920px;
-  padding: 36px 0 96px;
+  padding: 20px 0 calc(64px + env(safe-area-inset-bottom, 0px));
+
+  @media (min-width: 640px) {
+    padding: 36px 0 96px;
+  }
 }
 
 /* 右侧吸顶页内目录 TOC */
@@ -314,8 +439,9 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  max-height: 320px;
+  max-height: min(320px, 48dvh);
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .searchItem {
@@ -368,6 +494,11 @@
 }
 
 .mobileNavScroll {
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
-  padding-right: 4px;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-inline-end: 4px;
+  padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
 }

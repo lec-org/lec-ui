@@ -1,4 +1,9 @@
 import {
+  CheckIcon as BaseCheckIcon,
+  ChevronRightIcon as BaseChevronRightIcon,
+  DotIcon,
+} from "../../icons";
+import {
   Menu as SdkMenu,
   MenuCheckboxItem as SdkMenuCheckboxItem,
   MenuContent as SdkMenuContent,
@@ -309,45 +314,13 @@ export function ContextMenuSubContent({
 }
 
 function CheckIcon() {
-  return (
-    <svg
-      width="12"
-      height="12"
-      viewBox="0 0 12 12"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M2.2 6.3 4.8 9 9.8 3.2" />
-    </svg>
-  );
+  return <BaseCheckIcon size={12} strokeWidth={2.5} />;
 }
 
 function RadioDotIcon() {
-  return (
-    <svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor" aria-hidden="true">
-      <circle cx="4" cy="4" r="3" />
-    </svg>
-  );
+  return <DotIcon size={8} />;
 }
 
 function ChevronRightIcon() {
-  return (
-    <svg
-      width="13"
-      height="13"
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M6 4l4 4-4 4" />
-    </svg>
-  );
+  return <BaseChevronRightIcon size={13} strokeWidth={2} />;
 }

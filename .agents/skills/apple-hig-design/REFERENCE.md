@@ -1,6 +1,6 @@
-# Apple HIG 设计与交互模式工程参考手册（@lec-space/ui）
+# Apple HIG 与 Adopting Liquid Glass 工程参考手册（@lec-space/ui）
 
-本文档系统沉淀本库对标 Apple 官方《人机界面指南》（Human Interface Guidelines · macOS 基准）**「基础 Foundations」（18 项）**与**「模式 Patterns」（25 项）**的完整设计红线、工程参数、组件映射、代码范式与避坑指南。
+本文档系统沉淀本库对标 Apple 官方《人机界面指南》（Human Interface Guidelines · macOS 基准）**「基础 Foundations」（18 项）**、**「模式 Patterns」（25 项）**与 **《Adopting Liquid Glass》采用指南（含 HIG Materials & Applying Liquid Glass to Custom Views）**的完整设计红线、工程参数、组件映射、代码范式与避坑指南。
 
 ---
 
@@ -26,7 +26,7 @@
 | 3 | **品牌 Branding** | 核心必选 | **克制融入、内容优先（Deferential Branding）**：通过 `--lg-brand` 语义强调色与排印气质传达品牌，严禁在工具栏/内容区堆砌 Logo 或大面积铺满品牌色 |
 | 4 | **颜色 Color** | 核心必选 | 全量语义 Token + Display P3 广色域增强；正文字 `>= 4.5:1`（AA），大字/非文本控件边界 `>= 3:1`，`prefers-contrast: more` 朝 `7:1` 增强；语义色含义全局唯一（蓝=主动作/聚焦、红=危险、绿=成功、琥珀=警告），不作无意义装饰 |
 | 5 | **深色模式 Dark Mode** | 核心必选 | L0→L3 明度递增（非死黑 `#000`）+ 顶边亮发丝线 `--lg-surface-highlight` + 提亮描边；**默认尊重系统外观**（支持 `prefers-color-scheme` 与显式 `data-theme` 同步）；透明玻璃混入 `@include mixins.glass-tone-ink`；暗色下避免刺眼纯白块与未降亮白底图 |
-| 6 | **图标 Icons** | 核心必选 | 矢量 SVG + `stroke="currentColor"`；阶梯 `14 / 16 / 18 / 20px`；线宽与相邻字重协调；选中态可用实心（fill）区分未选中线框（outline）；装饰图标 `aria-hidden="true"`，纯图标按钮必配 `aria-label`（建议带 `Tooltip`）；高歧义操作优先配文字标签 |
+| 6 | **图标 Icons** | 核心必选 | 统一收敛于 `src/icons/`（对外导出 `@lec-space/ui/icons`，31 组 24×24 零依赖图标），**严禁在各组件内重复手写常见内联 `<svg>`**；`stroke="currentColor"`，阶梯 `14 / 16 / 18 / 20px`，线宽与相邻字重协调；支持未选中线框 / 选中实心双态；装饰图标默认 `aria-hidden="true"`，纯图标按钮必配 `aria-label`（建议带 `Tooltip`）；高歧义操作优先配文字标签 |
 | 7 | **图像 Images** | 核心必选 | 提供 `@2x` 高分资源（WebP/AVIF），声明明确宽高或 `aspect-ratio` 杜绝 CLS；头像统一用 `Avatar` 防破图；**严禁将关键文本烤死在图片内**（不可缩放/本地化/VoiceOver 读取）；暗色模式审视白底图刺眼度 |
 | 8 | **沉浸式体验 Immersive experiences** | 桌面映射 | 原篇侧重 visionOS；桌面 Web 映射为**阅读/画布/媒体沉浸模式**：自动淡出外围工具栏与 chrome，指针移入边缘或按键即时唤出，支持 `Esc` 无障碍退出 |
 | 9 | **包容性 Inclusion** | 核心必选 | 中立、友善、无文化/性别偏见的默认文案与示例数据；**预留多语言文本膨胀空间（30%–100%）**，禁止给按钮/Tab 写死固定像素宽度；避免依赖特定文化手势或单一色义 |
@@ -128,7 +128,73 @@
 
 ---
 
-## 5. 动效曲线、流体物理与 WebGL2 引擎契约（全库统一唯一标尺）
+## 5. Apple《Adopting Liquid Glass》液态玻璃完整工程规范
+
+对标 Apple 官方文档 *Adopting Liquid Glass*、*HIG — Materials (Liquid Glass)* 与 *Applying Liquid Glass to custom views*，将液态玻璃从「视觉滤镜」升级为「分层架构、交互行为、排版布局与合批渲染」四位一体的完整工程标准：
+
+### 5.1 材质分层与双变体（Regular vs Clear）
+- **独立功能层铁律**：Liquid Glass 是悬浮于内容之上的**功能与导航层（Functional Layer）**，通过折射、反光与实时流动将视觉注意力交还给底层内容。**严禁在内容层使用 Liquid Glass**（内容层一律使用 `src/primitives/` 标准材质）；**唯一例外**是内容层内带瞬态交互（transient interactive）的微距控件（`GlassSlider` / `GlassSwitch` / `GlassCheckbox`），静止时保持克制，仅在用户按压/拖拽交互瞬间化为 Liquid Glass 折射透镜。
+- **严禁自定义背景干扰**：移除导航栏、工具栏、分栏、Sheet 与 Popover 上不必要的自定义实色背景或视觉特效视图，防止遮挡玻璃本身折射或破坏系统滚动边缘效果（Scroll Edge Effect）。
+- **双变体精确选型**：
+
+| 变体 | 光学行为与可读性机制 | 适用场景 | 压暗层与红线 |
+| --- | --- | --- | --- |
+| **`Regular`（标准，默认首选）** | 模糊底层并自动调节明度以维持前景文字与图标对比度；配合 Scroll Edge 进一步增强可读性 | 绝大多数系统与自定义组件：Toolbar、Sidebar、Popover、Alert、常规按钮与文字较多的浮层 | 本库默认档（如 `GlassCard` 默认 `blur:5, tint:0.7`）；严禁两层玻璃直接堆叠 |
+| **`Clear`（通透，谨慎使用）** | 高通透、最小化遮挡，让丰富的媒体底层透出成为视觉主角 | **仅限悬浮在照片、视频、高饱和彩色画布等视觉丰富媒体上方**的沉浸控制层 | 若底层媒体偏亮，**必须在玻璃后方叠加约 `35%` 不透明度的暗色压暗层（dimming layer）**；底层本身足够暗或已自带媒体暗罩则无需重复叠加；**绝不用于密集纯文字背景** |
+| **`Tinted`（着色突出）** | 在玻璃材质上施加品牌/语义染色以传达主次强调（对标 `glassProminent`） | 页面主 CTA、高优先级状态徽标 | 同屏高饱和 `tinted` 玻璃按钮 `<= 3`；颜色须具备浅色/深色/增强对比四态完整定义 |
+
+### 5.2 控件（Controls）与同心曲率
+- **交互唤醒与流畅形变**：滑块与开关旋钮在交互瞬间激活液态玻璃；按钮通过流畅形变（morph）展开为菜单与 Popover（本库由 `useGlassPopup` 承载）；控件几何圆润化以自然贴合窗口与屏幕转角，并支持更大尺寸档位（Extra-Large / `lg`）给标签与强调留足呼吸空间。
+- **标准按钮样式矩阵**：优先使用标准玻璃按钮（`clear` / `tinted` 对应 Apple `glass` / `glassProminent` / `clearGlass` / `prominentClearGlass`），而非对每个按钮各自硬编码自定义滤镜。
+- **防拥挤与禁堆叠**：保持标准间距指标（相邻按钮 `>= 8px`），严禁将液态玻璃控件相互重叠或叠放在另一层玻璃表面上。
+- **滚动边缘效果（Scroll Edge Effect）**：内容在悬浮工具栏/自定义操作栏下方滚动时，通过羽化/模糊滚动边缘（本库 `GlassToolbar` 的 `scrollEdge`）柔化底层文字与图标，确保前景控件始终清晰可读；悬浮胶囊态的 `scrollEdge` 须同步做左右 `12%` 线性羽化，不露硬切白条。
+- **同心圆角（Concentric Shapes）**：遵循 `R_inner = max(4px, R_outer - Padding)`，让窗口、Sheet、Popover 与内部控件形成连贯的同心曲率。
+
+### 5.3 导航、安全区与背景延展（Navigation & Background Extension）
+- **导航与内容清晰分层**：Tab Bar、Sidebar 与悬浮 Toolbar 处于最顶层液态玻璃层，与下方内容层在视觉和结构上明确分离。
+- **自适应拓扑与 Split View**：支持 Tab Bar 随视口/设备上下文自适应转为 Sidebar；宽屏桌面优先采用 **Split View（Sidebar + Content + 可选 Inspector）** 实现连续流式列宽重排。
+- **安全区与边缘渗透**：审视侧栏与检查器相邻内容的安全区，让底层内容恰当透出在玻璃侧栏边缘下方而非留出尴尬空白。
+- **背景延展效果（Background Extension Effect）**：针对产品详情页 Hero 图、相册或媒体页，无需把正文真实塞进侧栏底下，而是**将相邻边缘内容做镜像延展并施加柔和模糊铺于侧栏/检查器下方**，营造端到端（edge-to-edge）全出血视觉延伸，同时保证侧栏可读性。
+- **Tab Bar 随滚动自动收起**：在移动端/紧凑视口中，向下滚动内容时可自动将 Tab Bar 微缩退让（`onScrollDown`）以凸显内容，向上回滚时流畅展开恢复。
+
+### 5.4 菜单与工具栏（Menus and Toolbars）
+- **工具栏分组共享胶囊（Grouping & Fixed Spacer）**：
+  - 将功能相近或作用于同一区域的操作放入**同一共享玻璃胶囊**（例如「撤销 + 重做」一组，「批注 + 更多」一组）；不同功能组之间用**固定间距分隔器（Fixed Spacer）**拉开形成独立胶囊。
+  - **同组禁图文混排**：共享同一玻璃背景的工具栏项**绝不混排纯图标与纯文字按钮**；高频通用操作优先使用标准图标减噪。
+  - **全量图标无障碍标签**：无论界面是否显示可见文字，每个工具栏图标都必须声明清晰的 `aria-label`（兼顾屏幕阅读器与语音控制，桌面配 `Tooltip`）。
+  - **隐藏整项不留空洞**：条件隐藏工具栏按钮时，必须隐藏整个工具栏项容器（不渲染占位 DOM），绝不只隐藏内部内容而在玻璃条中留下空洞。
+- **菜单图标与操作一致性**：常用菜单项（剪切/复制/粘贴/删除等）配标准图标加速扫视；**上下文菜单顶部高频操作必须与对应列表项的滑动快捷操作（Swipe Actions）保持一致**。
+
+### 5.5 窗口、Sheet 与 Action Sheet（Windows and Modals）
+- **任意尺寸连续流式缩放**：窗口与分栏支持任意宽高平滑连续缩放（而非生硬离散跳变），配合安全区防止内容撞击窗口控制区与标题栏。
+- **Sheet 圆角与半高→全高材质演进**：
+  - Sheet 采用更饱满的圆角，内部边距需审查避免边缘控件紧贴大圆角。
+  - **半高 Sheet（Half Sheet）四周内缩（inset）离开屏幕边缘**，允许底层页面从边缘缝隙透出保持上下文。
+  - **当半高 Sheet 展开至全高（Full Height）时，背景自动过渡为更高不透明度的实感表面**，降低背景干扰并强化任务聚焦；移除 Sheet/Popover 内多余的自定义模糊背板。
+- **Action Sheet 源锚定（Source Anchoring）**：
+  - Apple 新规范中，Action Sheet 优先**锚定在触发它的源控件附近内联浮现**（且弹出期间允许用户与界面其他区域交互），而非在所有尺寸屏幕都僵硬地从底部弹出。
+  - **Web 跨端映射**：宽屏/桌面触发确认操作优先使用锚定源控件的 `GlassMenu` / `Popover` / `DropdownMenu`；移动端触控窄屏或明确需要全宽操作表时使用 `ActionSheet`（底部双卡 + 危险红项 + 独立圆角取消卡）。
+
+### 5.6 组织、布局与搜索（Organization, Layout & Search）
+- **更宽松的呼吸空间**：列表、表格与分组表单采用更大的行高、内边距与更圆润的分区圆角，让内容在液态玻璃层下清爽通透。
+- **分组标题采用 Title-Style 大小写（告别全大写）**：列表、表格与表单的 **Section Header 不再强制 `text-transform: uppercase` 全大写**，统一改为 Title-Style 首字母大写（中文正常自然排印），显著提升长扫视可读性。
+- **搜索位置与语义独立胶囊**：
+  - 宽屏/桌面端搜索置于工具栏右上角（Trailing Upper Corner），移动端可置于底部工具栏方便拇指触达，聚焦激活时平滑避让软键盘。
+  - 若搜索整合于 Tab Bar 中，应作为**独立语义搜索项**与常规 Tab 分离，独立置于**尾端（Trailing End）**的圆胶囊中，便于快速直达检索。
+
+### 5.7 自定义玻璃合批、融合、双过渡模式与性能（Custom Views & Performance）
+- **形状与交互配置**：自定义玻璃默认采用**胶囊（Capsule）**形态，较大尺寸面板改用匹配同心曲率的**圆角矩形**；通过着色（`tinted`）建立视觉层级，仅对可交互元素开启指针/触控流体响应（`interactive`），装饰性静态玻璃不乱响应按压。
+- **容器合批与液态融合（`GlassEffectContainer` / `Union`）**：
+  - 多个液态玻璃元素**必须纳入统一渲染容器合批**（在 `@lec-space/ui` 即全局唯一共享的 WebGL2 引擎 `src/engine/engine.ts`），既大幅降低 GPU 采样开销，又使相邻玻璃在接近或静止合并（Union）时产生真实的 SDF 液桥融合。
+- **两种官方液态过渡模式**：
+  - **`matchedGeometry`（几何匹配形变，近距首选）**：当增删/展开的元素位于容器融合间距内时（如按钮展开为菜单/气泡），直接进行几何形变与液桥拉丝（本库 `useGlassPopup`）。
+  - **`materialize`（材质显现，远距首选）**：当元素相距较远或独立浮现时，不只做简单 `opacity` 淡入，还伴随光学材质成形过渡。
+- **App 图标分层哲学（宿主应用参考）**：简化为多片实心半透明几何的前/中/背景分层，交由系统施加反射/折射/高光与 6 种外观（Default Light / Dark / Clear Light / Clear Dark / Tinted Light / Tinted Dark），宿主 Web Favicon 与品牌应用图标宜遵循同源几何简化原则。
+- **多配置验证与性能红线**：控制同屏同时活跃的液态玻璃数量；严禁创建多个独立 WebGL Context；默认 `live={false}`（静止 0% GPU Idle-Stop）与离屏休眠；每次改动须在**浅色 / 深色 × 常规 / 降低透明度 / 减弱动效 / 增强对比度**全组合下验证。
+
+---
+
+## 6. 动效曲线、流体物理与 WebGL2 引擎契约（全库统一唯一标尺）
 
 ### 动效曲线与弹簧标尺
 
@@ -166,7 +232,7 @@
 
 ---
 
-## 6. 高频动效代码范式
+## 7. 高频动效代码范式
 
 ### 范式 A · StrictMode 安全滑动指示器 + FLIP 滚窗（参考 `Pagination`）
 ```tsx
@@ -225,7 +291,7 @@ useLayoutEffect(() => {
 
 ---
 
-## 7. 无障碍三件套（强制）
+## 8. 无障碍三件套（强制）
 
 | 系统偏好 | 媒体查询 | 强制降级行为 |
 | --- | --- | --- |
@@ -235,7 +301,7 @@ useLayoutEffect(() => {
 
 ---
 
-## 8. 实战踩坑红黑榜
+## 9. 实战踩坑红黑榜
 
 | 踩坑现象 | 根因 | 正确做法 |
 | --- | --- | --- |
@@ -249,3 +315,7 @@ useLayoutEffect(() => {
 | 嵌套子组件 `Badge` 被外层样式冲掉绝对定位 | 直接给 `<Badge>` 传定位类名触发 CSS 级联覆盖 | 用独立 `<span className={styles.badgeAnchor}>` 包裹定位 |
 | 下拉箭头旋转生硬跳变 | `transition: transform` 写在外层按钮而非内部 `svg` | 精准写在 `.iconBtn svg` 上 |
 | 多画布各自创建 WebGL Context 导致玻璃黑屏 | 浏览器单页 WebGL Context 上限约 8–16 个，抢占主引擎 | 严禁独立创建 WebGL Context；背景优先轻量 DOM（如 `ColorPillsBackdrop`） |
+| `Clear` 通透玻璃浮在亮色照片上字看不清 | 未区分 `Regular` 与 `Clear` 适用条件，或在亮底媒体后漏加压暗层 | 常规内容一律用 `Regular`；`Clear` 仅用于富媒体，底层偏亮时在玻璃后加约 `35%` 暗色压暗层 |
+| 工具栏玻璃胶囊内图标和文字混排、隐藏项留空洞 | 同组混排不同内容形态，或只隐藏内部元素未卸载整项容器 | 按功能用 Fixed Spacer 分组，同胶囊禁图文混排；条件隐藏时隐藏整项节点 |
+| 导航栏/Sheet/Popover 加了自定义背景导致滚动边缘失效 | 额外半透/实色底板遮盖玻璃采样层与 Scroll Edge 羽化 | 移除冗余自定义背景，交由液态玻璃层与标准材质自然渲染 |
+| 列表/表单分组标题被强制大写难以扫视 | 沿用旧版 iOS 全大写样式（`uppercase`） | 遵循 Liquid Glass 新规，Section Header 统一使用 Title Case 首字母大写 |

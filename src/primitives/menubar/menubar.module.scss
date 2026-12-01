@@ -1,0 +1,89 @@
+@use "../../styles/mixins" as mixins;
+
+@layer lg.components {
+  /* ===== Apple HIG 菜单和操作 · 桌面顶部菜单栏 Menubar（零 WebGL） ===== */
+  .bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    box-sizing: border-box;
+    max-width: 100%;
+    padding: 3px;
+    border: 1px solid var(--lg-border);
+    border-radius: 10px;
+    background: var(--lg-surface);
+    box-shadow:
+      inset 0 1px 0 var(--lg-surface-highlight),
+      0 1px 3px rgb(0 0 0 / 0.05);
+    font-family: var(--lg-font-sans);
+
+    &[data-disabled] {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+  }
+
+  .trigger {
+    @include mixins.focus-ring;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 26px;
+    padding-inline: 10px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--lg-fg);
+    font-family: inherit;
+    font-size: var(--lg-text-ui);
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color 130ms var(--lg-ease-out),
+      color 130ms var(--lg-ease-out),
+      scale 180ms var(--lg-ease-spring);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not([data-open], [disabled]) {
+        background: var(--lg-well);
+      }
+    }
+
+    &:active:not([disabled]) {
+      scale: 0.97;
+      transition-duration: 85ms;
+    }
+
+    &[data-open] {
+      background: color-mix(in srgb, var(--lg-brand) 16%, transparent);
+      color: var(--lg-brand);
+    }
+
+    &[disabled] {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: background-color 110ms linear;
+
+      &:active:not([disabled]) {
+        scale: 1;
+      }
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    .bar {
+      border-color: var(--lg-border-strong);
+    }
+
+    .trigger[data-open] {
+      outline: 1.5px solid var(--lg-brand);
+    }
+  }
+}

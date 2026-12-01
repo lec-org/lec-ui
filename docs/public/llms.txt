@@ -9,10 +9,11 @@
 
 ## 开始使用（架构、HIG 规范与接入）
 
-- [介绍与组件总览](/docs/introduction): LEC 平台统一 UI 组件库：21 组单共享 WebGL2 液态玻璃原子 + 53 组零 WebGL 内容区原语 + @lec-space/ui/form 表单方案。
+- [介绍与组件总览](/docs/introduction): LEC 平台统一 UI 组件库：21 组单共享 WebGL2 液态玻璃原子 + 57 组零 WebGL 内容区原语 + 31 组统一矢量图标集 + @lec-space/ui/form 表单方案。
 - [安装与按需导入](/docs/installation): 一条命令安装，一次引入全局 Token，支持按层级汇总或单组件子路径精确按需加载。
 - [设计原则与 AI 指南](/docs/design-principles): 克制使用玻璃、严守性能红线，并同步生成 llms.txt 供 AI 编程工具准确调用。
 - [视觉与基础规范（HIG Foundations）](/docs/visual-spec): 对标 Apple HIG「基础 Foundations」（18 项）的材质分层、颜色、深色模式、排印、同心圆角、图标、图像、RTL、文案与隐私契约。
+- [液态玻璃采用规范（Adopting Liquid Glass）](/docs/liquid-glass-spec): 对标 Apple 官方《Adopting Liquid Glass》指南、HIG Materials 与 Custom Views 的变体选型、工具栏分组、背景延展、模态演进与合批形变规范。
 - [交互模式规范（HIG Patterns）](/docs/patterns-spec): 对标 Apple HIG「模式 Patterns」（25 项）的反馈分级、模态化、数据输入、加载、搜索、撤销、拖放、通知、帮助与引导交互规范。
 - [动画与物理规范（Fluid Motion）](/docs/motion-spec): 基于 Apple Fluid Interfaces 的零延迟响应、全程可打断、统一物理弹簧标尺、橡胶筋边界与无障碍降级规范。
 
@@ -99,3 +100,8 @@
 - [仪表盘 Gauge](/docs/gauge) [`@lec-space/ui/gauge`]: 对标 Apple HIG Gauges 与 Activity Rings 的量表状态原语，严格区别于 Progress 任务进度。
 - [颜色选择器 ColorPicker / ColorWell](/docs/color-picker) [`@lec-space/ui/color-picker`]: 对标 Apple HIG Color Wells 的零 WebGL 取色原语，提供紧凑色块触发器与完整 2D 色盘/透明度/吸管/预设色板。
 - [时间输入 TimeInput](/docs/time-input) [`@lec-space/ui/time-input`]: 对标 macOS 系统时钟控件的分段键盘时间输入原语，零 WebGL、支持数字直输自动跳段与 12h/24h 制。
+- [图片与裁剪器 Image / ImageCropper](/docs/image) [`@lec-space/ui/image`]: 对标 Apple HIG Image Views 与 Image Wells 的图像原语：防 CLS 骨架渐显 + 破图兜底 + 头像/封面拖拽缩放裁剪。
+- [悬停预览卡 HoverCard](/docs/hover-card) [`@lec-space/ui/hover-card`]: 对标 macOS Quick Look 的富媒体悬停预览浮层，零 WebGL、支持延迟开关与指针安全移行。
+- [应用菜单栏 Menubar](/docs/menubar) [`@lec-space/ui/menubar`]: 对标 macOS 桌面应用顶部菜单栏（文件/编辑/视图/帮助），展开后划过相邻标题丝滑切换，零 WebGL。
+- [操作表 ActionSheet](/docs/action-sheet) [`@lec-space/ui/action-sheet`]: 对标 Apple HIG Action Sheets 的经典双卡底部操作单：上方操作组 + 下方独立加粗取消卡，支持手势下滑关闭。
+- [矢量图标集 Icons](/docs/icons) [`@lec-space/ui/icons`]: 31 组 SF Symbols 光学对齐 24×24 矢量图标：统一收敛全库共用图标，零外部依赖、全按需 Tree-shaking。

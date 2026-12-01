@@ -1,5 +1,6 @@
 "use client";
 
+import { CheckIcon, MinusIcon } from "../../icons";
 import {
   Checkbox as SdkCheckbox,
   CheckboxGroup as SdkCheckboxGroup,
@@ -86,24 +87,9 @@ export function Checkbox({
       <SdkCheckboxIndicator className={styles.indicator}>
         {(state) =>
           state.indeterminate ? (
-            <svg viewBox="0 0 12 12" fill="none" aria-hidden="true">
-              <path
-                d="M2.5 6h7"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-              />
-            </svg>
+            <MinusIcon size={12} strokeWidth={2.6} />
           ) : (
-            <svg viewBox="0 0 12 12" fill="none" aria-hidden="true">
-              <path
-                d="M2.4 6.2l2.4 2.4 4.8-5.1"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+            <CheckIcon size={12} strokeWidth={2.6} />
           )
         }
       </SdkCheckboxIndicator>

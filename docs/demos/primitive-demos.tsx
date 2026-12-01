@@ -4,7 +4,9 @@ import {
   AlignRight,
   Bold,
   Bookmark,
+  ClipboardPaste,
   Copy,
+  Download,
   FileCode2,
   FileText,
   Folder,
@@ -20,6 +22,7 @@ import {
   Pencil,
   Plus,
   Redo2,
+  Save,
   Search,
   Settings,
   Share2,
@@ -34,6 +37,7 @@ import {
 import { useState } from "react";
 import { GlassCard } from "../../src/glass/card";
 import { GlassSwitch } from "../../src/glass/switch";
+import * as UiIcons from "../../src/icons";
 import {
   Accordion,
   AccordionContent,
@@ -43,6 +47,17 @@ import {
   DisclosureContent,
   DisclosureTrigger,
 } from "../../src/primitives/accordion";
+import {
+  ActionSheet,
+  ActionSheetAction,
+  ActionSheetCancel,
+  ActionSheetContent,
+  ActionSheetDescription,
+  ActionSheetGroup,
+  ActionSheetHeader,
+  ActionSheetTitle,
+  ActionSheetTrigger,
+} from "../../src/primitives/action-sheet";
 import {
   Alert,
   AlertAction,
@@ -172,6 +187,12 @@ import {
 import { ActivityRings, Gauge } from "../../src/primitives/gauge";
 import { FormRow, GroupBox } from "../../src/primitives/group-box";
 import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "../../src/primitives/hover-card";
+import { Image, ImageCropper } from "../../src/primitives/image";
+import {
   Input,
   InputAddon,
   InputClear,
@@ -188,6 +209,17 @@ import {
   type MentionOption,
   type TokenInputValue,
 } from "../../src/primitives/mention";
+import {
+  Menubar,
+  MenubarCheckboxItem,
+  MenubarContent,
+  MenubarItem,
+  MenubarMenu,
+  MenubarRadioGroup,
+  MenubarRadioItem,
+  MenubarSeparator,
+  MenubarTrigger,
+} from "../../src/primitives/menubar";
 import { OTPInput } from "../../src/primitives/otp-input";
 import { Pagination } from "../../src/primitives/pagination";
 import {
@@ -1707,7 +1739,7 @@ function PrimitiveTreeDemo() {
                 value="primitives"
                 title="primitives"
                 icon={<Folder size={15} />}
-                meta="53"
+                meta="57"
               >
                 <TreeItem value="command-palette" title="command-palette.tsx" icon={<FileCode2 size={15} />} />
                 <TreeItem value="context-menu" title="context-menu.tsx" icon={<FileCode2 size={15} />} />
@@ -2427,7 +2459,7 @@ function PrimitiveColorPickerDemo() {
             padding: "3px 10px",
             borderRadius: 9999,
             background: surface,
-            color: "#ffffff",
+            color: "var(--lg-brand-fg)",
             fontSize: "var(--lg-text-caption)",
             fontWeight: 600,
           }}
@@ -2480,6 +2512,400 @@ function PrimitiveTimeInputDemo() {
           当前值：{meetingTime ?? "未设置"} · 精确计时：{alarmTime ?? "未设置"}（支持键盘数字直输与 ↑↓ 微调）
         </FieldDescription>
       </Field>
+    </div>
+  );
+}
+
+const DEMO_ARTWORK_SVG =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#1d4ed8"/>
+          <stop offset="50%" stop-color="#7c3aed"/>
+          <stop offset="100%" stop-color="#ec4899"/>
+        </linearGradient>
+        <linearGradient id="hill1" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.72"/>
+          <stop offset="100%" stop-color="#1e3a8a" stop-opacity="0.95"/>
+        </linearGradient>
+        <linearGradient id="hill2" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#f472b6" stop-opacity="0.55"/>
+          <stop offset="100%" stop-color="#312e81" stop-opacity="0.92"/>
+        </linearGradient>
+      </defs>
+      <rect width="800" height="500" fill="url(#sky)"/>
+      <circle cx="590" cy="135" r="72" fill="#fde68a" fill-opacity="0.88"/>
+      <path d="M0 320 Q 180 210 380 295 T 800 265 L 800 500 L 0 500 Z" fill="url(#hill1)"/>
+      <path d="M0 390 Q 260 280 510 360 T 800 330 L 800 500 L 0 500 Z" fill="url(#hill2)"/>
+    </svg>`,
+  );
+
+function PrimitiveImageDemo() {
+  const [cropShape, setCropShape] = useState<"circle" | "rectangle">("circle");
+
+  return (
+    <div className={styles.panel} style={{ width: "100%", maxWidth: 480, gap: 18 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "1.6fr 1fr", gap: 12, width: "100%" }}>
+        <Image
+          src={DEMO_ARTWORK_SVG}
+          alt="霞光山脉矢量风景示例"
+          aspectRatio="16 / 10"
+          caption="固定 16:10 纵横比防 CLS 抖动"
+        />
+        <Image
+          src=""
+          alt="失效资源占位"
+          aspectRatio="16 / 10"
+          caption="破图 / 空源优雅兜底"
+        />
+      </div>
+
+      <Separator />
+
+      <div style={{ display: "flex", flexDirection: "column", gap: 10, width: "100%" }}>
+        <div className={styles.row} style={{ justifyContent: "space-between", width: "100%" }}>
+          <Text size="ui" weight="medium">
+            头像 / 封面裁剪器（ImageCropper）
+          </Text>
+          <SegmentedControl
+            size="sm"
+            value={cropShape}
+            onValueChange={(v) => setCropShape(v as "circle" | "rectangle")}
+            options={[
+              { value: "circle", label: "圆形头像" },
+              { value: "rectangle", label: "矩形封面" },
+            ]}
+          />
+        </div>
+        <ImageCropper
+          src={DEMO_ARTWORK_SVG}
+          alt="待裁剪示例图"
+          shape={cropShape}
+          aspectRatio={cropShape === "circle" ? 1 : 16 / 9}
+          height={210}
+        />
+      </div>
+    </div>
+  );
+}
+
+function PrimitiveHoverCardDemo() {
+  return (
+    <div className={styles.panel} style={{ width: "100%", maxWidth: 460, gap: 12 }}>
+      <Text size="sm" tone="muted">
+        将指针悬停在{" "}
+        <HoverCard>
+          <HoverCardTrigger href="#member-preview" onClick={(e) => e.preventDefault()}>
+            @陈明远
+          </HoverCardTrigger>
+          <HoverCardContent align="start">
+            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
+              <Avatar size="md" fallback="陈" />
+              <div style={{ minWidth: 0 }}>
+                <Text size="ui" weight="semibold" style={{ display: "block" }}>
+                  陈明远
+                </Text>
+                <Text size="caption" tone="muted">
+                  设计系统负责人 · @chen.my
+                </Text>
+              </div>
+            </div>
+            <Text size="caption" tone="muted" style={{ display: "block", marginBottom: 10 }}>
+              专注桌面级交互细节、WebGL2 光学材质与 Apple HIG 无障碍工程落地。
+            </Text>
+            <div style={{ display: "flex", gap: 14, fontVariantNumeric: "tabular-nums" }}>
+              <Text size="caption">
+                <strong>57</strong> <span style={{ color: "var(--lg-fg-muted)" }}>基础原语</span>
+              </Text>
+              <Text size="caption">
+                <strong>21</strong> <span style={{ color: "var(--lg-fg-muted)" }}>液态玻璃</span>
+              </Text>
+            </div>
+          </HoverCardContent>
+        </HoverCard>{" "}
+        或{" "}
+        <HoverCard>
+          <HoverCardTrigger href="#pkg-preview" onClick={(e) => e.preventDefault()}>
+            @lec-space/ui
+          </HoverCardTrigger>
+          <HoverCardContent align="center">
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
+              <Text size="ui" weight="semibold">
+                @lec-space/ui
+              </Text>
+              <Tag tone="brand" size="sm">
+                v0.4.0+
+              </Tag>
+            </div>
+            <Text size="caption" tone="muted" style={{ display: "block" }}>
+              LEC 平台双层原子组件库：单共享 WebGL2 液态玻璃 + 零 WebGL 内容区桌面原语。
+            </Text>
+          </HoverCardContent>
+        </HoverCard>{" "}
+        上（或用键盘 Tab 聚焦）即可唤出富媒体预览卡。
+      </Text>
+    </div>
+  );
+}
+
+function PrimitiveMenubarDemo() {
+  const [showRuler, setShowRuler] = useState(true);
+  const [showGrid, setShowGrid] = useState(false);
+  const [density, setDensity] = useState("regular");
+
+  return (
+    <div className={styles.panel} style={{ width: "100%", maxWidth: 480, gap: 12 }}>
+      <Menubar aria-label="编辑器顶部菜单栏">
+        <MenubarMenu>
+          <MenubarTrigger>文件</MenubarTrigger>
+          <MenubarContent align="start">
+            <MenubarItem icon={<Plus />} shortcutHint="⌘N" onSelect={() => toast.info("已新建空白文档")}>
+              新建文档
+            </MenubarItem>
+            <MenubarItem icon={<FolderOpen />} shortcutHint="⌘O" onSelect={() => toast.info("打开工作区文件")}>
+              打开…
+            </MenubarItem>
+            <MenubarSeparator />
+            <MenubarItem icon={<Save />} shortcutHint="⌘S" onSelect={() => toast.success("已保存当前更改")}>
+              保存
+            </MenubarItem>
+            <MenubarItem icon={<Download />} shortcutHint="⇧⌘E" onSelect={() => toast.info("导出为 PDF")}>
+              导出为 PDF
+            </MenubarItem>
+          </MenubarContent>
+        </MenubarMenu>
+
+        <MenubarMenu>
+          <MenubarTrigger>编辑</MenubarTrigger>
+          <MenubarContent align="start">
+            <MenubarItem icon={<Undo2 />} shortcutHint="⌘Z" onSelect={() => toast.info("撤销上一步")}>
+              撤销
+            </MenubarItem>
+            <MenubarItem icon={<Redo2 />} shortcutHint="⇧⌘Z" onSelect={() => toast.info("重做")}>
+              重做
+            </MenubarItem>
+            <MenubarSeparator />
+            <MenubarItem icon={<Copy />} shortcutHint="⌘C" onSelect={() => toast.info("已复制到剪贴板")}>
+              复制
+            </MenubarItem>
+            <MenubarItem icon={<ClipboardPaste />} shortcutHint="⌘V" onSelect={() => toast.info("已粘贴内容")}>
+              粘贴
+            </MenubarItem>
+          </MenubarContent>
+        </MenubarMenu>
+
+        <MenubarMenu>
+          <MenubarTrigger>视图</MenubarTrigger>
+          <MenubarContent align="start">
+            <MenubarCheckboxItem value="ruler" checked={showRuler} onCheckedChange={setShowRuler}>
+              显示标尺
+            </MenubarCheckboxItem>
+            <MenubarCheckboxItem value="grid" checked={showGrid} onCheckedChange={setShowGrid}>
+              显示参考网格
+            </MenubarCheckboxItem>
+            <MenubarSeparator />
+            <MenubarRadioGroup value={density} onValueChange={setDensity}>
+              <MenubarRadioItem value="compact">紧凑密度</MenubarRadioItem>
+              <MenubarRadioItem value="regular">标准密度</MenubarRadioItem>
+              <MenubarRadioItem value="relaxed">舒适密度</MenubarRadioItem>
+            </MenubarRadioGroup>
+          </MenubarContent>
+        </MenubarMenu>
+
+        <MenubarMenu>
+          <MenubarTrigger>帮助</MenubarTrigger>
+          <MenubarContent align="start">
+            <MenubarItem icon={<Search />} shortcutHint="⌘K" onSelect={() => toast.info("按 ⌘K 唤起全局命令面板")}>
+              搜索所有命令
+            </MenubarItem>
+            <MenubarItem icon={<HelpCircle />} onSelect={() => toast.info("已打开键盘快捷键速查表")}>
+              快捷键速查
+            </MenubarItem>
+          </MenubarContent>
+        </MenubarMenu>
+      </Menubar>
+
+      <Text size="caption" tone="muted">
+        点击任意菜单后左右移动指针即可自动切换，支持方向键游走 · 当前密度：{density}
+      </Text>
+    </div>
+  );
+}
+
+function PrimitiveActionSheetDemo() {
+  return (
+    <div className={styles.row}>
+      <ActionSheet>
+        <ActionSheetTrigger render={<Button variant="secondary">唤出操作表</Button>} />
+        <ActionSheetContent>
+          <ActionSheetGroup>
+            <ActionSheetHeader>
+              <ActionSheetTitle>管理「设计规范草案」</ActionSheetTitle>
+              <ActionSheetDescription>
+                选择要对该文档执行的操作，危险项将立即移至废纸篓。
+              </ActionSheetDescription>
+            </ActionSheetHeader>
+            <ActionSheetAction
+              icon={<Copy />}
+              onClick={() => toast.success("已复制分享链接")}
+            >
+              复制分享链接
+            </ActionSheetAction>
+            <ActionSheetAction
+              icon={<Share2 />}
+              onClick={() => toast.info("已打开协作者共享面板")}
+            >
+              共享给团队成员
+            </ActionSheetAction>
+            <ActionSheetAction
+              destructive
+              icon={<Trash2 />}
+              onClick={() =>
+                toast.warning("已移至废纸篓", {
+                  action: { label: "撤销", onAction: () => toast.success("已恢复文档") },
+                })
+              }
+            >
+              删除当前草稿
+            </ActionSheetAction>
+          </ActionSheetGroup>
+          <ActionSheetCancel>取消</ActionSheetCancel>
+        </ActionSheetContent>
+      </ActionSheet>
+    </div>
+  );
+}
+
+const UI_ICON_LIST: Array<{
+  name: string;
+  label: string;
+  Component: React.ComponentType<UiIcons.IconProps>;
+}> = [
+  { name: "ChevronDownIcon", label: "向下箭头", Component: UiIcons.ChevronDownIcon },
+  { name: "ChevronUpIcon", label: "向上箭头", Component: UiIcons.ChevronUpIcon },
+  { name: "ChevronLeftIcon", label: "向左箭头", Component: UiIcons.ChevronLeftIcon },
+  { name: "ChevronRightIcon", label: "向右箭头", Component: UiIcons.ChevronRightIcon },
+  { name: "ChevronsLeftIcon", label: "双左箭头", Component: UiIcons.ChevronsLeftIcon },
+  { name: "ChevronsRightIcon", label: "双右箭头", Component: UiIcons.ChevronsRightIcon },
+  { name: "ArrowRightIcon", label: "推进箭头", Component: UiIcons.ArrowRightIcon },
+  { name: "CheckIcon", label: "对勾", Component: UiIcons.CheckIcon },
+  { name: "XIcon", label: "关闭/清除", Component: UiIcons.XIcon },
+  { name: "MinusIcon", label: "减号/半选", Component: UiIcons.MinusIcon },
+  { name: "DotIcon", label: "单选圆点", Component: UiIcons.DotIcon },
+  { name: "SearchIcon", label: "搜索", Component: UiIcons.SearchIcon },
+  { name: "SparklesIcon", label: "微提示星芒", Component: UiIcons.SparklesIcon },
+  { name: "StarIcon", label: "圆润星形", Component: UiIcons.StarIcon },
+  { name: "CheckCircleIcon", label: "成功", Component: UiIcons.CheckCircleIcon },
+  { name: "XCircleIcon", label: "错误", Component: UiIcons.XCircleIcon },
+  { name: "AlertTriangleIcon", label: "警告", Component: UiIcons.AlertTriangleIcon },
+  { name: "InfoCircleIcon", label: "信息", Component: UiIcons.InfoCircleIcon },
+  { name: "SpinnerIcon", label: "双环加载", Component: UiIcons.SpinnerIcon },
+  { name: "LoaderArcIcon", label: "单弧加载", Component: UiIcons.LoaderArcIcon },
+  { name: "CalendarIcon", label: "日历", Component: UiIcons.CalendarIcon },
+  { name: "ClockIcon", label: "时钟", Component: UiIcons.ClockIcon },
+  { name: "InboxIcon", label: "收件箱", Component: UiIcons.InboxIcon },
+  { name: "UploadIcon", label: "上传", Component: UiIcons.UploadIcon },
+  { name: "FileIcon", label: "文件", Component: UiIcons.FileIcon },
+  { name: "PlayIcon", label: "播放", Component: UiIcons.PlayIcon },
+  { name: "PauseIcon", label: "暂停", Component: UiIcons.PauseIcon },
+  { name: "PipetteIcon", label: "吸管取色", Component: UiIcons.PipetteIcon },
+  { name: "ImageOffIcon", label: "破图占位", Component: UiIcons.ImageOffIcon },
+  { name: "RotateCwIcon", label: "顺时针旋转", Component: UiIcons.RotateCwIcon },
+  { name: "FlipHorizontalIcon", label: "水平镜像", Component: UiIcons.FlipHorizontalIcon },
+];
+
+function PrimitiveIconsDemo() {
+  const [iconSize, setIconSize] = useState("18");
+  const [query, setQuery] = useState("");
+  const px = Number(iconSize);
+  const filtered = UI_ICON_LIST.filter((item) => {
+    const q = query.trim().toLowerCase();
+    return !q || item.name.toLowerCase().includes(q) || item.label.includes(q);
+  });
+
+  return (
+    <div className={styles.panel} style={{ width: "100%", maxWidth: 580, gap: 14 }}>
+      <div
+        className={styles.row}
+        style={{ justifyContent: "space-between", width: "100%", gap: 10, flexWrap: "wrap" }}
+      >
+        <div style={{ flex: "1 1 180px", minWidth: 160 }}>
+          <Input
+            size="sm"
+            value={query}
+            onValueChange={setQuery}
+            placeholder="筛选图标名称或中文…"
+            aria-label="筛选图标"
+          />
+        </div>
+        <SegmentedControl
+          size="sm"
+          value={iconSize}
+          onValueChange={setIconSize}
+          options={[
+            { value: "14", label: "14px" },
+            { value: "16", label: "16px" },
+            { value: "18", label: "18px" },
+            { value: "20", label: "20px" },
+            { value: "24", label: "24px" },
+          ]}
+        />
+      </div>
+
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fill, minmax(88px, 1fr))",
+          gap: 8,
+          width: "100%",
+        }}
+      >
+        {filtered.map(({ name, label, Component }) => (
+          <button
+            key={name}
+            type="button"
+            onClick={() => {
+              const code = `import { ${name} } from "@lec-space/ui/icons";`;
+              navigator.clipboard?.writeText(code).catch(() => {});
+              toast.success(`已复制 ${name} 导入代码`);
+            }}
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 6,
+              padding: "10px 6px",
+              borderRadius: "var(--lg-radius-sm)",
+              border: "1px solid var(--lg-border)",
+              background: "var(--lg-surface)",
+              color: "var(--lg-fg)",
+              cursor: "pointer",
+              minWidth: 0,
+            }}
+          >
+            <Component size={px} />
+            <span
+              style={{
+                fontSize: "var(--lg-text-micro)",
+                color: "var(--lg-fg-muted)",
+                maxWidth: "100%",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {label}
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <Text size="caption" tone="muted">
+        共 {filtered.length} / {UI_ICON_LIST.length} 个图标 · 点击任意卡片一键复制按需导入语句
+      </Text>
     </div>
   );
 }
@@ -3491,6 +3917,116 @@ import { TimeInput } from "@lec-space/ui/time-input";
 export function Example() {
   const [time, setTime] = useState<string | null>("14:30");
   return <TimeInput value={time} onValueChange={setTime} hourCycle={24} />;
+}`,
+  },
+  "primitive-image": {
+    Component: PrimitiveImageDemo,
+    source: `import { Image, ImageCropper } from "@lec-space/ui/image";
+
+export function Example({ src }: { src: string }) {
+  return (
+    <>
+      <Image src={src} alt="示例图" aspectRatio="16 / 10" caption="固定纵横比防抖动" />
+      <ImageCropper src={src} shape="circle" aspectRatio={1} height={220} />
+    </>
+  );
+}`,
+  },
+  "primitive-hover-card": {
+    Component: PrimitiveHoverCardDemo,
+    source: `import { HoverCard, HoverCardContent, HoverCardTrigger } from "@lec-space/ui/hover-card";
+
+export function Example() {
+  return (
+    <HoverCard>
+      <HoverCardTrigger href="#profile">@陈明远</HoverCardTrigger>
+      <HoverCardContent>设计系统负责人 · 悬停预览富媒体名片</HoverCardContent>
+    </HoverCard>
+  );
+}`,
+  },
+  "primitive-menubar": {
+    Component: PrimitiveMenubarDemo,
+    source: `import {
+  Menubar,
+  MenubarContent,
+  MenubarItem,
+  MenubarMenu,
+  MenubarTrigger,
+} from "@lec-space/ui/menubar";
+
+export function Example() {
+  return (
+    <Menubar>
+      <MenubarMenu>
+        <MenubarTrigger>文件</MenubarTrigger>
+        <MenubarContent align="start">
+          <MenubarItem shortcutHint="⌘N">新建文档</MenubarItem>
+          <MenubarItem shortcutHint="⌘S">保存</MenubarItem>
+        </MenubarContent>
+      </MenubarMenu>
+      <MenubarMenu>
+        <MenubarTrigger>编辑</MenubarTrigger>
+        <MenubarContent align="start">
+          <MenubarItem shortcutHint="⌘Z">撤销</MenubarItem>
+        </MenubarContent>
+      </MenubarMenu>
+    </Menubar>
+  );
+}`,
+  },
+  "primitive-action-sheet": {
+    Component: PrimitiveActionSheetDemo,
+    source: `import {
+  ActionSheet,
+  ActionSheetAction,
+  ActionSheetCancel,
+  ActionSheetContent,
+  ActionSheetGroup,
+  ActionSheetHeader,
+  ActionSheetTitle,
+  ActionSheetTrigger,
+} from "@lec-space/ui/action-sheet";
+import { Button } from "@lec-space/ui/plain-button";
+
+export function Example() {
+  return (
+    <ActionSheet>
+      <ActionSheetTrigger render={<Button>唤出操作表</Button>} />
+      <ActionSheetContent>
+        <ActionSheetGroup>
+          <ActionSheetHeader>
+            <ActionSheetTitle>管理文档</ActionSheetTitle>
+          </ActionSheetHeader>
+          <ActionSheetAction>复制分享链接</ActionSheetAction>
+          <ActionSheetAction destructive>删除草稿</ActionSheetAction>
+        </ActionSheetGroup>
+        <ActionSheetCancel>取消</ActionSheetCancel>
+      </ActionSheetContent>
+    </ActionSheet>
+  );
+}`,
+  },
+  "primitive-icons": {
+    Component: PrimitiveIconsDemo,
+    source: `import {
+  CheckCircleIcon,
+  ChevronRightIcon,
+  SearchIcon,
+  StarIcon,
+  XIcon,
+} from "@lec-space/ui/icons";
+
+export function Example() {
+  return (
+    <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+      <SearchIcon size={16} />
+      <ChevronRightIcon size={16} />
+      <CheckCircleIcon size={18} />
+      <StarIcon size={18} filled />
+      <XIcon size={16} />
+    </div>
+  );
 }`,
   },
 };

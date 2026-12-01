@@ -1,6 +1,13 @@
 "use client";
 
 import {
+  AlertTriangleIcon,
+  CheckCircleIcon,
+  InfoCircleIcon,
+  XCircleIcon,
+  XIcon,
+} from "../../icons";
+import {
   useEffect,
   useRef,
   useState,
@@ -30,61 +37,15 @@ export interface CalloutProps
 
 function DefaultToneIcon({ tone }: { tone: CalloutTone }) {
   if (tone === "success") {
-    return (
-      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-        <circle cx="8" cy="8" r="6.5" stroke="currentColor" strokeWidth="1.5" />
-        <path
-          d="M5.2 8.2l1.9 1.9 3.8-4"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    );
+    return <CheckCircleIcon />;
   }
   if (tone === "warning") {
-    return (
-      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-        <path
-          d="M8 2.4L14 13H2L8 2.4z"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M8 6.4v3M8 11.2v.2"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        />
-      </svg>
-    );
+    return <AlertTriangleIcon />;
   }
   if (tone === "danger") {
-    return (
-      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-        <circle cx="8" cy="8" r="6.5" stroke="currentColor" strokeWidth="1.5" />
-        <path
-          d="M5.8 5.8l4.4 4.4M10.2 5.8l-4.4 4.4"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        />
-      </svg>
-    );
+    return <XCircleIcon />;
   }
-  return (
-    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <circle cx="8" cy="8" r="6.5" stroke="currentColor" strokeWidth="1.5" />
-      <path
-        d="M8 7.2v3.6M8 5.2v.2"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
+  return <InfoCircleIcon />;
 }
 
 /**
@@ -165,14 +126,7 @@ export function Callout({
                   aria-label={closeLabel}
                   onClick={handleClose}
                 >
-                  <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true">
-                    <path
-                      d="M3.25 3.25l6.5 6.5M9.75 3.25l-6.5 6.5"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                    />
-                  </svg>
+                  <XIcon size={13} strokeWidth={2} />
                 </button>
               )}
             </div>

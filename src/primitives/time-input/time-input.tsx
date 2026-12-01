@@ -1,3 +1,4 @@
+import { ClockIcon } from "../../icons";
 import {
   TimeInput as SdkTimeInput,
   TimeInputSegment as SdkTimeInputSegment,
@@ -50,7 +51,7 @@ export function TimeInput({
         <>
           {showIcon && (
             <span className={styles.leadingIcon} aria-hidden="true">
-              <ClockIcon />
+              <ClockIcon size={14} />
             </span>
           )}
           <span className={styles.segments}>
@@ -69,25 +70,3 @@ export function TimeInput({
     </SdkTimeInput>
   );
 }
-
-/** 按 Apple HIG RTL 规范：时钟图标在 RTL 下保持正向不翻转 */
-function ClockIcon() {
-  return (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="12" r="9.5" />
-      <path d="M12 7v5l3.2 2" />
-    </svg>
-  );
-}
-
-export const TimeInputSegment = SdkTimeInputSegment;

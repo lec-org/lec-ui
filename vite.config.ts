@@ -113,6 +113,10 @@ const PRIMITIVE_ENTRIES = [
   "gauge",
   "color-picker",
   "time-input",
+  "image",
+  "hover-card",
+  "menubar",
+  "action-sheet",
 ] as const;
 
 export default defineConfig({
@@ -131,6 +135,7 @@ export default defineConfig({
         index: resolve(rootDir, "src/index.ts"),
         "glass/index": resolve(rootDir, "src/glass/index.ts"),
         "primitives/index": resolve(rootDir, "src/primitives/index.ts"),
+        "icons/index": resolve(rootDir, "src/icons/index.ts"),
         "form/index": resolve(rootDir, "src/form/index.ts"),
         "engine/index": resolve(rootDir, "src/engine/index.ts"),
         styles: resolve(rootDir, "src/styles/index.scss"),

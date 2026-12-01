@@ -267,7 +267,7 @@ function renderBlock(
       );
     case "props":
       return (
-        <Table key={index}>
+        <Table key={index} className={styles.docTable}>
           <TableHeader>
             <TableRow>
               <TableHead style={{ width: "42%" }}>属性与说明</TableHead>
@@ -297,7 +297,7 @@ function renderBlock(
       );
     case "table":
       return (
-        <Table key={index} compact>
+        <Table key={index} compact className={styles.docTable}>
           <TableHeader>
             <TableRow>
               {block.columns.map((col, ci) => (

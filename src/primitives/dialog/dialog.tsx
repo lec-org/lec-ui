@@ -1,3 +1,4 @@
+import { XIcon } from "../../icons";
 import {
   Dialog as SdkDialog,
   DialogBackdrop as SdkDialogBackdrop,
@@ -159,23 +160,7 @@ export function DialogClose({
         className,
       )}
     >
-      {children ??
-        (variant === "icon" ? (
-          <svg
-            width="15"
-            height="15"
-            viewBox="0 0 15 15"
-            fill="none"
-            aria-hidden="true"
-          >
-            <path
-              d="M3.5 3.5l8 8M11.5 3.5l-8 8"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-            />
-          </svg>
-        ) : null)}
+      {children ?? (variant === "icon" ? <XIcon size={15} strokeWidth={2} /> : null)}
     </SdkDialogClose>
   );
 }

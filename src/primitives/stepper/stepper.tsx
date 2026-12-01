@@ -1,3 +1,4 @@
+import { ChevronDownIcon, ChevronUpIcon } from "../../icons";
 import {
   NumberInput,
   NumberInputControl,
@@ -63,29 +64,13 @@ export function Stepper({
             aria-label="增加"
             className={styles.arrowBtn}
           >
-            <svg width="9" height="6" viewBox="0 0 9 6" fill="none" aria-hidden="true">
-              <path
-                d="M1.5 4.5L4.5 1.5l3 3"
-                stroke="currentColor"
-                strokeWidth="1.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+            <ChevronUpIcon width={10} height={8} strokeWidth={2.4} />
           </NumberInputIncrement>
           <NumberInputDecrement
             aria-label="减少"
             className={styles.arrowBtn}
           >
-            <svg width="9" height="6" viewBox="0 0 9 6" fill="none" aria-hidden="true">
-              <path
-                d="M1.5 1.5l3 3 3-3"
-                stroke="currentColor"
-                strokeWidth="1.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+            <ChevronDownIcon width={10} height={8} strokeWidth={2.4} />
           </NumberInputDecrement>
         </span>
       </NumberInputGroup>
