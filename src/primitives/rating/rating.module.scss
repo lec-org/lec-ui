@@ -1,0 +1,142 @@
+@use "../../styles/mixins" as mixins;
+
+@layer lg.components {
+  /* ===== Apple HIG 评分与评论 · Rating（线框/实心双态 + 半星支持 + 零 WebGL） ===== */
+  .wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-sizing: border-box;
+    font-family: var(--lg-font-sans);
+    vertical-align: middle;
+  }
+
+  .root {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    box-sizing: border-box;
+
+    &[data-disabled] {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    &[data-readonly] {
+      cursor: default;
+    }
+  }
+
+  .item {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--lg-rating-size, 22px);
+    height: var(--lg-rating-size, 22px);
+    border-radius: 5px;
+    color: var(--lg-fg-faint);
+    cursor: pointer;
+    user-select: none;
+    transition:
+      scale 200ms var(--lg-ease-spring),
+      color 140ms var(--lg-ease-out);
+
+    /* 隐藏原生 radio 覆盖层保持完整无障碍，聚焦时在外层展示统一焦点环 */
+    input {
+      cursor: inherit;
+    }
+
+    &:has(:focus-visible) {
+      outline: var(--lg-ring-width, 2px) solid var(--lg-ring, #2788f5);
+      outline-offset: 2px;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not([data-disabled], [data-readonly]) {
+        scale: 1.12;
+      }
+    }
+
+    &:active:not([data-disabled], [data-readonly]) {
+      scale: 0.9;
+      transition-duration: 85ms;
+      transition-timing-function: var(--lg-ease-out);
+    }
+
+    &[data-readonly] {
+      cursor: default;
+    }
+  }
+
+  .sm {
+    --lg-rating-size: 16px;
+  }
+
+  .md {
+    --lg-rating-size: 22px;
+  }
+
+  .lg {
+    --lg-rating-size: 28px;
+  }
+
+  .starBase {
+    display: block;
+    width: 100%;
+    height: 100%;
+    color: color-mix(in srgb, var(--lg-fg) 26%, transparent);
+  }
+
+  /* 通过 --rating-fill (0~1 无单位比例) 精确裁切实心星，天然兼容整星、半星与悬停预览 */
+  .starFillWrap {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    clip-path: inset(0 calc((1 - var(--rating-fill, 0)) * 100%) 0 0);
+    pointer-events: none;
+    transition: clip-path 150ms var(--lg-ease-out);
+
+    :dir(rtl) & {
+      clip-path: inset(0 0 0 calc((1 - var(--rating-fill, 0)) * 100%));
+    }
+  }
+
+  /* 对标 Apple App Store / macOS 系统星标琥珀金（由 tokens.scss 统一管理深浅色、P3 与高对比） */
+  .starFill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    color: var(--lg-rating);
+  }
+
+  .valueText {
+    color: var(--lg-fg-muted);
+    font-size: var(--lg-text-ui);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .item {
+      transition: color 120ms linear;
+
+      &:hover:not([data-disabled], [data-readonly]),
+      &:active:not([data-disabled], [data-readonly]) {
+        scale: 1;
+      }
+    }
+
+    .starFillWrap {
+      transition: none;
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    .starBase {
+      color: var(--lg-fg-muted);
+    }
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "styles.css": 7500,
+  "styles.css": 8000,
   "button.css": 3500,
   "button-group.css": 3500,
   "action-button.css": 3500,
@@ -64,6 +64,10 @@
   "tree.css": 4200,
   "split-view.css": 3200,
   "tabs2.css": 4200,
+  "otp-input.css": 3400,
+  "rating.css": 3000,
+  "carousel.css": 5000,
+  "scroll-area.css": 4400,
   "index.css": 9000,
   "glass-popup-*.js": 60000,
   "glass-lens-*.js": 15000,

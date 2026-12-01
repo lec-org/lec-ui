@@ -1,0 +1,170 @@
+@use "../../styles/mixins" as mixins;
+
+@layer lg.components {
+  /* ===== Apple HIG 管理账户与数据输入 · OTPInput（零 WebGL） ===== */
+  .root {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--lg-space-2);
+    box-sizing: border-box;
+    font-family: var(--lg-font-sans);
+    user-select: none;
+
+    &[data-disabled] {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+  }
+
+  .group {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .slot {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: var(--lg-otp-w, 40px);
+    height: var(--lg-otp-h, 44px);
+    border: 1px solid var(--lg-border-strong);
+    border-radius: var(--lg-radius-sm);
+    background: var(--lg-surface);
+    box-shadow:
+      inset 0 1px 0 var(--lg-surface-highlight, transparent),
+      inset 0 1px 1px rgb(0 0 0 / 0.03);
+    color: var(--lg-fg);
+    font-family: var(--lg-font-mono);
+    font-size: var(--lg-otp-fs, 1.125rem);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    transition:
+      border-color 140ms var(--lg-ease-out),
+      box-shadow 160ms var(--lg-ease-out),
+      background-color 140ms var(--lg-ease-out),
+      scale 180ms var(--lg-ease-spring);
+
+    &[data-active] {
+      z-index: 1;
+      border-color: var(--lg-ring);
+      box-shadow:
+        0 0 0 3px color-mix(in srgb, var(--lg-ring) 18%, transparent),
+        inset 0 1px 0 var(--lg-surface-highlight, transparent);
+    }
+
+    &[data-filled] {
+      border-color: color-mix(in srgb, var(--lg-fg) 24%, var(--lg-border-strong));
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not([data-active], [data-disabled]) {
+        border-color: color-mix(in srgb, var(--lg-fg) 28%, var(--lg-border-strong));
+      }
+    }
+  }
+
+  .char {
+    display: inline-block;
+    animation: lg-otp-pop 180ms var(--lg-ease-spring) both;
+  }
+
+  @keyframes lg-otp-pop {
+    from {
+      opacity: 0;
+      scale: 0.72;
+    }
+  }
+
+  .caret {
+    position: absolute;
+    width: 1.5px;
+    height: 18px;
+    border-radius: 1px;
+    background: var(--lg-ring);
+    animation: lg-otp-blink 1s steps(2, start) infinite;
+    pointer-events: none;
+  }
+
+  @keyframes lg-otp-blink {
+    0%,
+    49% {
+      opacity: 1;
+    }
+
+    50%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  .separator {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 10px;
+    color: var(--lg-fg-faint);
+    font-weight: 600;
+    user-select: none;
+  }
+
+  .sm {
+    --lg-otp-w: 34px;
+    --lg-otp-h: 38px;
+    --lg-otp-fs: 0.9375rem;
+  }
+
+  .md {
+    --lg-otp-w: 40px;
+    --lg-otp-h: 44px;
+    --lg-otp-fs: 1.125rem;
+  }
+
+  .lg {
+    --lg-otp-w: 46px;
+    --lg-otp-h: 52px;
+    --lg-otp-fs: 1.25rem;
+  }
+
+  .invalid .slot {
+    border-color: var(--lg-danger);
+
+    &[data-active] {
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--lg-danger) 18%, transparent);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slot {
+      transition: border-color 120ms linear;
+    }
+
+    .char {
+      animation: lg-otp-fade 120ms linear both;
+    }
+
+    .caret {
+      animation: none;
+    }
+  }
+
+  @keyframes lg-otp-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    .slot[data-active] {
+      box-shadow: 0 0 0 2.5px var(--lg-ring);
+    }
+
+    .invalid .slot[data-active] {
+      box-shadow: 0 0 0 2.5px var(--lg-danger);
+    }
+  }
+}

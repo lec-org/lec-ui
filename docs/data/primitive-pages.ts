@@ -1974,4 +1974,205 @@ export const PRIMITIVE_PAGES: DocPage[] = [
       },
     ],
   },
+  {
+    slug: "otp-input",
+    group: "primitives",
+    title: "验证码输入 OTPInput",
+    exportName: "OTPInput",
+    subpath: "otp-input",
+    tag: "HIG 账户安全",
+    signature: "对标 Apple HIG 管理账户与隐私规范的一次性验证码分段输入原语，零 WebGL、原生支持短信自动填充与掩码保护。",
+    description:
+      "基于 `@ui-sdk/react/otp-input` 构建，默认按 6 位 3-3 分组排布，原生内置 `autocomplete=\"one-time-code\"`、整段粘贴、退格回跳、闪烁光标、`mask` PIN 码保护与 `onValueCommit` 完成回调。",
+    hero: { id: "primitive-otp-input", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "install",
+        subpath: "otp-input",
+        imports: ["OTPInput", "OTPInputGroup", "OTPInputSlot", "OTPInputSeparator"],
+      },
+      {
+        type: "when",
+        use: [
+          "二次验证（2FA）、邮箱/短信一次性验证码、邀请码与安全 PIN 输入",
+        ],
+        avoid: [
+          "常规不定长密码请使用 `@lec-space/ui/password-input`（`PasswordInput`）",
+          "切勿在用户未输完或刚输入第一位时就过早显示校验错误态",
+        ],
+      },
+      {
+        type: "props",
+        rows: [
+          { name: "value / defaultValue / onValueChange", type: "string", description: "受控或非受控当前验证码字符串" },
+          { name: "onValueCommit", type: "(value: string) => void", description: "全部槽位填满时的自动提交回调" },
+          { name: "maxLength / groupSize", type: "number / number", default: "6 / 3（6位时）", description: "总长度与自动分组每组位宽（传 `0` 关闭分组分隔）" },
+          { name: "size / mask / invalid", type: '"sm" | "md" | "lg" / boolean / boolean', default: '"md" / false / false', description: "槽位尺寸档位、圆点掩码保护与校验错误态" },
+          { name: "pattern", type: "string", description: "允许输入的字符正则（默认数字，如自定义字母数字验证码）" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "rating",
+    group: "primitives",
+    title: "星级评分 Rating",
+    exportName: "Rating",
+    subpath: "rating",
+    tag: "HIG 评分反馈",
+    signature: "基于 @ui-sdk/react/rating 的无障碍星级评分原语，线框/实心双重形态区分分值，支持半星与 RTL 裁切。",
+    description:
+      "遵循 Apple HIG「评分与评论」及无障碍规范：以空心线框与实心填充双重形态传达分值（绝不单靠颜色），原生支持 `step={0.5}` 半星、指针悬停预览、键盘方向键与只读展示态。",
+    hero: { id: "primitive-rating", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "install",
+        subpath: "rating",
+        imports: ["Rating"],
+      },
+      {
+        type: "when",
+        use: [
+          "内容/作品评价、任务正向完成后的轻量满意度反馈与只读口碑展示",
+        ],
+        avoid: [
+          "遵循 Apple HIG 规范：切勿在冷启动、报错后或任务中途弹评分窗口打断用户",
+        ],
+      },
+      {
+        type: "props",
+        rows: [
+          { name: "value / defaultValue / onValueChange", type: "number", description: "受控或非受控当前分值" },
+          { name: "max / step", type: "number / number", default: "5 / 1", description: "总星数与步进精度（传 `0.5` 开启半星评分）" },
+          { name: "size / showValue", type: '"sm" | "md" | "lg" / boolean', default: '"md" / false', description: "星星尺寸档位与是否在右侧展示等宽分值读数" },
+          { name: "readOnly / disabled / deselectable", type: "boolean", default: "false", description: "只读展示态、禁用态与再次点击当前星清零开关" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "carousel",
+    group: "primitives",
+    title: "轮播视图 Carousel",
+    exportName: "Carousel",
+    subpath: "carousel",
+    tag: "HIG 引导展示",
+    signature: "基于原生 CSS Scroll Snap 与 @ui-sdk/react/carousel 的惯性轮播原语，离屏切片自动 inert 保障无障碍。",
+    description:
+      "充分借力触控板双指轻扫、触屏惯性与系统橡皮筋边界，拒绝接管滚轮；提供平滑伸展胶囊指示器、RTL 自动镜像翻页箭头与可选 `CarouselPlayToggle` 播放控制。",
+    hero: { id: "primitive-carousel", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "install",
+        subpath: "carousel",
+        imports: [
+          "Carousel",
+          "CarouselViewport",
+          "CarouselContent",
+          "CarouselItem",
+          "CarouselControls",
+          "CarouselIndicators",
+          "CarouselPrevious",
+          "CarouselNext",
+          "CarouselPlayToggle",
+        ],
+      },
+      {
+        type: "when",
+        use: [
+          "2~5 张紧凑特性概览、图文案例画廊与可跳过的轻量功能引导",
+        ],
+        avoid: [
+          "避免把核心关键操作或强制必读协议藏在后面的轮播页中",
+          "减弱动效偏好下避免依赖自动轮播，务必保留手动前后翻页按钮",
+        ],
+      },
+      {
+        type: "props",
+        rows: [
+          { name: "page / defaultPage / onPageChange", type: "number", description: "（Carousel）1-based 当前页码受控或非受控状态" },
+          { name: "orientation / loop / slidesPerPage", type: '"horizontal" | "vertical" / boolean / number', default: '"horizontal" / false / 1', description: "滚动轴向、首尾循环与每页展示切片数" },
+          { name: "playing / defaultPlaying / interval", type: "boolean / boolean / number", description: "自动轮播播放态与切换间隔（配合 `CarouselPlayToggle` 使用）" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "scroll-area",
+    group: "primitives",
+    title: "滚动容器 ScrollArea",
+    exportName: "ScrollArea",
+    subpath: "scroll-area",
+    tag: "HIG 悬浮滚动条",
+    signature: "仿 macOS 悬浮细滚动条容器，隐藏笨重原生滚动条而不牺牲惯性/键盘/页内查找，可选 Scroll Edge 羽化。",
+    description:
+      "基于 `@ui-sdk/react/scroll-area` 构建，自动跟踪横向/纵向内容溢出，滚动或悬停时柔和浮现悬浮滑块；开启 `scrollEdge` 后自动在未触顶/未触底的溢出边缘叠加 18px 线性渐隐羽化。",
+    hero: { id: "primitive-scroll-area", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "install",
+        subpath: "scroll-area",
+        imports: ["ScrollArea"],
+      },
+      {
+        type: "when",
+        use: [
+          "侧栏大纲、日志流、检查器面板与固定高度分栏内的优雅独立滚动",
+        ],
+        avoid: [
+          "整页文档主滚动保持原生 `window` 滚动即可，切勿用 `ScrollArea` 包裹整页破坏浏览器地址栏收起与滚动记忆",
+        ],
+      },
+      {
+        type: "props",
+        rows: [
+          { name: "orientation", type: '"vertical" | "horizontal" | "both"', default: '"vertical"', description: "启用的悬浮细滚动条轴向" },
+          { name: "bordered", type: "boolean", default: "false", description: "是否附带 macOS 卡片外框圆角与顶边微高光" },
+          { name: "scrollEdge", type: "boolean", default: "false", description: "是否在未触顶/未触底的溢出边缘启用 18px 羽化渐隐遮罩" },
+          { name: "viewportClassName", type: "string", description: "内部视口元素自定义样式类名" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "undo",
+    group: "primitives",
+    title: "撤销与重做 useUndo",
+    exportName: "useUndo",
+    subpath: "undo",
+    tag: "HIG ⌘Z 撤销",
+    signature: "贯彻 Apple HIG「能撤销就不弹窗」的轻量级状态撤销栈 Hook，内置 ⌘Z/⇧⌘Z 快捷键与 Toast 一键撤销。",
+    description:
+      "提供受限容量的不可变 `undo` / `redo` 历史栈与 `commitWithToast` 快捷方法，并自动避让原生输入框文本撤销；同时透传 `@ui-sdk/react/history` 的 `createHistory`、`stageChanges` 与 `describeEntry`。",
+    hero: { id: "primitive-undo", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "install",
+        subpath: "undo",
+        imports: ["useUndo", "createHistory", "stageChanges", "describeEntry"],
+      },
+      {
+        type: "when",
+        use: [
+          "可逆的删除、归档、排序、批量标记等桌面高频操作：直接执行并通过 `commitWithToast` 提供即时撤销",
+          "白板、表单草稿或任务列表需要桌面 `⌘Z` / `⇧⌘Z` 撤销重做体验",
+        ],
+        avoid: [
+          "真正不可逆的高危动作（永久注销账号、清空生产库）请使用 `Alert` 或 `GlassSlideToConfirm`",
+        ],
+      },
+      {
+        type: "props",
+        title: "useUndo(initialValue, options) 参数与返回值",
+        rows: [
+          { name: "limit", type: "number", default: "50", description: "（options）撤销历史栈最大步数上限" },
+          { name: "shortcuts", type: "boolean", default: "false", description: "（options）是否绑定全局 `mod+z` / `mod+shift+z`（自动忽略聚焦中的输入框）" },
+          { name: "onUndo / onRedo", type: "(value: T, label?: string) => void", description: "（options）撤销或重做完成后的回调通知" },
+          { name: "set / commitWithToast", type: "(next, labelOrMessage) => void", description: "（返回值）写入新状态并压栈；`commitWithToast` 自动弹出带「撤销」动作的 Toast" },
+          { name: "undo / redo / reset", type: "function", description: "（返回值）撤销一步、重做一步与清空历史栈重置" },
+          { name: "canUndo / canRedo / pastCount / futureCount", type: "boolean / number", description: "（返回值）用于控制工具栏按钮禁用态与历史深度提示" },
+        ],
+      },
+    ],
+  },
 ];

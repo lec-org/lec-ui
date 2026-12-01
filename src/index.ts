@@ -3,7 +3,7 @@
  *
  * 内部清晰分为三层：
  * - `@lec-space/ui/glass`：Liquid Glass 液态玻璃壳层与交互原子（21 组 + WebGL2 光学引擎）
- * - `@lec-space/ui/primitives`：内容区无玻璃基础原语（43 组，零 WebGL 依赖）
+ * - `@lec-space/ui/primitives`：内容区无玻璃基础原语（48 组，零 WebGL 依赖）
  * - `@lec-space/ui/form`：B 端强类型表单方案（独立子路径，按需加载 `@tanstack/react-form`）
  * - 生产环境亦支持按单组件子路径导入（例如 `@lec-space/ui/dock`、`@lec-space/ui/plain-select`）实现最小按需体积。
  */

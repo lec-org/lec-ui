@@ -24,7 +24,7 @@ export const SPEC_PAGES: DocPage[] = [
           [
             "**目标感 Purpose**",
             "明确不做什么比做什么更重要",
-            "本库仅沉淀纯净原子与表单方案（21 组液态玻璃 + 43 组基础原子 + `@lec-space/ui/form`），严禁混入业务组件",
+            "本库仅沉淀纯净原子与表单方案（21 组液态玻璃 + 48 组基础原子 + `@lec-space/ui/form`），严禁混入业务组件",
           ],
           [
             "**能动性 Agency**",
@@ -194,7 +194,7 @@ export const SPEC_PAGES: DocPage[] = [
           [
             "**数据输入 Entering data**",
             "离散选项优先选择器而非手输；**绝不**用 `placeholder` 替代 `FieldLabel`；不在首字符输入时过早报错（失焦/提交校验，修正时即时清除）；敏感字段掩码且不预填",
-            "`Input` / `NumberInput` / `PasswordInput` / `DatePicker` / `Select` / `Combobox` / `Field` / `form`",
+            "`Input` / `OTPInput` / `NumberInput` / `PasswordInput` / `DatePicker` / `Select` / `Combobox` / `Field` / `form`",
           ],
           [
             "**反馈 Feedback**",
@@ -224,7 +224,7 @@ export const SPEC_PAGES: DocPage[] = [
           [
             "**撤销和重做 Undo and redo**",
             "**能撤销就不弹窗**：可逆删除/归档直接执行并给带「撤销」的 `Toast` + 支持 `⌘Z`/`⇧⌘Z`；仅不可逆高危操作走二次确认",
-            "`Toast`（action）/ `GlassSlideToConfirm` / `Alert`",
+            "`useUndo` / `Toast`（action）/ `GlassSlideToConfirm` / `Alert`",
           ],
           [
             "**拖放 Drag and drop**",
@@ -249,12 +249,12 @@ export const SPEC_PAGES: DocPage[] = [
           [
             "**用户引导 Onboarding**",
             "尽快进入真实产品价值，**严禁强制多页引导墙**；引导简短可跳过且不再强弹；优先采用情境微提示（对标 TipKit）",
-            "`Tip` / `Popover` / `Empty` / `Callout`",
+            "`Tip` / `Carousel` / `Popover` / `Empty` / `Callout`",
           ],
           [
             "**多任务处理 Multitasking**",
             "半屏/窄屏无横向溢出；侧栏/正文/检查器独立滚动、窄屏自动转 `Drawer`；切视图保留滚动与草稿；尊重 `⌘+Click` 新标签打开",
-            "`SplitView` / `GlassSidebar` / `GlassToolbar` / `Drawer` / `Tabs` / `GlassTabs`",
+            "`SplitView` / `ScrollArea` / `GlassSidebar` / `GlassToolbar` / `Drawer` / `Tabs` / `GlassTabs`",
           ],
           [
             "**协作和共享 Collaboration**",

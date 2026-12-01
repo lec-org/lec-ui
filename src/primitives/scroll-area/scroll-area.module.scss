@@ -1,0 +1,197 @@
+@layer lg.components {
+  /* ===== Apple HIG 布局与多任务 · ScrollArea（仿 macOS 悬浮细滚动条 + 边缘羽化，零 WebGL） ===== */
+  .root {
+    position: relative;
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    font-family: var(--lg-font-sans);
+  }
+
+  .bordered {
+    border: 1px solid var(--lg-border);
+    border-radius: var(--lg-radius-md);
+    background: var(--lg-surface);
+    box-shadow: inset 0 1px 0 var(--lg-surface-highlight, transparent);
+  }
+
+  .viewport {
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    &:focus-visible {
+      outline: var(--lg-ring-width, 2px) solid var(--lg-ring, #2788f5);
+      outline-offset: -2px;
+    }
+  }
+
+  /* 可选 macOS Scroll Edge 滚动边缘柔化遮罩（通过 --lg-mask-dir 自动镜像 RTL） */
+  .scrollEdge {
+    --lg-mask-dir: to right;
+
+    :dir(rtl) & {
+      --lg-mask-dir: to left;
+    }
+
+    &[data-overflow-y]:not([data-at-y-start]):not([data-at-y-end]) {
+      mask-image: linear-gradient(
+        to bottom,
+        transparent 0,
+        #000 18px,
+        #000 calc(100% - 18px),
+        transparent 100%
+      );
+    }
+
+    &[data-overflow-y][data-at-y-start]:not([data-at-y-end]) {
+      mask-image: linear-gradient(
+        to bottom,
+        #000 0,
+        #000 calc(100% - 18px),
+        transparent 100%
+      );
+    }
+
+    &[data-overflow-y][data-at-y-end]:not([data-at-y-start]) {
+      mask-image: linear-gradient(
+        to bottom,
+        transparent 0,
+        #000 18px,
+        #000 100%
+      );
+    }
+
+    &[data-overflow-x]:not([data-overflow-y]):not([data-at-x-start]):not([data-at-x-end]) {
+      mask-image: linear-gradient(
+        var(--lg-mask-dir),
+        transparent 0,
+        #000 18px,
+        #000 calc(100% - 18px),
+        transparent 100%
+      );
+    }
+
+    &[data-overflow-x]:not([data-overflow-y])[data-at-x-start]:not([data-at-x-end]) {
+      mask-image: linear-gradient(
+        var(--lg-mask-dir),
+        #000 0,
+        #000 calc(100% - 18px),
+        transparent 100%
+      );
+    }
+
+    &[data-overflow-x]:not([data-overflow-y])[data-at-x-end]:not([data-at-x-start]) {
+      mask-image: linear-gradient(
+        var(--lg-mask-dir),
+        transparent 0,
+        #000 18px,
+        #000 100%
+      );
+    }
+  }
+
+  .content {
+    box-sizing: border-box;
+    min-width: 100%;
+  }
+
+  .scrollbar {
+    position: absolute;
+    z-index: 4;
+    display: flex;
+    box-sizing: border-box;
+    padding: 2px;
+    opacity: 0;
+    touch-action: none;
+    user-select: none;
+    transition:
+      opacity 180ms var(--lg-ease-out),
+      width 160ms var(--lg-ease-out),
+      height 160ms var(--lg-ease-out);
+
+    &[data-visible] {
+      opacity: 1;
+    }
+
+    &[data-orientation="vertical"] {
+      inset-block: 2px;
+      inset-inline-end: 2px;
+      width: 9px;
+      flex-direction: column;
+    }
+
+    &[data-orientation="horizontal"] {
+      inset-inline: 2px;
+      inset-block-end: 2px;
+      height: 9px;
+      flex-direction: row;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        &[data-orientation="vertical"] {
+          width: 11px;
+        }
+
+        &[data-orientation="horizontal"] {
+          height: 11px;
+        }
+
+        .thumb {
+          background: color-mix(in srgb, var(--lg-fg) 42%, transparent);
+        }
+      }
+    }
+
+    &[data-dragging] .thumb {
+      background: color-mix(in srgb, var(--lg-fg) 54%, transparent);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: opacity 110ms linear;
+    }
+  }
+
+  .thumb {
+    position: relative;
+    flex: 0 0 auto;
+    border-radius: var(--lg-radius-pill);
+    background: color-mix(in srgb, var(--lg-fg) 26%, transparent);
+    transition: background-color 140ms var(--lg-ease-out);
+
+    [data-orientation="vertical"] > & {
+      width: 100%;
+    }
+
+    [data-orientation="horizontal"] > & {
+      height: 100%;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  .corner {
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-end: 0;
+    width: var(--scroll-area-corner-width, 0px);
+    height: var(--scroll-area-corner-height, 0px);
+  }
+
+  @media (prefers-contrast: more) {
+    .thumb {
+      background: color-mix(in srgb, var(--lg-fg) 56%, transparent);
+    }
+  }
+}

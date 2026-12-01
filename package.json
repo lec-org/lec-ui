@@ -71,6 +71,21 @@
     "./password-input": "./src/primitives/password-input/index.ts",
     "./date-picker": "./src/primitives/date-picker/index.ts",
     "./file-input": "./src/primitives/file-input/index.ts",
+    "./skeleton": "./src/primitives/skeleton/index.ts",
+    "./accordion": "./src/primitives/accordion/index.ts",
+    "./plain-dropdown-menu": "./src/primitives/dropdown-menu/index.ts",
+    "./context-menu": "./src/primitives/context-menu/index.ts",
+    "./command-palette": "./src/primitives/command-palette/index.ts",
+    "./plain-popover": "./src/primitives/popover/index.ts",
+    "./breadcrumb": "./src/primitives/breadcrumb/index.ts",
+    "./tree": "./src/primitives/tree/index.ts",
+    "./split-view": "./src/primitives/split-view/index.ts",
+    "./plain-tabs": "./src/primitives/tabs/index.ts",
+    "./otp-input": "./src/primitives/otp-input/index.ts",
+    "./rating": "./src/primitives/rating/index.ts",
+    "./carousel": "./src/primitives/carousel/index.ts",
+    "./scroll-area": "./src/primitives/scroll-area/index.ts",
+    "./undo": "./src/primitives/undo/index.ts",
     "./form": "./src/form/index.ts"
   },
   "publishConfig": {
@@ -350,6 +365,26 @@
       "./plain-tabs": {
         "types": "./dist/types/primitives/tabs/index.d.ts",
         "import": "./dist/primitives/tabs/index.js"
+      },
+      "./otp-input": {
+        "types": "./dist/types/primitives/otp-input/index.d.ts",
+        "import": "./dist/primitives/otp-input/index.js"
+      },
+      "./rating": {
+        "types": "./dist/types/primitives/rating/index.d.ts",
+        "import": "./dist/primitives/rating/index.js"
+      },
+      "./carousel": {
+        "types": "./dist/types/primitives/carousel/index.d.ts",
+        "import": "./dist/primitives/carousel/index.js"
+      },
+      "./scroll-area": {
+        "types": "./dist/types/primitives/scroll-area/index.d.ts",
+        "import": "./dist/primitives/scroll-area/index.js"
+      },
+      "./undo": {
+        "types": "./dist/types/primitives/undo/index.d.ts",
+        "import": "./dist/primitives/undo/index.js"
       },
       "./form": {
         "types": "./dist/types/form/index.d.ts",
