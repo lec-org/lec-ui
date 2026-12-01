@@ -2778,7 +2778,7 @@ function PrimitiveHoverCardDemo() {
                 @lec-space/ui
               </Text>
               <Tag tone="brand" size="sm">
-                v0.5.0
+                v0.6.0
               </Tag>
             </div>
             <Text size="caption" tone="muted" style={{ display: "block" }}>
