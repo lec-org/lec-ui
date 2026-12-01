@@ -1,6 +1,11 @@
 "use client";
 
 import {
+  ArrowRightIcon,
+  CheckIcon as BaseCheckIcon,
+  LoaderArcIcon,
+} from "../../icons";
+import {
   useEffect,
   useRef,
   useState,
@@ -77,33 +82,11 @@ const LABEL_MASK: CSSProperties = {
 };
 const BEND: CSSProperties = { scale: "var(--glass-bend, 1)" };
 
-const svgAttrs = {
-  viewBox: "0 0 24 24",
-  fill: "none",
-  stroke: "currentColor",
-  strokeLinecap: "round",
-  strokeLinejoin: "round",
-  "aria-hidden": true,
-} as const;
+const ArrowIcon = () => <ArrowRightIcon strokeWidth={2} />;
 
-const ArrowIcon = () => (
-  <svg {...svgAttrs} strokeWidth="2">
-    <path d="M4 12h14" />
-    <path d="m11 5 7 7-7 7" />
-  </svg>
-);
+const SpinnerIcon = () => <LoaderArcIcon strokeWidth={2.5} data-glass-spin="" />;
 
-const SpinnerIcon = () => (
-  <svg {...svgAttrs} strokeWidth="2.5" data-glass-spin="">
-    <path d="M21 12a9 9 0 1 1-6.22-8.56" />
-  </svg>
-);
-
-const CheckIcon = () => (
-  <svg {...svgAttrs} strokeWidth="2.5">
-    <path data-glass-draw="" d="M4.5 12.75l6 6 9-13.5" />
-  </svg>
-);
+const CheckIcon = () => <BaseCheckIcon strokeWidth={2.5} draw />;
 
 /**
  * 液态玻璃异步液滴动作按钮原子（Merge）。

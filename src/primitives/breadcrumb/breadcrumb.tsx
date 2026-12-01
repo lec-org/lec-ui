@@ -1,4 +1,5 @@
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import { ChevronRightIcon } from "../../icons";
 import { cx } from "../../utils/cx";
 import styles from "./breadcrumb.module.scss";
 
@@ -163,19 +164,5 @@ export function BreadcrumbEllipsis({
 }
 
 function ChevronIcon() {
-  return (
-    <svg
-      width="13"
-      height="13"
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M6 4l4 4-4 4" />
-    </svg>
-  );
+  return <ChevronRightIcon size={13} strokeWidth={2} />;
 }

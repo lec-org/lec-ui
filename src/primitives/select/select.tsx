@@ -1,5 +1,6 @@
 "use client";
 
+import { CheckIcon, ChevronDownIcon } from "../../icons";
 import {
   Select as SdkSelect,
   SelectContent as SdkSelectContent,
@@ -105,15 +106,7 @@ export function Select<T extends string = string>({
       >
         <SdkSelectValue placeholder={placeholder} className={styles.value} />
         <span className={styles.chevron} aria-hidden="true">
-          <svg viewBox="0 0 14 14" fill="none" aria-hidden="true">
-            <path
-              d="M3.75 5.25L7 8.5l3.25-3.25"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+          <ChevronDownIcon size={14} strokeWidth={2} />
         </span>
       </SdkSelectTrigger>
 
@@ -139,15 +132,7 @@ export function Select<T extends string = string>({
             </span>
             {renderEnd?.(opt)}
             <SdkSelectItemIndicator className={styles.check}>
-              <svg viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                <path
-                  d="M3 7.2l2.6 2.6L11 4.2"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+              <CheckIcon size={14} strokeWidth={2.2} />
             </SdkSelectItemIndicator>
           </SdkSelectItem>
         ))}

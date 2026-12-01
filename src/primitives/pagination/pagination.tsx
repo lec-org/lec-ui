@@ -1,6 +1,12 @@
 "use client";
 
 import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  ChevronsLeftIcon,
+  ChevronsRightIcon,
+} from "../../icons";
+import {
   Pagination as SdkPagination,
   PaginationEllipsis as SdkPaginationEllipsis,
   PaginationFirst as SdkPaginationFirst,
@@ -335,17 +341,7 @@ export function PaginationPrevious({
       {...rest}
       className={mergeClassName(cx(styles.btn, styles.navPrev), className)}
     >
-      {children ?? (
-        <svg viewBox="0 0 14 14" fill="none" aria-hidden="true">
-          <path
-            d="M8.75 3.5L5.25 7l3.5 3.5"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      )}
+      {children ?? <ChevronLeftIcon size={14} strokeWidth={2} />}
     </SdkPaginationPrevious>
   );
 }
@@ -362,17 +358,7 @@ export function PaginationNext({
       {...rest}
       className={mergeClassName(cx(styles.btn, styles.navNext), className)}
     >
-      {children ?? (
-        <svg viewBox="0 0 14 14" fill="none" aria-hidden="true">
-          <path
-            d="M5.25 3.5L8.75 7l-3.5 3.5"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      )}
+      {children ?? <ChevronRightIcon size={14} strokeWidth={2} />}
     </SdkPaginationNext>
   );
 }
@@ -389,17 +375,7 @@ export function PaginationFirst({
       {...rest}
       className={mergeClassName(cx(styles.btn, styles.navPrev), className)}
     >
-      {children ?? (
-        <svg viewBox="0 0 14 14" fill="none" aria-hidden="true">
-          <path
-            d="M7.5 3.5L4 7l3.5 3.5M10.5 3.5L7 7l3.5 3.5"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      )}
+      {children ?? <ChevronsLeftIcon size={14} strokeWidth={2} />}
     </SdkPaginationFirst>
   );
 }
@@ -416,17 +392,7 @@ export function PaginationLast({
       {...rest}
       className={mergeClassName(cx(styles.btn, styles.navNext), className)}
     >
-      {children ?? (
-        <svg viewBox="0 0 14 14" fill="none" aria-hidden="true">
-          <path
-            d="M3.5 3.5L7 7l-3.5 3.5M6.5 3.5L10 7l-3.5 3.5"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      )}
+      {children ?? <ChevronsRightIcon size={14} strokeWidth={2} />}
     </SdkPaginationLast>
   );
 }

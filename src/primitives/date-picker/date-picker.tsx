@@ -1,6 +1,13 @@
 "use client";
 
 import {
+  ArrowRightIcon,
+  CalendarIcon as BaseCalendarIcon,
+  ChevronLeftIcon as BaseChevronLeftIcon,
+  ChevronRightIcon as BaseChevronRightIcon,
+  XIcon,
+} from "../../icons";
+import {
   CalendarDay as SdkCalendarDay,
   CalendarGrid as SdkCalendarGrid,
   CalendarHeading as SdkCalendarHeading,
@@ -129,66 +136,19 @@ export interface DateRangePickerProps {
 }
 
 function CalendarIcon() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <rect
-        x="2"
-        y="3.25"
-        width="12"
-        height="10.75"
-        rx="2"
-        stroke="currentColor"
-        strokeWidth="1.35"
-      />
-      <path
-        d="M5.25 1.75v2.5M10.75 1.75v2.5M2 6.75h12"
-        stroke="currentColor"
-        strokeWidth="1.35"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
+  return <BaseCalendarIcon size={16} strokeWidth={1.8} />;
 }
 
 function ChevronLeftIcon() {
-  return (
-    <svg viewBox="0 0 14 14" fill="none" aria-hidden="true">
-      <path
-        d="M8.75 3.5L5.25 7l3.5 3.5"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
+  return <BaseChevronLeftIcon size={14} strokeWidth={2} />;
 }
 
 function ChevronRightIcon() {
-  return (
-    <svg viewBox="0 0 14 14" fill="none" aria-hidden="true">
-      <path
-        d="M5.25 3.5L8.75 7l-3.5 3.5"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
+  return <BaseChevronRightIcon size={14} strokeWidth={2} />;
 }
 
 function ClearIcon() {
-  return (
-    <svg viewBox="0 0 14 14" fill="none" aria-hidden="true">
-      <path
-        d="M4 4l6 6M10 4l-6 6"
-        stroke="currentColor"
-        strokeWidth="1.45"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
+  return <XIcon size={14} strokeWidth={2} />;
 }
 
 function CalendarMonthGrid({ offset = 0 }: { offset?: number }) {
@@ -419,15 +379,7 @@ export function DateRangePicker({
           className={styles.input}
         />
         <span className={styles.rangeSep} aria-hidden="true">
-          <svg viewBox="0 0 14 14" fill="none" aria-hidden="true">
-            <path
-              d="M3 7h8M8.25 4.25L11 7l-2.75 2.75"
-              stroke="currentColor"
-              strokeWidth="1.35"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+          <ArrowRightIcon size={14} strokeWidth={1.8} />
         </span>
         <SdkDatePickerInput
           end

@@ -1,4 +1,10 @@
 import {
+  ChevronLeftIcon as BaseChevronLeftIcon,
+  ChevronRightIcon as BaseChevronRightIcon,
+  PauseIcon as BasePauseIcon,
+  PlayIcon as BasePlayIcon,
+} from "../../icons";
+import {
   Carousel as SdkCarousel,
   CarouselContent as SdkCarouselContent,
   CarouselIndicator as SdkCarouselIndicator,
@@ -349,66 +355,17 @@ export function CarouselPlayToggle({
 }
 
 function PlayIcon() {
-  return (
-    <svg
-      width="13"
-      height="13"
-      viewBox="0 0 16 16"
-      fill="currentColor"
-      aria-hidden="true"
-    >
-      <path d="M4.5 3.1 13 8l-8.5 4.9V3.1Z" />
-    </svg>
-  );
+  return <BasePlayIcon size={13} />;
 }
 
 function PauseIcon() {
-  return (
-    <svg
-      width="13"
-      height="13"
-      viewBox="0 0 16 16"
-      fill="currentColor"
-      aria-hidden="true"
-    >
-      <rect x="3.8" y="3" width="3" height="10" rx="1" />
-      <rect x="9.2" y="3" width="3" height="10" rx="1" />
-    </svg>
-  );
+  return <BasePauseIcon size={13} />;
 }
 
 function ChevronLeftIcon() {
-  return (
-    <svg
-      width="15"
-      height="15"
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M10 3.5 5.5 8 10 12.5" />
-    </svg>
-  );
+  return <BaseChevronLeftIcon size={15} strokeWidth={2} />;
 }
 
 function ChevronRightIcon() {
-  return (
-    <svg
-      width="15"
-      height="15"
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M6 3.5 10.5 8 6 12.5" />
-    </svg>
-  );
+  return <BaseChevronRightIcon size={15} strokeWidth={2} />;
 }

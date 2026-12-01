@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronDownIcon } from "../icons";
 import {
   useCallback,
   useMemo,
@@ -267,15 +268,7 @@ export function FormSection({
                   className={styles.collapseBtn}
                   onClick={() => setCollapsed((prev) => !prev)}
                 >
-                  <svg viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                    <path
-                      d="M3.5 5.25L7 8.75l3.5-3.5"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
+                  <ChevronDownIcon size={14} strokeWidth={2} />
                 </button>
               )}
             </div>

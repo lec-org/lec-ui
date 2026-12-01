@@ -1,4 +1,9 @@
 import {
+  CheckIcon,
+  ChevronDownIcon,
+  XIcon,
+} from "../../icons";
+import {
   Combobox as SdkCombobox,
   ComboboxChip as SdkComboboxChip,
   ComboboxChipRemove as SdkComboboxChipRemove,
@@ -77,17 +82,7 @@ export function ComboboxTrigger({
       {...rest}
       className={mergeClassName(cx(styles.iconBtn, styles.trigger), className)}
     >
-      {children ?? (
-        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-          <path
-            d="M3.5 5.25L7 8.75l3.5-3.5"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      )}
+      {children ?? <ChevronDownIcon size={14} strokeWidth={2} />}
     </SdkComboboxTrigger>
   );
 }
@@ -106,16 +101,7 @@ export function ComboboxClear({
       {...rest}
       className={mergeClassName(styles.iconBtn, className)}
     >
-      {children ?? (
-        <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true">
-          <path
-            d="M3.25 3.25l6.5 6.5M9.75 3.25l-6.5 6.5"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-          />
-        </svg>
-      )}
+      {children ?? <XIcon size={13} strokeWidth={2} />}
     </SdkComboboxClear>
   );
 }
@@ -188,17 +174,7 @@ export function ComboboxItemIndicator({
       {...rest}
       className={mergeClassName(styles.indicator, className)}
     >
-      {children ?? (
-        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-          <path
-            d="M3 7.2l2.6 2.6L11 4.4"
-            stroke="currentColor"
-            strokeWidth="1.7"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      )}
+      {children ?? <CheckIcon size={14} strokeWidth={2.2} />}
     </SdkComboboxItemIndicator>
   );
 }

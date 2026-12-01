@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronRightIcon } from "../../icons";
 import {
   createContext,
   useContext,
@@ -137,23 +138,12 @@ export function GlassSidebarGroup({
             onClick={() => setOpen((v) => !v)}
           >
             <span>{label}</span>
-            <svg
-              width="12"
-              height="12"
-              viewBox="0 0 12 12"
-              fill="none"
+            <ChevronRightIcon
+              size={12}
+              strokeWidth={2.2}
               className={styles.chevron}
               data-open={open ? "" : undefined}
-              aria-hidden="true"
-            >
-              <path
-                d="M4.25 2.5L7.75 6l-3.5 3.5"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+            />
           </button>
         ) : (
           <div className={styles.groupHeader}>{label}</div>

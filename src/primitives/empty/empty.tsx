@@ -1,4 +1,5 @@
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import { InboxIcon } from "../../icons";
 import { cx } from "../../utils/cx";
 import styles from "./empty.module.scss";
 
@@ -37,17 +38,7 @@ export function Empty({
     <div className={cx(styles.root, styles[size], className)} {...rest}>
       {icon !== null && (
         <span className={styles.icon} aria-hidden="true">
-          {icon ?? (
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path
-                d="M4 13.5V17a2 2 0 002 2h12a2 2 0 002-2v-3.5M4 13.5L6.5 6A2 2 0 018.4 4.5h7.2A2 2 0 0117.5 6l2.5 7.5M4 13.5h4.5l1.5 2h4l1.5-2H20"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          )}
+          {icon ?? <InboxIcon size={24} strokeWidth={1.6} />}
         </span>
       )}
       <p className={styles.title}>{title}</p>

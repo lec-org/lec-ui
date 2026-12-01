@@ -1,3 +1,4 @@
+import { SparklesIcon, XIcon } from "../../icons";
 import {
   Popover as SdkPopover,
   PopoverArrow as SdkPopoverArrow,
@@ -344,36 +345,9 @@ export function Tip({
 }
 
 function CloseIcon() {
-  return (
-    <svg
-      width="13"
-      height="13"
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" />
-    </svg>
-  );
+  return <XIcon size={13} strokeWidth={2} />;
 }
 
 function SparkleIcon() {
-  return (
-    <svg
-      width="15"
-      height="15"
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M8 2.2 9.4 6l3.8 1.4-3.8 1.4L8 12.6 6.6 8.8 2.8 7.4 6.6 6 8 2.2Z" />
-    </svg>
-  );
+  return <SparklesIcon size={15} strokeWidth={1.8} />;
 }

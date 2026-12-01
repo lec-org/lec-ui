@@ -6,7 +6,7 @@
 
 # 介绍与组件总览
 
-> LEC 平台统一 UI 组件库：21 组单共享 WebGL2 液态玻璃原子 + 53 组零 WebGL 内容区原语 + @lec-space/ui/form 表单方案。
+> LEC 平台统一 UI 组件库：21 组单共享 WebGL2 液态玻璃原子 + 57 组零 WebGL 内容区原语 + 31 组统一矢量图标集 + @lec-space/ui/form 表单方案。
 
 `@lec-space/ui` 是面向 macOS 27 / 桌面与 Web 应用的双层设计系统：内部清晰划分为 `@lec-space/ui/glass`（液态玻璃壳层与交互焦点）与 `@lec-space/ui/primitives`（克制清晰的内容区无玻璃原语），零 Tailwind、零 Three.js。
 
@@ -14,8 +14,8 @@
 
 - **双层入口架构**：支持按层聚合导入（`@lec-space/ui/glass` / `@lec-space/ui/primitives`）与单组件扁平子路径按需导入（如 `@lec-space/ui/dock`、`@lec-space/ui/segmented-control`）。
 - **单共享原生 WebGL2 引擎**：21 组液态玻璃组件彻底去除 `three` 依赖，共享唯一 WebGL2 Context。
-- **行为内核（`@ui-sdk/react`）**：原生 Top Layer 浮层、焦点陷阱、方向键导航、屏幕阅读器 ARIA 与手势物理全由无头内核接管。
-- **样式隔离（`*.module.scss` + `@layer`）**：零 Tailwind v4 耦合，按子路径导入自动只加载当前组件 0.3~5.5 kB 的作用域 CSS。
+- **行为内核（@ui-sdk/react）**：原生 Top Layer 浮层、焦点陷阱、方向键导航、屏幕阅读器 ARIA 与手势物理全由无头内核接管。
+- **样式隔离（*.module.scss + @layer）**：零 Tailwind v4 耦合，按子路径导入自动只加载当前组件 0.3~5.5 kB 的作用域 CSS。
 - **双层原子纪律**：业务复合组件（日程、导入向导、成员选择器等）严格剥离至上层业务包，本库保持纯粹可复用的原子契约。
 
 ## 组件全景目录
@@ -135,13 +135,13 @@ import { Button, SegmentedControl, GroupBox, Input } from "@lec-space/ui/primiti
 
 | HIG 原则 | 核心含义 | 本库工程落地红线 |
 | :--- | :--- | :--- |
-| **目标感 Purpose** | 明确不做什么比做什么更重要 | 本库仅沉淀纯净原子与表单方案（21 组液态玻璃 + 53 组基础原子 + `@lec-space/ui/form`），严禁混入业务组件 |
+| **目标感 Purpose** | 明确不做什么比做什么更重要 | 本库仅沉淀纯净原子与表单方案（21 组液态玻璃 + 57 组基础原子 + `@lec-space/ui/form`），严禁混入业务组件 |
 | **能动性 Agency** | 让用户掌控局面、可撤销、无意外 | 可逆动作优先直接执行 + 可撤销 `Toast` / `⌘Z`；真正不可逆动作才用 `Alert` / `GlassSlideToConfirm`；异步按钮内置防连点 |
 | **责任感 Responsibility** | 安全、隐私与无障碍包容性 | 全组件响应减弱动效、降低透明度、增强对比度三件套，不单靠颜色传达信息，遵循敏感输入隐私保护 |
 | **熟悉感 Familiarity** | 尊重既有平台习惯与空间一致性 | 遵循 macOS 惯例：`⌘K` 检索、`⌘Z`/`⇧⌘Z` 撤销重做、`Esc` 关浮层、方向键游走、视觉一致则行为一致 |
 | **灵活性 Flexibility** | 适配多样视口、多语言与三模态输入 | `@ui-sdk/react` 托管键鼠/触控板/触屏，支持浏览器字号缩放、分屏自适应与 RTL 书写方向 |
 | **简洁 Simplicity** | 渐进披露，突出主路径，次级退居二线 | 仅焦点壳层用液态玻璃；留白分组优先于分割线；次级操作收进 `GlassDropdownMenu` / `GlassMenu` |
-| **匠心 Craft** | 间距、同心圆角、字距与阻尼经得起逐帧审视 | 同心圆角公式、字号反向联动字距、静止 0% GPU 消耗、61 项导出与体积门禁 |
+| **匠心 Craft** | 间距、同心圆角、字距与阻尼经得起逐帧审视 | 同心圆角公式、字号反向联动字距、静止 0% GPU 消耗、85 项导出与体积门禁 |
 | **愉悦感 Delight** | 前七条全部做对后的自然产物 | 液态拉断、原位膨胀、透镜折射均与手势因果绑定，拒绝无意义的常驻晃动 |
 
 ## 二、macOS 桌面拓扑、空间层级与同心圆角
@@ -160,7 +160,7 @@ import { Button, SegmentedControl, GroupBox, Input } from "@lec-space/ui/primiti
 | 材质层级 | 本库对应组件 / 参数 | 适用场景 | 严禁场景 |
 | :--- | :--- | :--- | :--- |
 | **Regular 标准磨砂** | `GlassCard`（默认 `blur:5, tint:0.7`）、`GlassButton(clear)`、`GlassTabs`、`GlassSelect` | 悬浮工具栏、主操作按钮、选项卡、气泡浮层、关键焦点摘要卡 | 长文阅读底板、大表单、密集列表卡片流、多列表格 |
-| **Clear 通透折射** | `GlassCard(blur:2, tint:0.35)`、`GlassSlider(restFrost:0)` | 悬浮在高饱和图片、彩色画布或视频之上的控制层 | 密集纯文字背景（可读性会崩塌） |
+| **Clear 通透折射** | `GlassCard(blur:2, tint:0.35)`、`GlassSlider(restFrost:0)` | 仅限悬浮在高饱和图片、视频或彩色画布之上的媒体控制层（底层偏亮时加约 `35%` 暗色压暗层） | 密集纯文字背景（可读性会崩塌） |
 | **Tinted 有色着霜** | `GlassButton(tinted)`、`GlassActionButton(tinted)`、`GlassBadge` | 页面唯一主 CTA、高优先级状态徽标 | 同屏超过 3 个高饱和染色玻璃按钮 |
 | **Transient 瞬态玻璃** | `GlassSwitch`、`GlassSlider`、`GlassCheckbox` | 嵌于设置面板，静止克制、按住交互瞬间膨胀为折射透镜 | 静止时大面积高模糊抢夺阅读注意力 |
 | **Solid 纯净表面** | `src/primitives/*`（零 WebGL） | 表单输入、模态 Dialog、抽屉 Drawer、表格 Table、Tooltip、Toast | 滥用 `backdrop-filter` 制造脏灰模糊 |
@@ -199,10 +199,59 @@ import { Button, SegmentedControl, GroupBox, Input } from "@lec-space/ui/primiti
 
 ## 七、编写、品牌、包容性、RTL 与隐私
 
-- **编写（Writing）**：按钮使用动作导向动词（如「删除文件」「保存草稿」，禁用模糊「确定/是/否」）；错误文案讲清「原因 + 解决动作」不责怪用户、不裸露错误码；中文使用规范全角标点，英文 macOS 标题/按钮用 Title Case、说明句用 Sentence case，按钮末尾不加句号。
+- **编写（Writing）**：按钮使用动作导向动词（如「删除文件」「保存草稿」，禁用模糊「确定/是/否」）；列表/表格/表单的 **Section Header 统一使用 Title Case（告别旧版全大写）**；错误文案讲清「原因 + 解决动作」不责怪用户、不裸露错误码；中文使用规范全角标点，英文 macOS 标题/按钮用 Title Case、说明句用 Sentence case，按钮末尾不加句号。
 - **品牌与包容性（Branding & Inclusion）**：品牌表达克制退后（内容优先，用 `--lg-brand` 与排印建立识别而非满屏 Logo）；默认文案与示例数据保持中立包容；按钮与导航禁止写死固定宽度以预留多语言文本膨胀（30%–100%）。
 - **从右到左（RTL）**：优先使用 CSS 逻辑属性（`margin-inline` / `padding-inline` / `inset-inline` / `text-align: start`）；`dir="rtl"` 下方向性箭头、进度条与滑块镜像翻转，时钟、对勾、播放键、数字、代码与品牌 Logo 保持不翻转。
 - **隐私（Privacy）**：密码与令牌默认掩码、配置准确 `autocomplete`、**绝不预填密码**、禁止将敏感值写入 `data-*` 或控制台日志；系统权限仅在用户触发相关功能的上下文按需申请；录音/录屏/共享态保持常驻清晰指示。
+
+---
+
+# 液态玻璃采用规范（Adopting Liquid Glass）
+
+> 对标 Apple 官方《Adopting Liquid Glass》指南、HIG Materials 与 Custom Views 的变体选型、工具栏分组、背景延展、模态演进与合批形变规范。
+
+Liquid Glass 不是给每个盒子加模糊滤镜，而是一套悬浮于内容之上的功能层架构。本规范完整转译 Apple 官方 8 大实践维度，指导在 Web 桌面端克制、精准地采用液态玻璃。
+
+## 一、材质分层、双变体（Regular vs Clear）与去自定义背景
+
+> 核心铁律：严禁在内容层铺设 Liquid Glass（仅滑块/开关/复选框可在按压瞬间化为瞬态玻璃）；同时移除导航栏、工具栏、分栏、Sheet 与 Popover 上冗余的自定义实色或模糊背板，避免遮挡玻璃折射或破坏滚动边缘（Scroll Edge）效果。
+
+| 变体 | 光学与可读性机制 | 适用场景 | 压暗层与红线 |
+| :--- | :--- | :--- | :--- |
+| **Regular（标准，默认）** | 模糊底层并自动调节明度以保障前景文字与图标清晰，配合 Scroll Edge 强化对比 | Toolbar、Sidebar、Popover、Alert、常规按钮与文字较多的浮层 | 默认首选；严禁两层玻璃直接堆叠 |
+| **Clear（通透，媒体专用）** | 极高通透度，最大化透出底层视觉丰富的媒体内容 | **仅限照片、视频、高饱和彩色画布上方**的沉浸控制层 | 底层偏亮时须在玻璃后叠加约 **35% 暗色压暗层（dimming layer）**；严禁用于密集文字底板 |
+| **Tinted（着色突出）** | 在玻璃上叠加品牌/语义染色以传达主次强调（对标 `glassProminent`） | 页面主 CTA、高优先级状态徽标 | 同屏高饱和 `tinted` 玻璃按钮 `<= 3`；需具备浅/深/增强对比完整变体 |
+
+## 二、控件、导航与背景延展（Controls & Navigation）
+
+- **交互唤醒与标准按钮**：滑块与开关旋钮在交互瞬间化为液态玻璃；按钮流畅形变为菜单与 Popover（`useGlassPopup`）；优先使用标准玻璃按钮样式，避免为单按钮硬编码滤镜。
+- **滚动边缘效果（Scroll Edge Effect）**：内容滚动至悬浮栏下方时，通过滚动边缘羽化柔化底层文字以保持前景控件可读（`GlassToolbar` 的 `scrollEdge`；悬浮胶囊态需左右 12% 线性渐隐羽化）。
+- **同心圆角与自适应导航**：控件与窗口保持同心曲率 `R_inner = max(4px, R_outer - Padding)`；支持 Tab Bar ⇄ Sidebar 视口自适应及 Split View（Sidebar + Content + Inspector）连续流式缩放。
+- **背景延展效果（Background Extension Effect）**：针对产品 Hero 图、相册或媒体页，将相邻边缘图像做镜像延展并柔和模糊铺于侧栏/检查器下方，无需真实把正文塞进侧栏底下即可实现端到端全出血视觉延伸。
+- **Tab Bar 随滚动自动微缩**：移动端/紧凑视口向下滚动内容时可自动收起 Tab Bar 退让内容，向上回滚时展开恢复。
+
+## 三、菜单与工具栏分组纪律（Menus & Toolbars）
+
+- **同功能共享玻璃胶囊 + Fixed Spacer 分组**：将功能相近或作用于同一区域的操作放入同一共享玻璃胶囊（如「撤销 + 重做」一组，「批注 + 更多」一组），不同功能组之间用固定间隔（Fixed Spacer）分离成独立胶囊。
+- **同组严禁图文混排**：共享同一玻璃背景的工具栏项**绝不混排纯图标与纯文字按钮**；常用操作优先采用标准图标减噪。
+- **全量图标无障碍标签**：无论是否可见文字，每个工具栏图标必须声明 `aria-label`（桌面建议配 `Tooltip`）。
+- **隐藏整项不留空洞**：条件隐藏工具栏按钮时须隐藏整个工具栏项节点，绝不只隐藏内部内容而在玻璃条中留下空白占位。
+- **上下文菜单对齐滑动操作**：常用菜单项配标准图标加速扫视；上下文菜单顶部高频操作必须与该条目的滑动快捷操作（Swipe Actions）保持一致。
+
+## 四、窗口、模态、列表排印与搜索（Windows, Modals, Layout & Search）
+
+- **连续流式缩放**：窗口与分栏支持任意宽高连续平滑缩放，配合安全区避免内容撞击窗口控制条与标题栏。
+- **Sheet 材质演进**：Sheet 采用更大圆角并审视边缘留白；**Half Sheet** 四周内缩（inset）透出底层上下文，展开至 **Full Height** 时过渡为更高不透明度的实感表面聚焦当前任务。
+- **Action Sheet 源锚定（Source Anchoring）**：优先锚定在触发它的源控件附近内联浮现且不完全阻断外部交互（宽屏/桌面用 `GlassMenu` / `Popover` / `DropdownMenu`；移动端窄屏保留底部双卡 `ActionSheet`）。
+- **列表宽松呼吸感 & Section Header 用 Title Case**：列表、表格与分组表单加大行高、内边距与分区圆角；**分组标题统一改用 Title Case 首字母大写，不再强制全大写（ALL CAPS）**。
+- **搜索位置与尾端独立胶囊**：桌面端置于工具栏右上角，移动端置于底部工具栏并避让软键盘；集成在 Tab Bar 中时作为独立语义搜索胶囊置于**尾端（Trailing End）**。
+
+## 五、自定义玻璃合批、双过渡模式与性能红线
+
+- **统一容器合批渲染**：多个相邻液态玻璃必须纳入共享容器（对应 Apple `GlassEffectContainer` 与本库唯一共享 WebGL2 引擎 `src/engine/engine.ts`），既降低采样开销，又使相邻元素产生真实 SDF 融合（Blending / Union）。
+- **双过渡模式**：位于容器融合间距内的元素切换使用 **`matchedGeometry`**（几何匹配拉丝形变，如按钮展开为菜单）；远距出现/消失使用 **`materialize`**（伴随光学材质成形，而非单一透明度淡入）。
+- **形状与交互克制**：默认胶囊（Capsule），大面板用同心圆角矩形；仅可交互控件开启指针/触控按压流体响应，静态玻璃不乱响应按压。
+- **多配置验收与 0% 静止功耗**：严控同屏液态玻璃数量；默认 `live={false}` 静止自动停机与离屏休眠；每次改动须在 **浅色 / 深色 × 常规 / 降低透明度 / 减弱动效 / 增强对比度** 全组合下验证。
 
 ---
 
@@ -2471,5 +2520,140 @@ import { TimeInput, TimeInputSegment } from "@lec-space/ui/time-input";
 | `granularity / hourCycle` | `"hour" \| "minute" \| "second" / 12 \| 24` | `"minute" / locale 默认` | 时间精度与 12/24 小时显示制 |
 | `min / max` | `string` | — | 允许输入的最小/最大时间边界 |
 | `size / invalid / showIcon / disabled / readOnly` | `"sm" \| "md" \| "lg" / boolean` | `"md" / false / true` | 输入框尺寸档位、校验错误态、前导时钟图标与禁用/只读态 |
+
+---
+
+# 图片与裁剪器 Image / ImageCropper (`Image / ImageCropper`)
+
+> 对标 Apple HIG Image Views 与 Image Wells 的图像原语：防 CLS 骨架渐显 + 破图兜底 + 头像/封面拖拽缩放裁剪。
+
+- 子路径导入：`@lec-space/ui/image`
+
+`Image` 通过显式 `aspectRatio` 杜绝布局抖动并在加载失败时提供优雅占位；`ImageCropper` 基于 `@ui-sdk/react/image-cropper` 提供圆形头像与矩形封面裁剪、滚轮/滑块缩放、90° 旋转、水平镜像与 `cropImage` 导出。
+
+```tsx
+import { Image, ImageCropper, cropImage } from "@lec-space/ui/image";
+```
+
+### 适用场景
+- ✅ 需要稳定宽高比、渐进淡入与破图兜底的文章插图、封面与画廊视图（`Image`）
+- ✅ 用户上传头像或封面后需要交互式平移、缩放、旋转裁剪（`ImageCropper`）
+
+### 避免场景
+- ⛔ 小尺寸圆形人物姓名缩写头像直接使用 `@lec-space/ui/avatar`（`Avatar`）即可
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `src / alt / aspectRatio / fit / radius` | `string / string / CSS aspectRatio / "cover" \| "contain" \| "fill" / "none" \| "sm" \| "md" \| "lg" \| "full"` | `fit="cover" / radius="md"` | （Image）图片源、无障碍替代文、固定比例、填充模式与圆角 |
+| `fallback / caption` | `ReactNode / ReactNode` | — | （Image）加载失败自定义回退与语义 `<figcaption>` 图注 |
+| `src / shape / mode / aspectRatio / height` | `string / "circle" \| "rectangle" / "frame" \| "box" / number / number` | `"circle" / "frame" / 240` | （ImageCropper）裁剪源图、选区形状、交互模式、锁定宽高比与视口高度 |
+| `onCropChange / onCropCommit / showControls` | `(crop, details) => void / boolean` | `showControls=true` | （ImageCropper）裁剪区域变更回调（可直接传入 `cropImage` 导出）与内置工具栏开关 |
+
+---
+
+# 悬停预览卡 HoverCard (`HoverCard`)
+
+> 对标 macOS Quick Look 的富媒体悬停预览浮层，零 WebGL、支持延迟开关与指针安全移行。
+
+- 子路径导入：`@lec-space/ui/hover-card`
+
+基于 `@ui-sdk/react/hover-card` 构建，用于在悬停成员 `@Mention`、链接或文件条目时展示头像、简介与关键指标预览，与仅承载简短纯文本的 `Tooltip` 严格分工。
+
+```tsx
+import { HoverCard, HoverCardTrigger, HoverCardContent, HoverCardArrow } from "@lec-space/ui/hover-card";
+```
+
+### 适用场景
+- ✅ 成员名片预览、文档/链接富媒体摘要与鼠标移入即可浏览的非阻断预览卡
+
+### 避免场景
+- ⛔ 仅展示 2~6 个字的按钮名称或快捷键提示请使用 `@lec-space/ui/tooltip`（`Tooltip`）
+- ⛔ 需要点击持久展开并完成表单编辑的浮层请使用 `@lec-space/ui/plain-popover`（`Popover`）
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `open / defaultOpen / onOpenChange` | `boolean` | — | （HoverCard）受控或非受控显隐状态 |
+| `delay / closeDelay` | `number / number` | — | （HoverCard）悬停展开延迟与移出收起缓冲时长（毫秒） |
+| `side / align / sideOffset` | `"top" \| "bottom" \| "left" \| "right" / "start" \| "center" \| "end" / number` | `sideOffset=8` | （HoverCardContent）相对触发器的浮现方向与偏移 |
+
+---
+
+# 应用菜单栏 Menubar (`Menubar`)
+
+> 对标 macOS 桌面应用顶部菜单栏（文件/编辑/视图/帮助），展开后划过相邻标题丝滑切换，零 WebGL。
+
+- 子路径导入：`@lec-space/ui/menubar`
+
+基于 `@ui-sdk/react/menubar` 与无玻璃 `DropdownMenu` 构建，支持单 Tab 焦点站、方向键跨菜单无缝游走、复选/单选菜单项与快捷键提示。
+
+```tsx
+import { Menubar, MenubarMenu, MenubarTrigger, MenubarContent, MenubarItem, MenubarCheckboxItem, MenubarRadioGroup, MenubarRadioItem, MenubarSeparator } from "@lec-space/ui/menubar";
+```
+
+### 适用场景
+- ✅ 文档编辑器、画布工具、Web IDE 等桌面级工作台顶部多组结构化命令栏
+
+### 避免场景
+- ⛔ 单个独立的按钮下拉操作菜单直接使用 `DropdownMenu` 即可
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `orientation / loop / disabled` | `"horizontal" \| "vertical" / boolean / boolean` | `"horizontal" / true / false` | （Menubar）排列方向、方向键首尾循环与整栏禁用态 |
+| `shortcutHint / destructive / icon` | `string / boolean / ReactNode` | — | （MenubarItem）右侧快捷键提示、危险操作红与前导图标 |
+
+---
+
+# 操作表 ActionSheet (`ActionSheet`)
+
+> 对标 Apple HIG Action Sheets 的经典双卡底部操作单：上方操作组 + 下方独立加粗取消卡，支持手势下滑关闭。
+
+- 子路径导入：`@lec-space/ui/action-sheet`
+
+基于 `@ui-sdk/react/drawer`（`side="bottom"` 原生 Top Layer）构建，零 WebGL；专为窄屏/移动 Web 端与触控友好场景设计，内置 `>= 50px` 舒适点击热区、安全区留白与危险项语义区分。
+
+```tsx
+import { ActionSheet, ActionSheetTrigger, ActionSheetContent, ActionSheetGroup, ActionSheetHeader, ActionSheetTitle, ActionSheetDescription, ActionSheetAction, ActionSheetCancel } from "@lec-space/ui/action-sheet";
+```
+
+### 适用场景
+- ✅ 触控端/窄屏场景下由明确按钮触发的 2~5 项关联操作或删除确认
+
+### 避免场景
+- ⛔ 遵循 Apple《Adopting Liquid Glass》源锚定规范：桌面宽屏下按钮旁的上下文确认操作请优先从触发源内联弹出（`GlassMenu` / `DropdownMenu` / `Popover`）
+- ⛔ 关键数据丢失或系统级阻断警告请使用 `@lec-space/ui/alert`（`Alert`）
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `open / defaultOpen / onOpenChange` | `boolean` | — | （ActionSheet）受控或非受控弹层状态 |
+| `destructive / icon / action` | `boolean / ReactNode / async fn` | — | （ActionSheetAction）语义危险红、前导图标与支持防连点的异步动作回调 |
+| `children` | `ReactNode` | `"取消"` | （ActionSheetCancel）底部独立取消卡片文案 |
+
+---
+
+# 矢量图标集 Icons (`@lec-space/ui/icons`)
+
+> 31 组 SF Symbols 光学对齐 24×24 矢量图标：统一收敛全库共用图标，零外部依赖、全按需 Tree-shaking。
+
+- 子路径导入：`@lec-space/ui/icons`
+
+所有组件库内部共用的方向箭头、关闭/清除、选中对勾、语义状态、加载指示器及时间/文件/媒体/工具图标已全部收敛至 `@lec-space/ui/icons`。支持 `size` / `strokeWidth` / `currentColor` 继承，装饰态默认自动 `aria-hidden="true"`，传入 `aria-label` 自动切换为 `role="img"`。
+
+```tsx
+import { SearchIcon, ChevronRightIcon, CheckIcon, XIcon, StarIcon } from "@lec-space/ui/icons";
+```
+
+### 适用场景
+- ✅ 组件库内部与宿主应用需要轻量、零依赖、与 `@lec-space/ui` 线宽和视觉重心完全一致的常用界面图标
+- ✅ 需要用 `createIcon` 按同一套光学与无障碍契约快速扩展业务图标
+
+### 避免场景
+- ⛔ 需要上千个行业专属图形时，可按需搭配 `lucide-react` 等第三方全量图标库使用
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `size` | `number \| string` | `16` | 图标宽高尺寸（推荐 14 / 16 / 18 / 20 / 24px 阶梯） |
+| `strokeWidth` | `number \| string` | `1.75` | 24×24 视图框下的线条粗细，随相邻字重微调 |
+| `aria-label` | `string` | — | 不传时自动 `aria-hidden="true"`；传入时自动切换 `role="img"` 供屏幕阅读器播报 |
+| `filled / draw / trackOpacity` | `boolean / boolean / number` | — | 分别用于 `StarIcon` 实心态、`CheckIcon` 描边动画、`SpinnerIcon` 底轨透明度 |
 
 ---

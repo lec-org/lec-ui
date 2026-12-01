@@ -1,0 +1,284 @@
+@use "../../styles/mixins" as mixins;
+
+@layer lg.components {
+  /* ===== Apple HIG 内容与输入 · Image / ImageCropper（零 WebGL） ===== */
+  .figure {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .frame {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    background: var(--lg-muted);
+    box-shadow: inset 0 0 0 1px var(--lg-border);
+  }
+
+  .radius_none {
+    border-radius: 0;
+  }
+
+  .radius_sm {
+    border-radius: var(--lg-radius-xs);
+  }
+
+  .radius_md {
+    border-radius: var(--lg-radius-md);
+  }
+
+  .radius_lg {
+    border-radius: var(--lg-radius-lg);
+  }
+
+  .radius_full {
+    border-radius: var(--lg-radius-pill);
+  }
+
+  .skeleton {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      var(--lg-muted) 25%,
+      color-mix(in srgb, var(--lg-fg) 6%, var(--lg-muted)) 50%,
+      var(--lg-muted) 75%
+    );
+    background-size: 200% 100%;
+    animation: lg-img-shimmer 1.5s ease-in-out infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  @keyframes lg-img-shimmer {
+    from {
+      background-position: 200% 0;
+    }
+
+    to {
+      background-position: -200% 0;
+    }
+  }
+
+  .img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 220ms var(--lg-ease-out);
+
+    &.loaded {
+      opacity: 1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: opacity 120ms linear;
+    }
+  }
+
+  .fit_cover {
+    object-fit: cover;
+  }
+
+  .fit_contain {
+    object-fit: contain;
+  }
+
+  .fit_fill {
+    object-fit: fill;
+  }
+
+  .fallback {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: var(--lg-fg-faint);
+    font-family: var(--lg-font-sans);
+    font-size: var(--lg-text-caption);
+  }
+
+  .caption {
+    color: var(--lg-fg-muted);
+    font-family: var(--lg-font-sans);
+    font-size: var(--lg-text-caption);
+    line-height: 1.45;
+  }
+
+  /* ===== ImageCropper 裁剪器 ===== */
+  .cropperRoot {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    font-family: var(--lg-font-sans);
+    user-select: none;
+  }
+
+  .cropperViewport {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    padding: 16px;
+    box-sizing: border-box;
+    border: 1px solid var(--lg-border);
+    border-radius: var(--lg-radius-md);
+    background: var(--lg-stage);
+    touch-action: none;
+    cursor: grab;
+
+    &[data-dragging] {
+      cursor: grabbing;
+    }
+  }
+
+  .cropperImg {
+    display: block;
+    max-width: none;
+    pointer-events: none;
+  }
+
+  .cropperSelection {
+    box-sizing: border-box;
+    border: 1.5px solid var(--lg-brand-fg);
+    border-radius: var(--lg-radius-xs);
+    box-shadow: 0 0 0 9999px rgb(0 0 0 / 0.54);
+
+    &[data-shape="circle"] {
+      border-radius: var(--lg-radius-pill);
+    }
+
+    &:focus-visible {
+      outline: var(--lg-ring-width, 2px) solid var(--lg-ring);
+      outline-offset: 2px;
+    }
+  }
+
+  /* 拖拽时浮现的三分法构图网格 */
+  .cropperGrid {
+    border-radius: inherit;
+    opacity: 0;
+    background-image:
+      linear-gradient(
+        to right,
+        transparent calc(33.333% - 0.5px),
+        rgb(255 255 255 / 0.45) 33.333%,
+        transparent calc(33.333% + 0.5px),
+        transparent calc(66.666% - 0.5px),
+        rgb(255 255 255 / 0.45) 66.666%,
+        transparent calc(66.666% + 0.5px)
+      ),
+      linear-gradient(
+        to bottom,
+        transparent calc(33.333% - 0.5px),
+        rgb(255 255 255 / 0.45) 33.333%,
+        transparent calc(33.333% + 0.5px),
+        transparent calc(66.666% - 0.5px),
+        rgb(255 255 255 / 0.45) 66.666%,
+        transparent calc(66.666% + 0.5px)
+      );
+    transition: opacity 160ms var(--lg-ease-out);
+
+    &[data-dragging] {
+      opacity: 1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: opacity 110ms linear;
+    }
+  }
+
+  .cropperHandle {
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--lg-brand-fg);
+    border-radius: var(--lg-radius-pill);
+    background: var(--lg-brand);
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.32);
+    transform: translate(-50%, -50%);
+
+    &:focus-visible {
+      outline: var(--lg-ring-width, 2px) solid var(--lg-ring);
+      outline-offset: 2px;
+    }
+  }
+
+  .cropperControls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
+    border: 1px solid var(--lg-border);
+    border-radius: var(--lg-radius-sm);
+    background: var(--lg-surface);
+    box-shadow: inset 0 1px 0 var(--lg-surface-highlight);
+  }
+
+  .zoomLabel {
+    color: var(--lg-fg-muted);
+    font-size: var(--lg-text-caption);
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .cropperZoom {
+    flex: 1 1 0;
+    min-width: 0;
+    accent-color: var(--lg-brand);
+    cursor: pointer;
+  }
+
+  .cropperActions {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--lg-space-2);
+    flex-shrink: 0;
+  }
+
+  .cropperBtn {
+    @include mixins.focus-ring;
+    @include mixins.pressable;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--lg-border-strong);
+    border-radius: var(--lg-radius-xs);
+    background: var(--lg-surface-elevated);
+    color: var(--lg-fg);
+    cursor: pointer;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not([disabled]) {
+        background: var(--lg-muted);
+      }
+    }
+
+    &[disabled] {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    .frame,
+    .cropperViewport,
+    .cropperControls {
+      border-color: var(--lg-border-strong);
+    }
+  }
+}

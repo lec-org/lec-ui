@@ -1,5 +1,6 @@
 "use client";
 
+import { CheckIcon, ChevronRightIcon } from "../../icons";
 import {
   Menu,
   MenuCheckboxItem,
@@ -83,16 +84,6 @@ export type GlassMenuSubTriggerProps = {
   ComponentProps<typeof MenuSubTrigger>,
   "children" | "className" | "render"
 >;
-
-const svgAttrs = {
-  "aria-hidden": true,
-  viewBox: "0 0 24 24",
-  fill: "none",
-  stroke: "currentColor",
-  strokeWidth: 2,
-  strokeLinecap: "round",
-  strokeLinejoin: "round",
-} as const;
 
 /**
  * 液态玻璃结构化菜单原子（Grow）。
@@ -180,9 +171,7 @@ export function GlassMenuCheckboxItem({
     >
       {children}
       <MenuItemIndicator className={styles.indicator}>
-        <svg {...svgAttrs} strokeWidth={2.4}>
-          <path d="M5 12.5l4.5 4.5L19 7.5" />
-        </svg>
+        <CheckIcon strokeWidth={2.4} />
       </MenuItemIndicator>
     </MenuCheckboxItem>
   );
@@ -267,9 +256,7 @@ export function GlassMenuSubTrigger({
       {...rest}
     >
       {children}
-      <svg {...svgAttrs} className={styles.subChevron}>
-        <path d="M9 6l6 6-6 6" />
-      </svg>
+      <ChevronRightIcon className={styles.subChevron} strokeWidth={2} />
     </MenuSubTrigger>
   );
 }

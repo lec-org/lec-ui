@@ -12,6 +12,7 @@
     ".": "./src/index.ts",
     "./glass": "./src/glass/index.ts",
     "./primitives": "./src/primitives/index.ts",
+    "./icons": "./src/icons/index.ts",
     "./styles": "./src/styles/index.scss",
     "./styles.css": "./src/styles/index.scss",
     "./styles/tokens": "./src/styles/tokens.scss",
@@ -91,6 +92,10 @@
     "./gauge": "./src/primitives/gauge/index.ts",
     "./color-picker": "./src/primitives/color-picker/index.ts",
     "./time-input": "./src/primitives/time-input/index.ts",
+    "./image": "./src/primitives/image/index.ts",
+    "./hover-card": "./src/primitives/hover-card/index.ts",
+    "./menubar": "./src/primitives/menubar/index.ts",
+    "./action-sheet": "./src/primitives/action-sheet/index.ts",
     "./form": "./src/form/index.ts"
   },
   "publishConfig": {
@@ -108,6 +113,10 @@
       "./primitives": {
         "types": "./dist/types/primitives/index.d.ts",
         "import": "./dist/primitives/index.js"
+      },
+      "./icons": {
+        "types": "./dist/types/icons/index.d.ts",
+        "import": "./dist/icons/index.js"
       },
       "./styles": "./dist/styles.css",
       "./styles.css": "./dist/styles.css",
@@ -410,6 +419,22 @@
       "./time-input": {
         "types": "./dist/types/primitives/time-input/index.d.ts",
         "import": "./dist/primitives/time-input/index.js"
+      },
+      "./image": {
+        "types": "./dist/types/primitives/image/index.d.ts",
+        "import": "./dist/primitives/image/index.js"
+      },
+      "./hover-card": {
+        "types": "./dist/types/primitives/hover-card/index.d.ts",
+        "import": "./dist/primitives/hover-card/index.js"
+      },
+      "./menubar": {
+        "types": "./dist/types/primitives/menubar/index.d.ts",
+        "import": "./dist/primitives/menubar/index.js"
+      },
+      "./action-sheet": {
+        "types": "./dist/types/primitives/action-sheet/index.d.ts",
+        "import": "./dist/primitives/action-sheet/index.js"
       },
       "./form": {
         "types": "./dist/types/form/index.d.ts",

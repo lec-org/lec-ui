@@ -1,5 +1,6 @@
 import { Button as SdkButton } from "@ui-sdk/react/button";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import { SpinnerIcon } from "../../icons";
 import { cx, mergeClassName } from "../../utils/cx";
 import styles from "./button.module.scss";
 
@@ -33,27 +34,7 @@ export type ButtonProps = Omit<
 };
 
 const PendingIcon = () => (
-  <svg
-    viewBox="0 0 20 20"
-    fill="none"
-    className={styles.spinner}
-    aria-hidden="true"
-  >
-    <circle
-      cx="10"
-      cy="10"
-      r="7.5"
-      stroke="currentColor"
-      strokeOpacity="0.25"
-      strokeWidth="2"
-    />
-    <path
-      d="M17.5 10A7.5 7.5 0 0 0 10 2.5"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-    />
-  </svg>
+  <SpinnerIcon className={styles.spinner} trackOpacity={0.25} />
 );
 
 /**

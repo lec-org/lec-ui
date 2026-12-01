@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronDownIcon } from "../../icons";
 import {
   Select,
   SelectContent,
@@ -87,18 +88,7 @@ export function GlassSelect({
         <SelectTrigger data-glass-host="" className={styles.trigger}>
           <GlassPopupAnchor popup={popup} />
           <SelectValue />
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className={styles.chevron}
-          >
-            <path d="m6 9 6 6 6-6" />
-          </svg>
+          <ChevronDownIcon strokeWidth={2} className={styles.chevron} />
         </SelectTrigger>
       </div>
       <SelectContent

@@ -2362,4 +2362,209 @@ export const PRIMITIVE_PAGES: DocPage[] = [
       },
     ],
   },
+  {
+    slug: "image",
+    group: "primitives",
+    title: "图片与裁剪器 Image / ImageCropper",
+    exportName: "Image / ImageCropper",
+    subpath: "image",
+    tag: "HIG 图像裁剪",
+    signature: "对标 Apple HIG Image Views 与 Image Wells 的图像原语：防 CLS 骨架渐显 + 破图兜底 + 头像/封面拖拽缩放裁剪。",
+    description:
+      "`Image` 通过显式 `aspectRatio` 杜绝布局抖动并在加载失败时提供优雅占位；`ImageCropper` 基于 `@ui-sdk/react/image-cropper` 提供圆形头像与矩形封面裁剪、滚轮/滑块缩放、90° 旋转、水平镜像与 `cropImage` 导出。",
+    hero: { id: "primitive-image", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "install",
+        subpath: "image",
+        imports: ["Image", "ImageCropper", "cropImage"],
+      },
+      {
+        type: "when",
+        use: [
+          "需要稳定宽高比、渐进淡入与破图兜底的文章插图、封面与画廊视图（`Image`）",
+          "用户上传头像或封面后需要交互式平移、缩放、旋转裁剪（`ImageCropper`）",
+        ],
+        avoid: [
+          "小尺寸圆形人物姓名缩写头像直接使用 `@lec-space/ui/avatar`（`Avatar`）即可",
+        ],
+      },
+      {
+        type: "props",
+        rows: [
+          { name: "src / alt / aspectRatio / fit / radius", type: 'string / string / CSS aspectRatio / "cover" | "contain" | "fill" / "none" | "sm" | "md" | "lg" | "full"', default: 'fit="cover" / radius="md"', description: "（Image）图片源、无障碍替代文、固定比例、填充模式与圆角" },
+          { name: "fallback / caption", type: "ReactNode / ReactNode", description: "（Image）加载失败自定义回退与语义 `<figcaption>` 图注" },
+          { name: "src / shape / mode / aspectRatio / height", type: 'string / "circle" | "rectangle" / "frame" | "box" / number / number', default: '"circle" / "frame" / 240', description: "（ImageCropper）裁剪源图、选区形状、交互模式、锁定宽高比与视口高度" },
+          { name: "onCropChange / onCropCommit / showControls", type: "(crop, details) => void / boolean", default: "showControls=true", description: "（ImageCropper）裁剪区域变更回调（可直接传入 `cropImage` 导出）与内置工具栏开关" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "hover-card",
+    group: "primitives",
+    title: "悬停预览卡 HoverCard",
+    exportName: "HoverCard",
+    subpath: "hover-card",
+    tag: "HIG 轻预览",
+    signature: "对标 macOS Quick Look 的富媒体悬停预览浮层，零 WebGL、支持延迟开关与指针安全移行。",
+    description:
+      "基于 `@ui-sdk/react/hover-card` 构建，用于在悬停成员 `@Mention`、链接或文件条目时展示头像、简介与关键指标预览，与仅承载简短纯文本的 `Tooltip` 严格分工。",
+    hero: { id: "primitive-hover-card", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "install",
+        subpath: "hover-card",
+        imports: ["HoverCard", "HoverCardTrigger", "HoverCardContent", "HoverCardArrow"],
+      },
+      {
+        type: "when",
+        use: [
+          "成员名片预览、文档/链接富媒体摘要与鼠标移入即可浏览的非阻断预览卡",
+        ],
+        avoid: [
+          "仅展示 2~6 个字的按钮名称或快捷键提示请使用 `@lec-space/ui/tooltip`（`Tooltip`）",
+          "需要点击持久展开并完成表单编辑的浮层请使用 `@lec-space/ui/plain-popover`（`Popover`）",
+        ],
+      },
+      {
+        type: "props",
+        rows: [
+          { name: "open / defaultOpen / onOpenChange", type: "boolean", description: "（HoverCard）受控或非受控显隐状态" },
+          { name: "delay / closeDelay", type: "number / number", description: "（HoverCard）悬停展开延迟与移出收起缓冲时长（毫秒）" },
+          { name: "side / align / sideOffset", type: '"top" | "bottom" | "left" | "right" / "start" | "center" | "end" / number', default: "sideOffset=8", description: "（HoverCardContent）相对触发器的浮现方向与偏移" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "menubar",
+    group: "primitives",
+    title: "应用菜单栏 Menubar",
+    exportName: "Menubar",
+    subpath: "menubar",
+    tag: "HIG 菜单栏",
+    signature: "对标 macOS 桌面应用顶部菜单栏（文件/编辑/视图/帮助），展开后划过相邻标题丝滑切换，零 WebGL。",
+    description:
+      "基于 `@ui-sdk/react/menubar` 与无玻璃 `DropdownMenu` 构建，支持单 Tab 焦点站、方向键跨菜单无缝游走、复选/单选菜单项与快捷键提示。",
+    hero: { id: "primitive-menubar", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "install",
+        subpath: "menubar",
+        imports: [
+          "Menubar",
+          "MenubarMenu",
+          "MenubarTrigger",
+          "MenubarContent",
+          "MenubarItem",
+          "MenubarCheckboxItem",
+          "MenubarRadioGroup",
+          "MenubarRadioItem",
+          "MenubarSeparator",
+        ],
+      },
+      {
+        type: "when",
+        use: [
+          "文档编辑器、画布工具、Web IDE 等桌面级工作台顶部多组结构化命令栏",
+        ],
+        avoid: [
+          "单个独立的按钮下拉操作菜单直接使用 `DropdownMenu` 即可",
+        ],
+      },
+      {
+        type: "props",
+        rows: [
+          { name: "orientation / loop / disabled", type: '"horizontal" | "vertical" / boolean / boolean', default: '"horizontal" / true / false', description: "（Menubar）排列方向、方向键首尾循环与整栏禁用态" },
+          { name: "shortcutHint / destructive / icon", type: "string / boolean / ReactNode", description: "（MenubarItem）右侧快捷键提示、危险操作红与前导图标" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "action-sheet",
+    group: "primitives",
+    title: "操作表 ActionSheet",
+    exportName: "ActionSheet",
+    subpath: "action-sheet",
+    tag: "HIG 底部操作表",
+    signature: "对标 Apple HIG Action Sheets 的经典双卡底部操作单：上方操作组 + 下方独立加粗取消卡，支持手势下滑关闭。",
+    description:
+      "基于 `@ui-sdk/react/drawer`（`side=\"bottom\"` 原生 Top Layer）构建，零 WebGL；专为窄屏/移动 Web 端与触控友好场景设计，内置 `>= 50px` 舒适点击热区、安全区留白与危险项语义区分。",
+    hero: { id: "primitive-action-sheet", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "install",
+        subpath: "action-sheet",
+        imports: [
+          "ActionSheet",
+          "ActionSheetTrigger",
+          "ActionSheetContent",
+          "ActionSheetGroup",
+          "ActionSheetHeader",
+          "ActionSheetTitle",
+          "ActionSheetDescription",
+          "ActionSheetAction",
+          "ActionSheetCancel",
+        ],
+      },
+      {
+        type: "when",
+        use: [
+          "触控端/窄屏场景下由明确按钮触发的 2~5 项关联操作或删除确认",
+        ],
+        avoid: [
+          "遵循 Apple《Adopting Liquid Glass》源锚定规范：桌面宽屏下按钮旁的上下文确认操作请优先从触发源内联弹出（`GlassMenu` / `DropdownMenu` / `Popover`）",
+          "关键数据丢失或系统级阻断警告请使用 `@lec-space/ui/alert`（`Alert`）",
+        ],
+      },
+      {
+        type: "props",
+        rows: [
+          { name: "open / defaultOpen / onOpenChange", type: "boolean", description: "（ActionSheet）受控或非受控弹层状态" },
+          { name: "destructive / icon / action", type: "boolean / ReactNode / async fn", description: "（ActionSheetAction）语义危险红、前导图标与支持防连点的异步动作回调" },
+          { name: "children", type: "ReactNode", default: '"取消"', description: "（ActionSheetCancel）底部独立取消卡片文案" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "icons",
+    group: "primitives",
+    title: "矢量图标集 Icons",
+    exportName: "@lec-space/ui/icons",
+    subpath: "icons",
+    tag: "统一图标层",
+    signature: "31 组 SF Symbols 光学对齐 24×24 矢量图标：统一收敛全库共用图标，零外部依赖、全按需 Tree-shaking。",
+    description:
+      "所有组件库内部共用的方向箭头、关闭/清除、选中对勾、语义状态、加载指示器及时间/文件/媒体/工具图标已全部收敛至 `@lec-space/ui/icons`。支持 `size` / `strokeWidth` / `currentColor` 继承，装饰态默认自动 `aria-hidden=\"true\"`，传入 `aria-label` 自动切换为 `role=\"img\"`。",
+    hero: { id: "primitive-icons", backdrop: "neutral" },
+    blocks: [
+      {
+        type: "install",
+        subpath: "icons",
+        imports: ["SearchIcon", "ChevronRightIcon", "CheckIcon", "XIcon", "StarIcon"],
+      },
+      {
+        type: "when",
+        use: [
+          "组件库内部与宿主应用需要轻量、零依赖、与 `@lec-space/ui` 线宽和视觉重心完全一致的常用界面图标",
+          "需要用 `createIcon` 按同一套光学与无障碍契约快速扩展业务图标",
+        ],
+        avoid: [
+          "需要上千个行业专属图形时，可按需搭配 `lucide-react` 等第三方全量图标库使用",
+        ],
+      },
+      {
+        type: "props",
+        rows: [
+          { name: "size", type: "number | string", default: "16", description: "图标宽高尺寸（推荐 14 / 16 / 18 / 20 / 24px 阶梯）" },
+          { name: "strokeWidth", type: "number | string", default: "1.75", description: "24×24 视图框下的线条粗细，随相邻字重微调" },
+          { name: "aria-label", type: "string", description: "不传时自动 `aria-hidden=\"true\"`；传入时自动切换 `role=\"img\"` 供屏幕阅读器播报" },
+          { name: "filled / draw / trackOpacity", type: "boolean / boolean / number", description: "分别用于 `StarIcon` 实心态、`CheckIcon` 描边动画、`SpinnerIcon` 底轨透明度" },
+        ],
+      },
+    ],
+  },
 ];

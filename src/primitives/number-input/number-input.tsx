@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronDownIcon, ChevronUpIcon } from "../../icons";
 import {
   NumberInput as SdkNumberInput,
   NumberInputControl as SdkNumberInputControl,
@@ -140,29 +141,13 @@ export function NumberInput({
               aria-label="增加数值"
               className={cx(styles.stepBtn, styles.stepUp)}
             >
-              <svg viewBox="0 0 10 10" fill="none" aria-hidden="true">
-                <path
-                  d="M2.5 6.25L5 3.75l2.5 2.5"
-                  stroke="currentColor"
-                  strokeWidth="1.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+              <ChevronUpIcon size={10} strokeWidth={2.4} />
             </SdkNumberInputIncrement>
             <SdkNumberInputDecrement
               aria-label="减少数值"
               className={cx(styles.stepBtn, styles.stepDown)}
             >
-              <svg viewBox="0 0 10 10" fill="none" aria-hidden="true">
-                <path
-                  d="M2.5 3.75L5 6.25l2.5-2.5"
-                  stroke="currentColor"
-                  strokeWidth="1.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+              <ChevronDownIcon size={10} strokeWidth={2.4} />
             </SdkNumberInputDecrement>
           </span>
         )}

@@ -34,21 +34,31 @@
 .panel {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
+  box-sizing: border-box;
   width: 100%;
   max-width: 380px;
-  padding: 20px;
+  padding: 14px;
   border: 1px solid var(--lg-border);
   border-radius: 16px;
   background: var(--lg-surface);
+
+  @media (min-width: 640px) {
+    gap: 16px;
+    padding: 20px;
+  }
 }
 
 .cardGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 14px;
   width: 100%;
   max-width: 580px;
+
+  @media (min-width: 640px) {
+    gap: 18px;
+  }
 }
 
 .demoCard {

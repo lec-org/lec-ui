@@ -1,5 +1,7 @@
 'use client'
 
+import { LoaderArcIcon } from '../../icons'
+
 // GlassSlideToConfirm — a slide-to-confirm track whose thumb is a liquid glass lens.
 // Drag the thumb to the end to run one deliberate action; let go early and it springs back:
 //
@@ -171,11 +173,7 @@ const markPath = (k: number) => {
   const p = CHEVRON.map((from, i) => +lerp(from, CHECK[i], k).toFixed(2))
   return `M${p[0]} ${p[1]}L${p[2]} ${p[3]}L${p[4]} ${p[5]}`
 }
-const Spinner = () => (
-  <svg {...svg} strokeWidth="2.5" data-glass-spin="">
-    <path d="M21 12a9 9 0 1 1-6.22-8.56" />
-  </svg>
-)
+const Spinner = () => <LoaderArcIcon strokeWidth={2.5} data-glass-spin="" />
 
 type Controller = { unlock: () => void; wake: () => void }
 

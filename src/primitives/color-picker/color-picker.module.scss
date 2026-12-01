@@ -20,24 +20,24 @@
   }
 
   .bordered {
-    padding: 12px;
+    padding: 10px;
     border: 1px solid var(--lg-border);
-    border-radius: var(--lg-radius-md);
+    border-radius: 16px;
     background: var(--lg-surface);
     box-shadow: inset 0 1px 0 var(--lg-surface-highlight);
   }
 
   .popoverContent {
     width: auto;
-    padding: 12px;
+    padding: 10px;
   }
 
-  /* 2D 饱和度 / 明度取色画板 */
+  /* 2D 饱和度 / 明度取色画板（满足同心圆角 R_inner = 16 - 10 = 6px） */
   .area {
     position: relative;
     width: 100%;
     height: 148px;
-    border-radius: var(--lg-radius-sm);
+    border-radius: var(--lg-radius-xs);
     background: var(--color-area-background);
     box-shadow: inset 0 0 0 1px var(--lg-border);
     cursor: crosshair;
@@ -309,6 +309,10 @@
     &[disabled] {
       opacity: 0.45;
       cursor: not-allowed;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: border-color 120ms linear;
     }
   }
 

@@ -1,12 +1,13 @@
-# @lec-space/ui 架构与 Apple HIG 设计开发规范
+# @lec-space/ui 架构与 Apple HIG / Liquid Glass 设计开发规范
 
-本包是 LEC 平台统一 UI 原子组件库，完整遵循 **Apple HIG（Human Interface Guidelines，苹果官方《人机界面指南》· macOS 基准）** 的**「基础 Foundations」（18 项）**与**「模式 Patterns」（25 项）**双层设计系统：
+本包是 LEC 平台统一 UI 原子组件库，完整遵循 **Apple HIG（Human Interface Guidelines · macOS 基准）** 的**「基础 Foundations」（18 项）**、**「模式 Patterns」（25 项）**以及官方 **《Adopting Liquid Glass》采用指南（含 HIG Materials & Applying Liquid Glass to Custom Views）**：
 - **液态玻璃壳层 `@lec-space/ui/glass`**（`src/glass/`）：共享全页唯一原生 WebGL2 光学引擎的焦点交互与导航壳层。
 - **基础无玻璃原语 `@lec-space/ui/primitives`**（`src/primitives/`）：零 WebGL、纯 `*.module.scss` + `@ui-sdk/react` 的内容区与表单原子。
+- **统一矢量图标集 `@lec-space/ui/icons`**（`src/icons/`）：24×24 SF Symbols 光学对齐矢量图标（零外部依赖、全按需 Tree-shaking），统一收敛全库组件共用图标并对外开放复用。
 - **表单方案 `@lec-space/ui/form`**（`src/form/`）：基于 `@tanstack/react-form` 的受控表单与字段桥接。
 
-> **铁律：今后无论是新增、修改还是重构任何组件（不论液态玻璃、无玻璃基础原语还是表单方案），都必须严格遵守本规范，同等保证交互手感、视觉表现、深色模式、键盘可达性、交互模式合规与无障碍降级。**
-> 配套仓库级 Skill 位于 [.agents/skills/apple-hig-design/SKILL.md](.agents/skills/apple-hig-design/SKILL.md)（完整 18+25 项映射、参数公式与踩坑手册见 [REFERENCE.md](.agents/skills/apple-hig-design/REFERENCE.md)）。
+> **铁律：今后无论是新增、修改还是重构任何组件（不论液态玻璃、无玻璃基础原语还是表单方案），都必须严格遵守本规范，同等保证交互手感、液态玻璃分层克制、视觉表现、深色模式、键盘可达性、交互模式合规与无障碍降级。**
+> 配套仓库级 Skill 位于 [.agents/skills/apple-hig-design/SKILL.md](.agents/skills/apple-hig-design/SKILL.md)（完整 18+25 项映射、Adopting Liquid Glass 全量工程规范、参数公式与踩坑手册见 [REFERENCE.md](.agents/skills/apple-hig-design/REFERENCE.md)）。
 
 ---
 
@@ -20,8 +21,8 @@
    - 核心光学常量（`GLOW` / `LIGHT` / `MIRROR` / `PULL` / `COHESION` / `SPRINGS`）为视觉识别基石，禁止随意魔改。
    - **动态背景 `live` 契约**：单组件默认 `live={false}`（静止 0% GPU Idle-Stop）；背景持续移动时通过 `live={true}` 或外层容器 `data-glass-live` 自动启用 60fps 实时折射与边缘镜像（内层 `data-glass-live="false"` 可显式豁免）。
 3. **两级材质克制策略（绝不万物皆玻璃）**
-   - `src/glass/` 仅用于悬浮导航、工具栏、Dock、侧栏、关键触发器与微距控件；**严禁将两层浅色半透明玻璃直接堆叠**，**严禁将 Liquid Glass 用于长正文底板或密集信息列表卡片流**，**同屏高饱和 `tinted` 有色玻璃按钮不超过 3 个**。
-   - `src/primitives/` 严禁引入 WebGL 或滥用 `backdrop-filter`，专注正文阅读清晰度、密集表单与复杂表格。
+   - `src/glass/` 仅用于悬浮于内容之上的功能交互层（导航、工具栏、Dock、侧栏、焦点按钮、浮层）以及内容层内**交互瞬间才化为玻璃的瞬态微距控件**（`GlassSlider` / `GlassSwitch` / `GlassCheckbox`）；**严禁两层玻璃直接堆叠**，**严禁将 Liquid Glass 用于内容层长正文底板或密集信息列表卡片流**，**同屏高饱和 `tinted` 玻璃按钮不超过 3 个**。
+   - `src/primitives/` 严禁引入 WebGL 或滥用 `backdrop-filter`，专注正文阅读清晰度、宽松行高列表、密集表单与复杂表格。
    - **Z 轴空间层级秩序**：严格遵循 `L0 画布 → L2 抬升面 → 悬浮玻璃壳层 → 轻浮层（Popover/Menu/Tooltip） → 阻断模态（Dialog/Alert） → 顶层通知（Toast）`，禁止随意写死高 `z-index` 抢层。
    - **禁止写入业务/管理台组件**（如 `ScheduleCalendar`、`MemberPicker`、`ImportWizard` 等），业务组件须在上层包组合复用。
 4. **样式架构（`*.module.scss` + `@layer`，禁用 Tailwind）**
@@ -30,7 +31,34 @@
 
 ---
 
-## 二、基础设计规范（Foundations · 视觉、排印、RTL、文案与隐私）
+## 二、Liquid Glass 采用与交互规范（Adopting Liquid Glass）
+
+完整对齐 Apple 官方 *Adopting Liquid Glass*、*HIG Materials* 与 *Applying Liquid Glass to Custom Views* 最佳实践：
+
+1. **双变体边界（Regular vs Clear）与去自定义背板**
+   - **`Regular`（默认首选）**：自动模糊并调节底层明度以保障可读性，适用于绝大多数工具栏、侧栏、Popover、Alert 与含文字控件。
+   - **`Clear`（通透媒体专用）**：**仅用于高饱和照片、视频或画布上方**的沉浸控制层；底层媒体偏亮时，**须在玻璃后方加约 `35%` 暗色压暗层（dimming layer）**保障对比度；绝不用于密集纯文字背景。
+   - **移除冗余自定义背景**：导航栏、工具栏、分栏、Sheet 与 Popover 禁止叠加多余的自定义实色/模糊背板，以免遮蔽玻璃采样或破坏 **Scroll Edge** 滚动边缘羽化。
+2. **工具栏分组、菜单一致性与隐藏纪律**
+   - 按功能将相关工具栏按钮放入**同一共享玻璃胶囊**，不同功能组之间用**固定间距分隔器（Fixed Spacer）**拉开成独立胶囊；**同一共享胶囊内严禁混排纯图标与纯文字**。
+   - 所有工具栏图标必须具备无障碍 `aria-label`（桌面建议配 `Tooltip`）；隐藏工具栏项时**隐藏整项容器**（禁止只隐藏内部视图留出玻璃空洞）。
+   - 常用菜单项配标准图标；**上下文菜单顶部高频动作必须与条目的滑动快捷操作（Swipe Actions）一致**。
+3. **导航拓扑、背景延展与搜索惯例**
+   - 清晰隔离最顶层玻璃导航与下方内容层；支持 Tab Bar ⇄ Sidebar 自适应与 Split View 连续流式缩放，审视侧栏/检查器相邻内容安全区；移动端紧凑视口支持 Tab Bar 随向下滚动自动微缩退让。
+   - 媒体与 Hero 详情页可用 **Background Extension Effect**（将边缘内容镜像延展并柔和模糊铺于侧栏/检查器下方）营造端到端全出血沉浸体验。
+   - 搜索遵循平台一致位置（宽屏工具栏右上角 / 移动端底部工具栏并随软键盘平滑上移）；集成于 Tab Bar 时作为独立语义搜索胶囊置于**尾端（Trailing End）**。
+4. **窗口、Sheet、Action Sheet 与列表排印演进**
+   - 窗口与分栏支持任意尺寸连续流式重排；**Half Sheet** 四周内缩（inset）透出底层上下文，展开至 **Full Height** 时自动过渡为高不透明表面以聚焦任务，并审视大圆角内边缘留白。
+   - **Action Sheet 源锚定**：宽屏/桌面确认操作优先锚定在触发源控件旁内联浮现（`GlassMenu` / `Popover` / `DropdownMenu`），移动端触控窄屏保留底部双卡 `ActionSheet`。
+   - 列表、表格与分组表单采用更宽松的行高、内边距与大圆角分组；**Section Header 统一使用 Title Case 首字母大写（告别旧版强制全大写）**。
+5. **自定义玻璃合批、双过渡模式与多配置测试**
+   - 多个相邻液态玻璃统一纳入唯一 WebGL2 引擎容器合批渲染（对标 `GlassEffectContainer`），支撑形状融合（Blending/Union）与低功耗。
+   - 液态玻璃增删/展开遵循两种过渡：**近距融合用 `matchedGeometry`**（触发器→浮层果冻拉丝形变，本库 `useGlassPopup`），**远距浮现用 `materialize`**（伴随光学材质成形）。
+   - 仅可交互玻璃开启按压流体响应；所有液态玻璃及自定义配色须在 **浅色 / 深色 × 常规 / 降低透明度 / 减弱动效 / 增强对比度** 全组合下验证。
+
+---
+
+## 三、基础设计规范（Foundations · 视觉、排印、RTL、文案与隐私）
 
 1. **光学排印、间距与布局节奏**
    - 严格复用语义字阶（`--lg-text-micro` `11px` 底线 ~ `--lg-text-title` `22px`、`rem` 基准以尊重浏览器字号缩放）与 **8px 基准间距栅格**（`4px` 微距补位）；字重克制（`400/500/600`，避免小字用 Thin/Ultralight）。
@@ -43,7 +71,7 @@
    - 嵌在中文正文中的 `inline-flex` 药丸必须使用 `vertical-align: middle` + 显式 `box-sizing: border-box`（禁止 `-0.22em` 导致下坠）。
    - 弹性子项加 `min-width: 0`，长文案截断配 `Tooltip` 或完整查看途径，空态/极值态不撑爆容器。
 3. **图标、图像、品牌克制与 RTL / 包容性**
-   - 图标统一使用矢量 SVG + `stroke="currentColor"`，尺寸阶梯 `14 / 16 / 18 / 20px`，线宽与相邻字重光学匹配，支持未选中线框 / 选中实心双态；装饰图标必加 `aria-hidden="true"`，纯图标按钮必配 `aria-label`（建议搭配 `Tooltip`）。
+   - 图标统一沉淀并复用 `src/icons/`（对外导出 `@lec-space/ui/icons`），采用 24×24 矢量 SVG + `stroke="currentColor"`，尺寸阶梯 `14 / 16 / 18 / 20px`，线宽与相邻字重光学匹配，支持未选中线框 / 选中实心双态；**严禁在各组件中重复手写常见内联 `<svg>`**（仅动态数据图形与特殊路径动画例外）；装饰图标默认 `aria-hidden="true"`，纯图标按钮必配 `aria-label`（建议搭配 `Tooltip`）。
    - 图片声明明确宽高或 `aspect-ratio` 杜绝 CLS；头像统一用 `Avatar` 防破图；**严禁将关键文案烤死在图片内**；暗色模式审视白底图刺眼度。
    - **品牌克制（Deferential Branding）**：用语义强调色与排印气质传达品牌，不抢夺用户内容注意力；默认文案与示例数据保持中立包容，按钮/导航禁止写死固定宽度以预留多语言文本膨胀空间（30%–100%）。
    - **从右到左（RTL）**：优先使用 CSS 逻辑属性（`margin-inline`、`padding-inline`、`inset-inline`、`border-inline-start`、`text-align: start`）；`dir="rtl"` 下方向性图标/进度条/滑块镜像，时钟、对勾、播放键、数字与代码保持不翻转。
@@ -53,7 +81,7 @@
 
 ---
 
-## 三、颜色与深色模式铁律（Color & Dark Mode · 全组件通用）
+## 四、颜色与深色模式铁律（Color & Dark Mode · 全组件通用）
 
 1. **零硬编码黑白灰**：背景、表面、文字、边框与凹槽一律消费 `--lg-bg` / `--lg-stage` / `--lg-muted` / `--lg-surface` / `--lg-surface-elevated` / `--lg-fg` / `--lg-fg-muted` / `--lg-fg-faint` / `--lg-border` / `--lg-border-strong` / `--lg-well`，同时兼容 `[data-theme="dark"]` 与系统 `prefers-color-scheme: dark`（**包含无障碍降级媒体查询**），默认尊重系统外观。
 2. **明暗分层逻辑**：浅色模式靠柔和阴影拉开层级；深色模式绝非死黑 `#000`，而是靠 **L0 → L3 表面明度递增 + 顶边亮发丝线 `--lg-surface-highlight` + 提亮描边 `--lg-border-strong`** 构建纵深。
@@ -61,7 +89,7 @@
 
 ---
 
-## 四、交互完整性与 Apple 物理动效法典
+## 五、交互完整性与 Apple 物理动效法典
 
 **核心准则：交互与视觉一体设计；所有组件（含无玻璃原语）必须具备零延迟视觉触感、全程可打断与空间连续性，绝不允许无过渡硬切或因动画阻塞操作。**
 
@@ -79,7 +107,7 @@
 
 ---
 
-## 五、Apple HIG 核心交互模式红线（Patterns）
+## 六、Apple HIG 核心交互模式红线（Patterns）
 
 1. **反馈分级与通知（Feedback & Managing Notifications）**
    - 按严重度四级匹配：L1 原地状态微反馈 → L2 非阻断 `Toast` / `GlassToast`（简短文案、悬停暂停自动关闭、限频合并，绝不用弹窗打断无害成功提示）→ L3 行内持久 `Callout` → L4 阻断 `Alert` / `Dialog`；配合 `aria-live="polite|assertive"` 播报。
@@ -100,7 +128,7 @@
 
 ---
 
-## 六、无障碍三件套与防眩晕（强制）
+## 七、无障碍三件套与防眩晕（强制）
 
 1. `@media (prefers-reduced-motion: reduce)`：关闭位移、缩放、回弹、FLIP、滚数、循环跑马灯与自动播背景动效，降级为 `120–180ms` 纯 `opacity` 交叉渐隐（绝非去掉所有状态反馈）。
 2. `@media (prefers-reduced-transparency: reduce)`：玻璃与半透明顶栏提不透明度至近实色，关闭模糊并强化 `1px` 边框（同时适配 `data-theme="dark"` 与 `prefers-color-scheme: dark`）。
@@ -109,7 +137,7 @@
 
 ---
 
-## 七、API 契约、文档自举与交付门禁
+## 八、API 契约、文档自举与交付门禁
 
 - **受控三件套**：`value / defaultValue / onValueChange`、`open / defaultOpen / onOpenChange`、`checked / defaultChecked / onCheckedChange`。
 - **统一状态属性**：`data-open`、`data-pending`、`data-disabled`、`data-invalid`、`data-highlighted`、`data-glass-tone="light|dark"`，禁用 `data-state`。

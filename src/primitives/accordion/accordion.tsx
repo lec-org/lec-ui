@@ -1,3 +1,4 @@
+import { ChevronDownIcon as BaseChevronDownIcon } from "../../icons";
 import {
   Accordion as SdkAccordion,
   AccordionHeader as SdkAccordionHeader,
@@ -206,19 +207,5 @@ export function DisclosureContent({
 }
 
 function ChevronDownIcon() {
-  return (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M4 6l4 4 4-4" />
-    </svg>
-  );
+  return <BaseChevronDownIcon size={14} strokeWidth={2} />;
 }

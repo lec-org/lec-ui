@@ -5,6 +5,7 @@
  * 零 WebGL2 开销、零 Tailwind 依赖；也可按单组件子路径导入（如 `@lec-space/ui/segmented-control`）。
  */
 export * from "./accordion";
+export * from "./action-sheet";
 export * from "./alert";
 export * from "./avatar";
 export * from "./badge";
@@ -25,8 +26,11 @@ export * from "./empty";
 export * from "./field";
 export * from "./file-input";
 export * from "./group-box";
+export * from "./hover-card";
+export * from "./image";
 export * from "./input";
 export * from "./mention";
+export * from "./menubar";
 export * from "./number-input";
 export * from "./otp-input";
 export * from "./pagination";

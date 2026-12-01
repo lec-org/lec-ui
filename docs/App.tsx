@@ -38,9 +38,21 @@ export function DocsApp() {
 
   const page = pageBySlug(slug) ?? PAGES[0];
 
-  /* 同步主题属性与持久化存储（使用 useLayoutEffect 确保在首帧绘制及子组件 GlassLens 采样前生效） */
+  /* 同步主题属性、移动端浏览器状态栏 theme-color 与持久化存储（确保首帧与 GlassLens 采样一致） */
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
+    const statusBarColor = theme === "dark" ? "#0b0c0e" : "#fbfbfc";
+    const meta = document.querySelector<HTMLMetaElement>(
+      'meta[name="theme-color"]:not([media])',
+    );
+    if (meta) {
+      meta.content = statusBarColor;
+    } else {
+      const next = document.createElement("meta");
+      next.name = "theme-color";
+      next.content = statusBarColor;
+      document.head.appendChild(next);
+    }
     try {
       window.localStorage.setItem("lg-docs-theme", theme);
     } catch {

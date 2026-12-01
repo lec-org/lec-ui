@@ -34,15 +34,24 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 296px;
-  padding: 42px 28px;
+  min-height: 220px;
+  padding: 22px 14px;
   background: var(--lg-stage);
   overflow: hidden;
+
+  @media (min-width: 640px) {
+    min-height: 296px;
+    padding: 42px 28px;
+  }
 }
 
 .stageTall {
-  min-height: 356px;
+  min-height: 280px;
   overflow: visible;
+
+  @media (min-width: 640px) {
+    min-height: 356px;
+  }
 }
 
 .stageNeutral {
@@ -118,6 +127,8 @@
   align-items: center;
   justify-content: center;
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .caption {
