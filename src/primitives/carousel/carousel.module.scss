@@ -1,0 +1,207 @@
+@use "../../styles/mixins" as mixins;
+
+@layer lg.components {
+  /* ===== Apple HIG 图像与引导轮播 · Carousel（原生惯性滚动 + 零 WebGL） ===== */
+  .root {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--lg-space-3);
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    color: var(--lg-fg);
+    font-family: var(--lg-font-sans);
+  }
+
+  .stage {
+    position: relative;
+    min-width: 0;
+  }
+
+  /* 滚动轴向、scroll-snap-type 与流畅物理滚页由 @ui-sdk/core/carousel 托管，切勿写 scroll-behavior: smooth 干扰引擎逐帧动画 */
+  .viewport {
+    border-radius: var(--lg-radius-md);
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    &[data-dragging] {
+      cursor: grabbing;
+      user-select: none;
+    }
+  }
+
+  .content {
+    display: flex;
+    gap: var(--lg-carousel-gap, 12px);
+    box-sizing: border-box;
+
+    &[data-orientation="vertical"] {
+      flex-direction: column;
+    }
+  }
+
+  .item {
+    flex: 0 0 var(--lg-carousel-slide-size, 100%);
+    min-width: 0;
+    box-sizing: border-box;
+    scroll-snap-align: start;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--lg-space-3);
+  }
+
+  .navGroup {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--lg-space-2);
+  }
+
+  .navBtn {
+    @include mixins.focus-ring;
+    @include mixins.pressable;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid var(--lg-border-strong);
+    border-radius: var(--lg-radius-pill);
+    background: var(--lg-surface-elevated, var(--lg-surface));
+    box-shadow:
+      inset 0 1px 0 var(--lg-surface-highlight, transparent),
+      0 2px 8px rgb(0 0 0 / 0.08);
+    color: var(--lg-fg);
+    cursor: pointer;
+    user-select: none;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not([aria-disabled="true"], [data-disabled]) {
+        background: var(--lg-muted);
+      }
+    }
+
+    &[aria-disabled="true"],
+    &[data-disabled] {
+      opacity: 0.36;
+      cursor: not-allowed;
+    }
+  }
+
+  /* 仅方向箭头在 RTL 下镜像；播放/暂停等媒体控制图标按 HIG RTL 规范保持正向不翻转 */
+  .navArrow {
+    :dir(rtl) & svg {
+      transform: scaleX(-1);
+    }
+  }
+
+  .indicators {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .indicator {
+    @include mixins.focus-ring;
+
+    --lg-dot-base: color-mix(in srgb, var(--lg-fg) 22%, transparent);
+    --lg-dot-weight: 0;
+
+    position: relative;
+    width: calc(7px + 13px * var(--lg-dot-weight));
+    height: 7px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--lg-radius-pill);
+    background: color-mix(
+      in srgb,
+      var(--lg-brand) calc(var(--lg-dot-weight) * 100%),
+      var(--lg-dot-base)
+    );
+    cursor: pointer;
+    transition:
+      width 220ms var(--lg-ease-drawer),
+      background-color 150ms var(--lg-ease-out),
+      scale 180ms var(--lg-ease-spring);
+
+    /* 扩展透明点击热区，视觉仍保持精巧 7px 圆点 */
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -8px -4px;
+    }
+
+    /* 客户端流体进度接管后 1:1 零延迟跟手滚动，仅保留按压微弹性 */
+    .indicators[data-fluid] & {
+      transition: scale 180ms var(--lg-ease-spring);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not([data-selected]) {
+        --lg-dot-base: color-mix(in srgb, var(--lg-fg) 42%, transparent);
+      }
+    }
+
+    &:active {
+      scale: 0.9;
+      transition-duration: 85ms;
+    }
+
+    /* SSR / 未接管流体同步时的离散兜底态 */
+    .indicators:not([data-fluid]) &[data-selected] {
+      --lg-dot-weight: 1;
+    }
+
+    &[hidden] {
+      display: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      width: 7px;
+      transition: background-color 120ms linear;
+
+      &:active {
+        scale: 1;
+      }
+
+      .indicators[data-fluid] & {
+        width: 7px;
+      }
+
+      &,
+      .indicators[data-fluid] & {
+        &[data-selected] {
+          width: 20px;
+          background: var(--lg-brand);
+        }
+      }
+    }
+  }
+
+  .srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (prefers-contrast: more) {
+    .indicator {
+      --lg-dot-base: var(--lg-fg-muted);
+    }
+  }
+}

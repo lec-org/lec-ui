@@ -13,12 +13,14 @@ import {
   Palette,
   Pencil,
   Plus,
+  Redo2,
   Search,
   Settings,
   Share2,
   Sparkles,
   Trash2,
   Trophy,
+  Undo2,
   Zap,
 } from "lucide-react";
 import { useState } from "react";
@@ -60,6 +62,16 @@ import {
   CardContent,
   CardFooter,
 } from "../../src/primitives/card";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselControls,
+  CarouselIndicators,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+  CarouselViewport,
+} from "../../src/primitives/carousel";
 import {
   Combobox,
   ComboboxClear,
@@ -166,6 +178,7 @@ import {
   type MentionOption,
   type TokenInputValue,
 } from "../../src/primitives/mention";
+import { OTPInput } from "../../src/primitives/otp-input";
 import { Pagination } from "../../src/primitives/pagination";
 import {
   CircularProgress,
@@ -177,6 +190,8 @@ import {
   Spinner,
 } from "../../src/primitives/progress";
 import { RadioGroup, RadioItem } from "../../src/primitives/radio";
+import { Rating } from "../../src/primitives/rating";
+import { ScrollArea } from "../../src/primitives/scroll-area";
 import { SegmentedControl } from "../../src/primitives/segmented-control";
 import { Separator } from "../../src/primitives/separator";
 import {
@@ -219,6 +234,7 @@ import {
 } from "../../src/primitives/tooltip";
 import { Tree, TreeItem } from "../../src/primitives/tree";
 import { Code, Heading, Kbd, Text } from "../../src/primitives/typography";
+import { useUndo } from "../../src/primitives/undo";
 import type { DemoEntry } from "./glass-demos";
 import styles from "./demos.module.scss";
 
@@ -1678,7 +1694,7 @@ function PrimitiveTreeDemo() {
                 value="primitives"
                 title="primitives"
                 icon={<Folder size={15} />}
-                meta="43"
+                meta="48"
               >
                 <TreeItem value="command-palette" title="command-palette.tsx" icon={<FileCode2 size={15} />} />
                 <TreeItem value="context-menu" title="context-menu.tsx" icon={<FileCode2 size={15} />} />
@@ -1783,6 +1799,390 @@ function PrimitiveTabsDemo() {
           减弱动效模式下指示条自动降级为柔和透明度渐隐。
         </TabsContent>
       </Tabs>
+    </div>
+  );
+}
+
+function PrimitiveOTPInputDemo() {
+  const [code, setCode] = useState("482");
+  const [mask, setMask] = useState(false);
+
+  return (
+    <div className={styles.panel} style={{ maxWidth: 420, gap: 16 }}>
+      <Field>
+        <FieldLabel>输入 6 位一次性安全码</FieldLabel>
+        <OTPInput
+          value={code}
+          onValueChange={(next) => setCode(next)}
+          onValueCommit={(committed) =>
+            toast.success(`验证码已提交：${mask ? "••••••" : committed}`)
+          }
+          mask={mask}
+          maxLength={6}
+        />
+        <FieldDescription>
+          支持短信自动填充（autocomplete=&quot;one-time-code&quot;）、整段粘贴与退格回跳。
+        </FieldDescription>
+      </Field>
+
+      <div className={styles.row} style={{ justifyContent: "space-between" }}>
+        <label
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 8,
+            fontSize: "var(--lg-text-ui)",
+            color: "var(--lg-fg-muted)",
+            cursor: "pointer",
+          }}
+        >
+          <GlassSwitch size="sm" checked={mask} onCheckedChange={setMask} />
+          掩码保护（PIN 模式）
+        </label>
+        <div className={styles.row} style={{ gap: 8 }}>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => setCode("482916")}
+          >
+            填入示例
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => setCode("")}
+          >
+            清空
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function PrimitiveRatingDemo() {
+  const [score, setScore] = useState(4.5);
+
+  return (
+    <div className={styles.panel} style={{ maxWidth: 420, gap: 16 }}>
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          gap: 10,
+        }}
+      >
+        <Text size="caption" tone="muted">
+          交互式半星评分（step=0.5，支持键盘方向键与悬停预览）
+        </Text>
+        <Rating
+          size="lg"
+          step={0.5}
+          value={score}
+          onValueChange={(next) => setScore(next ?? 0)}
+          showValue
+          aria-label="本次交互体验评分"
+        />
+      </div>
+
+      <Separator />
+
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          gap: 10,
+        }}
+      >
+        <Text size="caption" tone="muted">
+          只读展示态（线框与实心双重形态，色盲无障碍）
+        </Text>
+        <div className={styles.row} style={{ justifyContent: "flex-start", gap: 20 }}>
+          <Rating size="sm" defaultValue={4} readOnly showValue aria-label="4 分" />
+          <Rating size="md" defaultValue={3.5} step={0.5} readOnly showValue aria-label="3.5 分" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const CAROUSEL_SLIDES = [
+  {
+    tag: "Liquid Glass",
+    title: "单共享 WebGL2 光学引擎",
+    desc: "整页仅维护 1 个 WebGL2 上下文，静止时自动停机，GPU 消耗 0%。",
+    metric: "0% 静止功耗",
+  },
+  {
+    tag: "Fluid Motion",
+    title: "零延迟视觉触感与弹簧阻尼",
+    desc: "pointerdown 瞬时响应，全程可打断，绝不因动效拖慢桌面操作节奏。",
+    metric: "0ms 按压起跳",
+  },
+  {
+    tag: "Accessibility",
+    title: "无障碍三件套强制内建",
+    desc: "完整响应减弱动效、降低透明度与增强对比度，同步适配系统深浅色。",
+    metric: "WCAG AA+",
+  },
+  {
+    tag: "HIG Patterns",
+    title: "48 组内容区零 WebGL 原语",
+    desc: "从命令面板、分栏视图到验证码与撤销栈，完整覆盖桌面交互模式。",
+    metric: "48 组原语",
+  },
+] as const;
+
+function PrimitiveCarouselDemo() {
+  return (
+    <div className={styles.panel} style={{ width: "100%", maxWidth: 500 }}>
+      <Carousel aria-label="组件库核心亮点轮播">
+        <CarouselViewport>
+          <CarouselContent>
+            {CAROUSEL_SLIDES.map((slide, idx) => (
+              <CarouselItem key={slide.title}>
+                <Card variant="elevated" padding="md">
+                  <CardContent>
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: 8,
+                        marginBottom: 10,
+                      }}
+                    >
+                      <Tag tone="brand" size="sm">
+                        {slide.tag}
+                      </Tag>
+                      <Text size="caption" tone="muted">
+                        0{idx + 1} / 0{CAROUSEL_SLIDES.length}
+                      </Text>
+                    </div>
+                    <Text size="lead" weight="semibold" style={{ display: "block" }}>
+                      {slide.title}
+                    </Text>
+                    <Text
+                      size="sm"
+                      tone="muted"
+                      style={{ marginTop: 6, display: "block" }}
+                    >
+                      {slide.desc}
+                    </Text>
+                  </CardContent>
+                  <CardFooter>
+                    <Text size="caption" tone="muted">
+                      关键指标
+                    </Text>
+                    <Text size="ui" weight="semibold">
+                      {slide.metric}
+                    </Text>
+                  </CardFooter>
+                </Card>
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+        </CarouselViewport>
+        <CarouselControls>
+          <CarouselIndicators />
+          <div style={{ display: "inline-flex", gap: 8 }}>
+            <CarouselPrevious />
+            <CarouselNext />
+          </div>
+        </CarouselControls>
+      </Carousel>
+    </div>
+  );
+}
+
+const SCROLL_LOGS = [
+  { id: "01", title: "同步深浅色语义 Token", author: "陈明远", time: "09:12" },
+  { id: "02", title: "补齐无障碍三件套媒体查询", author: "苏晚晴", time: "09:40" },
+  { id: "03", title: "新增 CommandPalette ⌘K 检索面板", author: "周叙白", time: "10:15" },
+  { id: "04", title: "完成 Tree 树形大纲流体展开动效", author: "顾清晏", time: "11:02" },
+  { id: "05", title: "优化 SplitView 发丝分隔线 9px 热区", author: "许知微", time: "11:48" },
+  { id: "06", title: "校准 Tabs RTL 物理左缘滑条基准", author: "陈明远", time: "13:20" },
+  { id: "07", title: "实现 OTPInput 3-3 分组与掩码保护", author: "苏晚晴", time: "14:05" },
+  { id: "08", title: "实现 Rating 线框/实心半星无障碍评分", author: "周叙白", time: "14:46" },
+  { id: "09", title: "完成 Carousel Scroll Snap 惯性轮播", author: "顾清晏", time: "15:30" },
+  { id: "10", title: "通过全部体积门禁与深浅色双模验收", author: "许知微", time: "16:18" },
+] as const;
+
+function PrimitiveScrollAreaDemo() {
+  return (
+    <div className={styles.panel} style={{ width: "100%", maxWidth: 460 }}>
+      <ScrollArea
+        bordered
+        scrollEdge
+        style={{ height: 220, width: "100%" }}
+        aria-label="最近构建与提交记录"
+      >
+        <div style={{ padding: "8px 14px" }}>
+          {SCROLL_LOGS.map((item, index) => (
+            <div
+              key={item.id}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 12,
+                padding: "9px 0",
+                borderBottom:
+                  index < SCROLL_LOGS.length - 1
+                    ? "1px solid var(--lg-border)"
+                    : undefined,
+              }}
+            >
+              <div style={{ minWidth: 0 }}>
+                <Text size="ui" weight="medium">
+                  {item.title}
+                </Text>
+                <Text size="caption" tone="muted" style={{ display: "block" }}>
+                  {item.author} · #{item.id}
+                </Text>
+              </div>
+              <Text
+                size="caption"
+                tone="muted"
+                style={{ fontVariantNumeric: "tabular-nums", flexShrink: 0 }}
+              >
+                {item.time}
+              </Text>
+            </div>
+          ))}
+        </div>
+      </ScrollArea>
+      <Text size="caption" tone="muted">
+        向下滚动查看仿 macOS 悬浮细滚动条浮现，以及上下边缘的 Scroll Edge 渐隐羽化。
+      </Text>
+    </div>
+  );
+}
+
+interface UndoTask {
+  id: string;
+  title: string;
+}
+
+const INITIAL_UNDO_TASKS: UndoTask[] = [
+  { id: "t1", title: "核对深浅色模式下高对比焦点环" },
+  { id: "t2", title: "导出新版 llms-full.txt 供 AI 检索" },
+  { id: "t3", title: "归档历史草稿并清理冗余资源" },
+];
+
+function PrimitiveUndoDemo() {
+  const {
+    value: tasks,
+    commitWithToast,
+    undo,
+    redo,
+    reset,
+    canUndo,
+    canRedo,
+    pastCount,
+    futureCount,
+  } = useUndo<UndoTask[]>(INITIAL_UNDO_TASKS, {
+    shortcuts: true,
+  });
+
+  const handleDelete = (task: UndoTask) => {
+    commitWithToast(
+      (prev) => prev.filter((item) => item.id !== task.id),
+      `已删除「${task.title}」`,
+    );
+  };
+
+  const handleAdd = () => {
+    const id = `t-${Date.now()}`;
+    const label = `新增评审项 #${tasks.length + 1}`;
+    commitWithToast(
+      (prev) => [...prev, { id, title: label }],
+      `已添加「${label}」`,
+    );
+  };
+
+  return (
+    <div className={styles.panel} style={{ width: "100%", maxWidth: 480, gap: 12 }}>
+      <div className={styles.row} style={{ justifyContent: "space-between", width: "100%" }}>
+        <div className={styles.row} style={{ gap: 8 }}>
+          <Button size="sm" variant="primary" icon={<Plus size={14} />} onClick={handleAdd}>
+            新增任务
+          </Button>
+          <Button
+            size="sm"
+            variant="secondary"
+            icon={<Undo2 size={14} />}
+            disabled={!canUndo}
+            onClick={undo}
+          >
+            撤销{pastCount > 0 ? ` (${pastCount})` : ""}
+          </Button>
+          <Button
+            size="sm"
+            variant="secondary"
+            icon={<Redo2 size={14} />}
+            disabled={!canRedo}
+            onClick={redo}
+          >
+            重做{futureCount > 0 ? ` (${futureCount})` : ""}
+          </Button>
+        </div>
+        <Button
+          size="sm"
+          variant="ghost"
+          disabled={!canUndo && !canRedo}
+          onClick={() => reset(INITIAL_UNDO_TASKS)}
+        >
+          重置
+        </Button>
+      </div>
+
+      <Card padding="sm">
+        <CardContent>
+          {tasks.length === 0 ? (
+            <Empty
+              size="sm"
+              title="列表已清空"
+              description="点击上方「撤销」或按 ⌘Z 可立即找回已删除的任务。"
+            />
+          ) : (
+            <div style={{ display: "flex", flexDirection: "column" }}>
+              {tasks.map((task, idx) => (
+                <div
+                  key={task.id}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 10,
+                    padding: "8px 4px",
+                    borderBottom:
+                      idx < tasks.length - 1
+                        ? "1px solid var(--lg-border)"
+                        : undefined,
+                  }}
+                >
+                  <Text size="ui">{task.title}</Text>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => handleDelete(task)}
+                    aria-label={`删除 ${task.title}`}
+                  >
+                    <Trash2 size={14} aria-hidden="true" />
+                    删除
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <Text size="caption" tone="muted">
+        贯彻 Apple HIG「能撤销就不弹窗」：删除直接生效并弹出带撤销按钮的 Toast，同时支持{" "}
+        <Kbd>⌘Z</Kbd> / <Kbd>⇧⌘Z</Kbd>。
+      </Text>
     </div>
   );
 }
@@ -2602,6 +3002,123 @@ export function Example() {
       <TabsContent value="appearance">外观主题内容</TabsContent>
       <TabsContent value="shortcuts">快捷键内容</TabsContent>
     </Tabs>
+  );
+}`,
+  },
+  "primitive-otp-input": {
+    Component: PrimitiveOTPInputDemo,
+    source: `import { useState } from "react";
+import { OTPInput } from "@lec-space/ui/otp-input";
+import { toast } from "@lec-space/ui/toast";
+
+export function Example() {
+  const [code, setCode] = useState("");
+  return (
+    <OTPInput
+      value={code}
+      onValueChange={setCode}
+      onValueCommit={(val) => toast.success(\`验证码已提交：\${val}\`)}
+      maxLength={6}
+    />
+  );
+}`,
+  },
+  "primitive-rating": {
+    Component: PrimitiveRatingDemo,
+    source: `import { useState } from "react";
+import { Rating } from "@lec-space/ui/rating";
+
+export function Example() {
+  const [score, setScore] = useState(4.5);
+  return (
+    <Rating
+      size="lg"
+      step={0.5}
+      value={score}
+      onValueChange={(next) => setScore(next ?? 0)}
+      showValue
+      aria-label="本次交互体验评分"
+    />
+  );
+}`,
+  },
+  "primitive-carousel": {
+    Component: PrimitiveCarouselDemo,
+    source: `import {
+  Carousel,
+  CarouselContent,
+  CarouselControls,
+  CarouselIndicators,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+  CarouselViewport,
+} from "@lec-space/ui/carousel";
+
+export function Example() {
+  return (
+    <Carousel aria-label="亮点轮播">
+      <CarouselViewport>
+        <CarouselContent>
+          <CarouselItem>第一张卡片</CarouselItem>
+          <CarouselItem>第二张卡片</CarouselItem>
+          <CarouselItem>第三张卡片</CarouselItem>
+        </CarouselContent>
+      </CarouselViewport>
+      <CarouselControls>
+        <CarouselIndicators />
+        <div>
+          <CarouselPrevious />
+          <CarouselNext />
+        </div>
+      </CarouselControls>
+    </Carousel>
+  );
+}`,
+  },
+  "primitive-scroll-area": {
+    Component: PrimitiveScrollAreaDemo,
+    source: `import { ScrollArea } from "@lec-space/ui/scroll-area";
+
+export function Example() {
+  return (
+    <ScrollArea bordered scrollEdge style={{ height: 220 }}>
+      <div style={{ padding: 14 }}>
+        {/* 长列表或侧栏大纲内容 */}
+      </div>
+    </ScrollArea>
+  );
+}`,
+  },
+  "primitive-undo": {
+    Component: PrimitiveUndoDemo,
+    source: `import { Button } from "@lec-space/ui/plain-button";
+import { useUndo } from "@lec-space/ui/undo";
+
+export function Example() {
+  const { value, commitWithToast, undo, redo, canUndo, canRedo } = useUndo(
+    ["项目 A", "项目 B"],
+    { shortcuts: true },
+  );
+
+  return (
+    <>
+      <Button disabled={!canUndo} onClick={undo}>撤销</Button>
+      <Button disabled={!canRedo} onClick={redo}>重做</Button>
+      {value.map((item) => (
+        <Button
+          key={item}
+          onClick={() =>
+            commitWithToast(
+              (prev) => prev.filter((x) => x !== item),
+              \`已删除「\${item}」\`,
+            )
+          }
+        >
+          删除 {item}
+        </Button>
+      ))}
+    </>
   );
 }`,
   },

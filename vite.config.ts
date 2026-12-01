@@ -103,6 +103,11 @@ const PRIMITIVE_ENTRIES = [
   "tree",
   "split-view",
   "tabs",
+  "otp-input",
+  "rating",
+  "carousel",
+  "scroll-area",
+  "undo",
 ] as const;
 
 export default defineConfig({

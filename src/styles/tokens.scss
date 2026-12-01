@@ -29,6 +29,7 @@
   --lg-ring: #3b96ff;
   --lg-success: #4fd6a0;
   --lg-warning: #f2c27b;
+  --lg-rating: #ffb340;
   --lg-danger: #f58aa6;
 
   --lg-track: #34363e;
@@ -47,6 +48,7 @@
     --lg-ring: color(display-p3 0.26 0.61 1);
     --lg-success: color(display-p3 0.32 0.85 0.61);
     --lg-warning: color(display-p3 0.96 0.76 0.45);
+    --lg-rating: color(display-p3 1 0.702 0.25);
     --lg-danger: color(display-p3 0.97 0.51 0.62);
   }
 }
@@ -69,6 +71,7 @@
   --lg-ring-width: 2.5px;
   --lg-success: #62e3ae;
   --lg-warning: #f7cf92;
+  --lg-rating: #ffc466;
   --lg-danger: #ff9db6;
 }
 
@@ -142,6 +145,7 @@
     --lg-ring: #2788f5;
     --lg-success: #007447;
     --lg-warning: #995300;
+    --lg-rating: #ff9500;
     --lg-danger: #c62938;
 
     /* 轨道与微距控件基础色（供 Switch / Slider / Checkbox 共享） */
@@ -165,6 +169,7 @@
       --lg-ring: color(display-p3 0.15 0.53 0.98);
       --lg-success: color(display-p3 0 0.48 0.28);
       --lg-warning: color(display-p3 0.64 0.34 0);
+      --lg-rating: color(display-p3 1 0.584 0);
       --lg-danger: color(display-p3 0.82 0.14 0.22);
     }
   }
@@ -211,6 +216,7 @@
       --lg-ring-width: 2.5px;
       --lg-success: #005a36;
       --lg-warning: #784000;
+      --lg-rating: #c96a00;
       --lg-danger: #a31827;
     }
 

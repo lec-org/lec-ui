@@ -6,7 +6,7 @@
 
 # 介绍与组件总览
 
-> LEC 平台统一 UI 组件库：21 组单共享 WebGL2 液态玻璃原子 + 43 组零 WebGL 内容区原语 + @lec-space/ui/form 表单方案。
+> LEC 平台统一 UI 组件库：21 组单共享 WebGL2 液态玻璃原子 + 48 组零 WebGL 内容区原语 + @lec-space/ui/form 表单方案。
 
 `@lec-space/ui` 是面向 macOS 27 / 桌面与 Web 应用的双层设计系统：内部清晰划分为 `@lec-space/ui/glass`（液态玻璃壳层与交互焦点）与 `@lec-space/ui/primitives`（克制清晰的内容区无玻璃原语），零 Tailwind、零 Three.js。
 
@@ -14,8 +14,8 @@
 
 - **双层入口架构**：支持按层聚合导入（`@lec-space/ui/glass` / `@lec-space/ui/primitives`）与单组件扁平子路径按需导入（如 `@lec-space/ui/dock`、`@lec-space/ui/segmented-control`）。
 - **单共享原生 WebGL2 引擎**：21 组液态玻璃组件彻底去除 `three` 依赖，共享唯一 WebGL2 Context。
-- **`@ui-sdk/react` 行为内核**：原生 Top Layer 浮层、焦点陷阱、方向键导航、屏幕阅读器 ARIA 与手势物理全由无头内核接管。
-- **`*.module.scss` + `@layer` 样式隔离**：零 Tailwind v4 耦合，按子路径导入自动只加载当前组件 0.3~5.5 kB 的作用域 CSS。
+- **行为内核（`@ui-sdk/react`）**：原生 Top Layer 浮层、焦点陷阱、方向键导航、屏幕阅读器 ARIA 与手势物理全由无头内核接管。
+- **样式隔离（`*.module.scss` + `@layer`）**：零 Tailwind v4 耦合，按子路径导入自动只加载当前组件 0.3~5.5 kB 的作用域 CSS。
 - **双层原子纪律**：业务复合组件（日程、导入向导、成员选择器等）严格剥离至上层业务包，本库保持纯粹可复用的原子契约。
 
 ## 组件全景目录
@@ -115,7 +115,7 @@ import { Button, SegmentedControl, GroupBox, Input } from "@lec-space/ui/primiti
 - **单 Context 约束**：整页永远只有 1 个共享 WebGL2 Context，绝不为单个按钮或开关创建独立 Canvas/WebGL 实例。
 - **静止零消耗**：玻璃元素静止时 `requestAnimationFrame` 循环完全停机；仅在拖拽、形变、滚动或显式 `live={true}` 时按需唤醒。
 - **减弱动效兼容**：所有缩放、滑动与骨架动画均响应 `@media (prefers-reduced-motion: reduce)`。
-- **严格体积门禁**：每次 `pnpm build` 自动校验 `size-budget.json`（当前 50 项全部受控）。
+- **严格体积门禁**：每次 `pnpm build` 自动校验 `size-budget.json`（全量组件 CSS 与核心 JS 体积受控）。
 
 ## AI 编程工具友好（llms.txt）
 
@@ -135,7 +135,7 @@ import { Button, SegmentedControl, GroupBox, Input } from "@lec-space/ui/primiti
 
 | HIG 原则 | 核心含义 | 本库工程落地红线 |
 | :--- | :--- | :--- |
-| **目标感 Purpose** | 明确不做什么比做什么更重要 | 本库仅沉淀纯净原子与表单方案（21 组液态玻璃 + 43 组基础原子 + `@lec-space/ui/form`），严禁混入业务组件 |
+| **目标感 Purpose** | 明确不做什么比做什么更重要 | 本库仅沉淀纯净原子与表单方案（21 组液态玻璃 + 48 组基础原子 + `@lec-space/ui/form`），严禁混入业务组件 |
 | **能动性 Agency** | 让用户掌控局面、可撤销、无意外 | 可逆动作优先直接执行 + 可撤销 `Toast` / `⌘Z`；真正不可逆动作才用 `Alert` / `GlassSlideToConfirm`；异步按钮内置防连点 |
 | **责任感 Responsibility** | 安全、隐私与无障碍包容性 | 全组件响应减弱动效、降低透明度、增强对比度三件套，不单靠颜色传达信息，遵循敏感输入隐私保护 |
 | **熟悉感 Familiarity** | 尊重既有平台习惯与空间一致性 | 遵循 macOS 惯例：`⌘K` 检索、`⌘Z`/`⇧⌘Z` 撤销重做、`Esc` 关浮层、方向键游走、视觉一致则行为一致 |
@@ -216,19 +216,19 @@ import { Button, SegmentedControl, GroupBox, Input } from "@lec-space/ui/primiti
 
 | HIG 模式 | 核心交互红线 | 本库组件 / 演进方向 |
 | :--- | :--- | :--- |
-| **数据输入 Entering data** | 离散选项优先选择器而非手输；**绝不**用 `placeholder` 替代 `FieldLabel`；不在首字符输入时过早报错（失焦/提交校验，修正时即时清除）；敏感字段掩码且不预填 | `Input` / `NumberInput` / `PasswordInput` / `DatePicker` / `Select` / `Combobox` / `Field` / `form` |
+| **数据输入 Entering data** | 离散选项优先选择器而非手输；**绝不**用 `placeholder` 替代 `FieldLabel`；不在首字符输入时过早报错（失焦/提交校验，修正时即时清除）；敏感字段掩码且不预填 | `Input` / `OTPInput` / `NumberInput` / `PasswordInput` / `DatePicker` / `Select` / `Combobox` / `Field` / `form` |
 | **反馈 Feedback** | 四级匹配：L1 原地微态 → L2 非阻断 `Toast` → L3 行内持久 `Callout` → L4 阻断 `Alert`；禁弹窗打断无害成功；配合 `aria-live="polite\|assertive"` | `Toast` / `GlassToast` / `Callout` / `Alert` / `Badge` / `GlassActionButton` |
 | **加载 Loading** | 优先结构化占位拒白屏；区分确定进度与不确定进度；`< 300ms` 延迟展示加载器防闪烁；局部刷新不锁整页，长任务可取消 | `Progress` / `Skeleton` / `SkeletonGroup` + `pending` |
 | **模态化 Modality** | 克制使用、**严禁模态叠模态**；清晰退出路径（动作动词 + 取消 + `Esc` + 焦点回还）；未保存草稿关闭前提示；宽屏优先非阻断 `Drawer` / `Popover` | `Dialog` / `Alert` / `Drawer` / `Popover` |
 | **搜索 Searching** | 固定入口（顶栏 + `⌘K` / `⌘F`）；输入即过滤、作用域筛选与一键清除；`Esc` 退出；空结果给明确建议而非白板 | `GlassSearch` / `CommandPalette` / `Combobox` / `Empty` |
 | **设置 Settings** | 按主题分组、高频项置顶；桌面常规开关**即时生效**无需额外保存按钮；复杂项配副标题说明后果；外观/语言优先提供「跟随系统」 | `GroupBox` / `Switch` / `GlassSwitch` / `SegmentedControl` / `Radio` |
-| **撤销和重做 Undo and redo** | **能撤销就不弹窗**：可逆删除/归档直接执行并给带「撤销」的 `Toast` + 支持 `⌘Z`/`⇧⌘Z`；仅不可逆高危操作走二次确认 | `Toast`（action）/ `GlassSlideToConfirm` / `Alert` |
+| **撤销和重做 Undo and redo** | **能撤销就不弹窗**：可逆删除/归档直接执行并给带「撤销」的 `Toast` + 支持 `⌘Z`/`⇧⌘Z`；仅不可逆高危操作走二次确认 | `useUndo` / `Toast`（action）/ `GlassSlideToConfirm` / `Alert` |
 | **拖放 Drag and drop** | 呈现提起态、悬停目标高亮/插入线、落位归位三阶段；区分移动与复制；**必须提供键盘/菜单替代路径** | `FileInput`（拖拽上传）；列表排序按需扩展 |
 | **文件管理 File management** | 自动保存优先，展示同步状态；上传展示文件名/体积/校验/单文件进度与取消；删除提供撤销或二次确认；空目录给新建/拖入引导 | `FileInput` / `Tree` / `Breadcrumb` / `Progress` / `Empty` / `Alert` |
 | **管理通知 Notifications** | 按紧急度分层（红点 → `Toast` → `Callout`）；同类高频通知合并限频；`Toast` 悬停暂停计时且支持手动关闭；禁冷启动索要系统通知权限 | `Toast` / `GlassToast` / `Badge` / `Callout` |
 | **提供帮助 Offering help** | 界面自解释优先；按 `Field description → Tooltip（含快捷键） → Popover` 就地分层；`Tooltip` 不承载交互按钮或长段文 | `Tooltip` / `Popover` / `Field` / `Callout` |
-| **用户引导 Onboarding** | 尽快进入真实产品价值，**严禁强制多页引导墙**；引导简短可跳过且不再强弹；优先采用情境微提示（对标 TipKit） | `Tip` / `Popover` / `Empty` / `Callout` |
-| **多任务处理 Multitasking** | 半屏/窄屏无横向溢出；侧栏/正文/检查器独立滚动、窄屏自动转 `Drawer`；切视图保留滚动与草稿；尊重 `⌘+Click` 新标签打开 | `SplitView` / `GlassSidebar` / `GlassToolbar` / `Drawer` / `Tabs` / `GlassTabs` |
+| **用户引导 Onboarding** | 尽快进入真实产品价值，**严禁强制多页引导墙**；引导简短可跳过且不再强弹；优先采用情境微提示（对标 TipKit） | `Tip` / `Carousel` / `Popover` / `Empty` / `Callout` |
+| **多任务处理 Multitasking** | 半屏/窄屏无横向溢出；侧栏/正文/检查器独立滚动、窄屏自动转 `Drawer`；切视图保留滚动与草稿；尊重 `⌘+Click` 新标签打开 | `SplitView` / `ScrollArea` / `GlassSidebar` / `GlassToolbar` / `Drawer` / `Tabs` / `GlassTabs` |
 | **协作和共享 Collaboration** | 共享权限档位直白无歧义，复制链接即时轻反馈；`Avatar` + `Mention` 清晰区分本人实心主色与他人柔淡底色 | `Avatar` / `Mention` / `GlassMention` / `Popover` |
 
 ## 二、场景化桌面体验模式（8 项）
@@ -2192,5 +2192,147 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@lec-space/ui/plain-ta
 | `orientation / activation` | `"horizontal" \| "vertical" / "automatic" \| "manual"` | `"horizontal" / "automatic"` | （Tabs）排列方向与方向键聚焦激活策略 |
 | `variant` | `"underline" \| "pill"` | `"underline"` | （TabsList）发丝底线滑条或凹槽胶囊滑块外观 |
 | `value / icon / mirrorIcon / disabled` | `string / ReactNode / boolean / boolean` | — | （TabsTrigger）唯一键值、前导图标、RTL 镜像与禁用态 |
+
+---
+
+# 验证码输入 OTPInput (`OTPInput`)
+
+> 对标 Apple HIG 管理账户与隐私规范的一次性验证码分段输入原语，零 WebGL、原生支持短信自动填充与掩码保护。
+
+- 子路径导入：`@lec-space/ui/otp-input`
+
+基于 `@ui-sdk/react/otp-input` 构建，默认按 6 位 3-3 分组排布，原生内置 `autocomplete="one-time-code"`、整段粘贴、退格回跳、闪烁光标、`mask` PIN 码保护与 `onValueCommit` 完成回调。
+
+```tsx
+import { OTPInput, OTPInputGroup, OTPInputSlot, OTPInputSeparator } from "@lec-space/ui/otp-input";
+```
+
+### 适用场景
+- ✅ 二次验证（2FA）、邮箱/短信一次性验证码、邀请码与安全 PIN 输入
+
+### 避免场景
+- ⛔ 常规不定长密码请使用 `@lec-space/ui/password-input`（`PasswordInput`）
+- ⛔ 切勿在用户未输完或刚输入第一位时就过早显示校验错误态
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `value / defaultValue / onValueChange` | `string` | — | 受控或非受控当前验证码字符串 |
+| `onValueCommit` | `(value: string) => void` | — | 全部槽位填满时的自动提交回调 |
+| `maxLength / groupSize` | `number / number` | `6 / 3（6位时）` | 总长度与自动分组每组位宽（传 `0` 关闭分组分隔） |
+| `size / mask / invalid` | `"sm" \| "md" \| "lg" / boolean / boolean` | `"md" / false / false` | 槽位尺寸档位、圆点掩码保护与校验错误态 |
+| `pattern` | `string` | — | 允许输入的字符正则（默认数字，如自定义字母数字验证码） |
+
+---
+
+# 星级评分 Rating (`Rating`)
+
+> 基于 @ui-sdk/react/rating 的无障碍星级评分原语，线框/实心双重形态区分分值，支持半星与 RTL 裁切。
+
+- 子路径导入：`@lec-space/ui/rating`
+
+遵循 Apple HIG「评分与评论」及无障碍规范：以空心线框与实心填充双重形态传达分值（绝不单靠颜色），原生支持 `step={0.5}` 半星、指针悬停预览、键盘方向键与只读展示态。
+
+```tsx
+import { Rating } from "@lec-space/ui/rating";
+```
+
+### 适用场景
+- ✅ 内容/作品评价、任务正向完成后的轻量满意度反馈与只读口碑展示
+
+### 避免场景
+- ⛔ 遵循 Apple HIG 规范：切勿在冷启动、报错后或任务中途弹评分窗口打断用户
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `value / defaultValue / onValueChange` | `number` | — | 受控或非受控当前分值 |
+| `max / step` | `number / number` | `5 / 1` | 总星数与步进精度（传 `0.5` 开启半星评分） |
+| `size / showValue` | `"sm" \| "md" \| "lg" / boolean` | `"md" / false` | 星星尺寸档位与是否在右侧展示等宽分值读数 |
+| `readOnly / disabled / deselectable` | `boolean` | `false` | 只读展示态、禁用态与再次点击当前星清零开关 |
+
+---
+
+# 轮播视图 Carousel (`Carousel`)
+
+> 基于原生 CSS Scroll Snap 与 @ui-sdk/react/carousel 的惯性轮播原语，离屏切片自动 inert 保障无障碍。
+
+- 子路径导入：`@lec-space/ui/carousel`
+
+充分借力触控板双指轻扫、触屏惯性与系统橡皮筋边界，拒绝接管滚轮；提供平滑伸展胶囊指示器、RTL 自动镜像翻页箭头与可选 `CarouselPlayToggle` 播放控制。
+
+```tsx
+import { Carousel, CarouselViewport, CarouselContent, CarouselItem, CarouselControls, CarouselIndicators, CarouselPrevious, CarouselNext, CarouselPlayToggle } from "@lec-space/ui/carousel";
+```
+
+### 适用场景
+- ✅ 2~5 张紧凑特性概览、图文案例画廊与可跳过的轻量功能引导
+
+### 避免场景
+- ⛔ 避免把核心关键操作或强制必读协议藏在后面的轮播页中
+- ⛔ 减弱动效偏好下避免依赖自动轮播，务必保留手动前后翻页按钮
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `page / defaultPage / onPageChange` | `number` | — | （Carousel）1-based 当前页码受控或非受控状态 |
+| `orientation / loop / slidesPerPage` | `"horizontal" \| "vertical" / boolean / number` | `"horizontal" / false / 1` | 滚动轴向、首尾循环与每页展示切片数 |
+| `playing / defaultPlaying / interval` | `boolean / boolean / number` | — | 自动轮播播放态与切换间隔（配合 `CarouselPlayToggle` 使用） |
+
+---
+
+# 滚动容器 ScrollArea (`ScrollArea`)
+
+> 仿 macOS 悬浮细滚动条容器，隐藏笨重原生滚动条而不牺牲惯性/键盘/页内查找，可选 Scroll Edge 羽化。
+
+- 子路径导入：`@lec-space/ui/scroll-area`
+
+基于 `@ui-sdk/react/scroll-area` 构建，自动跟踪横向/纵向内容溢出，滚动或悬停时柔和浮现悬浮滑块；开启 `scrollEdge` 后自动在未触顶/未触底的溢出边缘叠加 18px 线性渐隐羽化。
+
+```tsx
+import { ScrollArea } from "@lec-space/ui/scroll-area";
+```
+
+### 适用场景
+- ✅ 侧栏大纲、日志流、检查器面板与固定高度分栏内的优雅独立滚动
+
+### 避免场景
+- ⛔ 整页文档主滚动保持原生 `window` 滚动即可，切勿用 `ScrollArea` 包裹整页破坏浏览器地址栏收起与滚动记忆
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `orientation` | `"vertical" \| "horizontal" \| "both"` | `"vertical"` | 启用的悬浮细滚动条轴向 |
+| `bordered` | `boolean` | `false` | 是否附带 macOS 卡片外框圆角与顶边微高光 |
+| `scrollEdge` | `boolean` | `false` | 是否在未触顶/未触底的溢出边缘启用 18px 羽化渐隐遮罩 |
+| `viewportClassName` | `string` | — | 内部视口元素自定义样式类名 |
+
+---
+
+# 撤销与重做 useUndo (`useUndo`)
+
+> 贯彻 Apple HIG「能撤销就不弹窗」的轻量级状态撤销栈 Hook，内置 ⌘Z/⇧⌘Z 快捷键与 Toast 一键撤销。
+
+- 子路径导入：`@lec-space/ui/undo`
+
+提供受限容量的不可变 `undo` / `redo` 历史栈与 `commitWithToast` 快捷方法，并自动避让原生输入框文本撤销；同时透传 `@ui-sdk/react/history` 的 `createHistory`、`stageChanges` 与 `describeEntry`。
+
+```tsx
+import { useUndo, createHistory, stageChanges, describeEntry } from "@lec-space/ui/undo";
+```
+
+### 适用场景
+- ✅ 可逆的删除、归档、排序、批量标记等桌面高频操作：直接执行并通过 `commitWithToast` 提供即时撤销
+- ✅ 白板、表单草稿或任务列表需要桌面 `⌘Z` / `⇧⌘Z` 撤销重做体验
+
+### 避免场景
+- ⛔ 真正不可逆的高危动作（永久注销账号、清空生产库）请使用 `Alert` 或 `GlassSlideToConfirm`
+
+### useUndo(initialValue, options) 参数与返回值
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `limit` | `number` | `50` | （options）撤销历史栈最大步数上限 |
+| `shortcuts` | `boolean` | `false` | （options）是否绑定全局 `mod+z` / `mod+shift+z`（自动忽略聚焦中的输入框） |
+| `onUndo / onRedo` | `(value: T, label?: string) => void` | — | （options）撤销或重做完成后的回调通知 |
+| `set / commitWithToast` | `(next, labelOrMessage) => void` | — | （返回值）写入新状态并压栈；`commitWithToast` 自动弹出带「撤销」动作的 Toast |
+| `undo / redo / reset` | `function` | — | （返回值）撤销一步、重做一步与清空历史栈重置 |
+| `canUndo / canRedo / pastCount / futureCount` | `boolean / number` | — | （返回值）用于控制工具栏按钮禁用态与历史深度提示 |
 
 ---
