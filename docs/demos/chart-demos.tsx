@@ -1,13 +1,17 @@
 import { useState } from "react";
 import { AreaChart } from "../../src/charts/area";
 import { BarChart } from "../../src/charts/bar";
+import { BoxPlot } from "../../src/charts/box-plot";
 import { ComposedChart } from "../../src/charts/composed";
+import { ChartSyncProvider } from "../../src/charts/core/sync";
 import { DonutChart, type DonutChartItem } from "../../src/charts/donut";
 import { HeatMap, type HeatMapTone } from "../../src/charts/heatmap";
+import { Histogram } from "../../src/charts/histogram";
 import { LineChart } from "../../src/charts/line";
 import { RangeBarChart } from "../../src/charts/range-bar";
 import { ScatterChart } from "../../src/charts/scatter";
 import { Sparkline } from "../../src/charts/sparkline";
+import { WaterfallChart } from "../../src/charts/waterfall";
 import { Card } from "../../src/primitives/card";
 import { SimpleGrid, Stack } from "../../src/primitives/layout";
 import { SegmentedControl } from "../../src/primitives/segmented-control";
@@ -610,6 +614,249 @@ function HeatMapDemo() {
   );
 }
 
+/* ===== Histogram 示例 ===== */
+
+// 确定性伪随机生成 180 条近似对数正态分布的接口响应延迟样本（ms），保证 SSR 与客户端一致
+const HISTOGRAM_SAMPLES: number[] = Array.from({ length: 180 }, (_, i) => {
+  const u1 = ((i * 73 + 17) % 181) / 181;
+  const u2 = ((i * 37 + 53) % 179) / 179;
+  const base = 34 + Math.sin(u1 * Math.PI * 2) * 12 + u2 * 26;
+  const tail = i % 15 === 0 ? 38 + (i % 4) * 14 : 0;
+  return Math.round(Math.max(12, base + tail));
+});
+
+function HistogramDemo() {
+  const [bins, setBins] = useState<"8" | "12" | "16">("12");
+
+  return (
+    <div style={{ width: "100%", maxWidth: 680 }}>
+      <Histogram
+        title="核心网关 API 响应延迟分布"
+        summary="86% 的请求在 65 ms 内完成，P95 延迟位于 96 ms，长尾超时占比低于 4%。"
+        data={HISTOGRAM_SAMPLES}
+        bins={Number(bins)}
+        xUnit="ms"
+        unit="次"
+        xAxisLabel="响应延迟"
+        yAxisLabel="请求频数"
+        referenceLines={[
+          { value: 52, label: "中位数" },
+          { value: 96, label: "P95 上限", color: "var(--lg-chart-5)" },
+        ]}
+        actions={
+          <SegmentedControl
+            size="sm"
+            aria-label="切换直方图分箱数量"
+            value={bins}
+            onValueChange={(v) => setBins(v as "8" | "12" | "16")}
+            options={[
+              { value: "8", label: "8 桶" },
+              { value: "12", label: "12 桶" },
+              { value: "16", label: "16 桶" },
+            ]}
+          />
+        }
+      />
+    </div>
+  );
+}
+
+/* ===== BoxPlot 示例 ===== */
+
+const BOXPLOT_DATA = [
+  ...[24, 28, 30, 31, 33, 35, 36, 38, 40, 42, 44, 62].map((v) => ({
+    region: "华东节点",
+    latency: v,
+  })),
+  ...[32, 36, 39, 41, 44, 46, 48, 51, 53, 56, 60, 82].map((v) => ({
+    region: "华北节点",
+    latency: v,
+  })),
+  ...[28, 31, 34, 36, 38, 40, 41, 43, 45, 47, 50].map((v) => ({
+    region: "华南节点",
+    latency: v,
+  })),
+  ...[42, 46, 50, 54, 58, 61, 65, 69, 73, 78, 95].map((v) => ({
+    region: "海外节点",
+    latency: v,
+  })),
+];
+
+function BoxPlotDemo() {
+  const [orientation, setOrientation] = useState<"vertical" | "horizontal">(
+    "vertical",
+  );
+
+  return (
+    <div style={{ width: "100%", maxWidth: 680 }}>
+      <BoxPlot
+        title="各区域集群接口延迟离散度对比"
+        summary="华东与华南节点中位数稳定在 35–40 ms 且离散度最小，海外节点中位数偏高并存在 95 ms 离群峰值。"
+        unit="ms"
+        data={BOXPLOT_DATA}
+        categoryKey="region"
+        valueKey="latency"
+        orientation={orientation}
+        referenceLines={[{ value: 70, label: "SLA 告警线", color: "var(--lg-chart-5)" }]}
+        xAxisLabel="区域节点"
+        yAxisLabel="响应延迟"
+        actions={
+          <SegmentedControl
+            size="sm"
+            aria-label="切换箱线图方向"
+            value={orientation}
+            onValueChange={(v) => setOrientation(v as "vertical" | "horizontal")}
+            options={[
+              { value: "vertical", label: "垂直" },
+              { value: "horizontal", label: "水平" },
+            ]}
+          />
+        }
+      />
+    </div>
+  );
+}
+
+/* ===== WaterfallChart 示例 ===== */
+
+const WATERFALL_DATA = [
+  { label: "Q3 期末", value: 420, isTotal: true },
+  { label: "新客签约", value: 185 },
+  { label: "存量增购", value: 92 },
+  { label: "客户流失", value: -64 },
+  { label: "算力成本", value: -48 },
+  { label: "效率优化", value: 35 },
+  { label: "Q4 净额", isTotal: true },
+];
+
+function WaterfallChartDemo() {
+  return (
+    <div style={{ width: "100%", maxWidth: 680 }}>
+      <WaterfallChart
+        title="Q4 季度净营收增减拆解"
+        summary="新客签约（+185 万元）与存量增购（+92 万元）驱动净营收由 420 万元增至 620 万元。"
+        unit="万元"
+        data={WATERFALL_DATA}
+        xAxisLabel="变动科目"
+        yAxisLabel="金额"
+        referenceLines={[{ value: 550, label: "季度预算" }]}
+      />
+    </div>
+  );
+}
+
+/* ===== 高阶交互与大数据 Canvas 示例 ===== */
+
+const SYNC_DATA = [
+  { time: "09:00", qps: 1420, latency: 36 },
+  { time: "10:00", qps: 1890, latency: 41 },
+  { time: "11:00", qps: 2340, latency: 48 },
+  { time: "12:00", qps: 1980, latency: 42 },
+  { time: "13:00", qps: 2150, latency: 45 },
+  { time: "14:00", qps: 2780, latency: 56 },
+  { time: "15:00", qps: 3120, latency: 63 },
+  { time: "16:00", qps: 2640, latency: 52 },
+  { time: "17:00", qps: 2210, latency: 44 },
+  { time: "18:00", qps: 1650, latency: 38 },
+];
+
+const LARGE_CANVAS_DATA = Array.from({ length: 600 }, (_, i) => ({
+  tick: `T${i + 1}`,
+  throughput: Math.round(
+    1200 + Math.sin(i / 22) * 320 + Math.cos(i / 7) * 85 + (i % 19) * 4,
+  ),
+}));
+
+function ChartInteractionsDemo() {
+  const [tab, setTab] = useState<"sync" | "brush" | "canvas">("sync");
+  const [brushed, setBrushed] = useState<readonly [string, string]>([
+    "11:00",
+    "15:00",
+  ]);
+
+  return (
+    <div style={{ width: "100%", maxWidth: 680 }}>
+      <Stack gap="md">
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+          <SegmentedControl
+            size="sm"
+            aria-label="切换高阶交互演示"
+            value={tab}
+            onValueChange={(v) => setTab(v as "sync" | "brush" | "canvas")}
+            options={[
+              { value: "sync", label: "多图同步游标" },
+              { value: "brush", label: "区间拖拽刷选" },
+              { value: "canvas", label: "Canvas 600 点" },
+            ]}
+          />
+          {tab === "brush" ? (
+            <span style={{ fontSize: 12, color: "var(--lg-fg-muted)", fontVariantNumeric: "tabular-nums" }}>
+              已选区间：{brushed[0]} – {brushed[1]}
+            </span>
+          ) : null}
+        </div>
+
+        {tab === "sync" ? (
+          <ChartSyncProvider>
+            <Stack gap="md">
+              <LineChart
+                title="核心接口 QPS 走势（与下方延迟图同步标尺）"
+                unit="次/秒"
+                height={180}
+                data={SYNC_DATA}
+                xKey="time"
+                series={[{ key: "qps", label: "每秒请求数" }]}
+                syncGroup="monitor-demo"
+                showDataTableToggle={false}
+              />
+              <AreaChart
+                title="P95 接口延迟走势（同组 syncGroup 联动）"
+                unit="ms"
+                height={180}
+                data={SYNC_DATA}
+                xKey="time"
+                series={[{ key: "latency", label: "P95 延迟", color: "var(--lg-chart-3)" }]}
+                zeroBaseline={false}
+                syncGroup="monitor-demo"
+                showDataTableToggle={false}
+              />
+            </Stack>
+          </ChartSyncProvider>
+        ) : tab === "brush" ? (
+          <LineChart
+            title="拖拽刷选高峰时段（支持键盘微调起止手柄）"
+            summary={`当前刷选范围 ${brushed[0]} 至 ${brushed[1]}，拖拽左右手柄可实时聚焦区间。`}
+            unit="次/秒"
+            height={250}
+            data={SYNC_DATA}
+            xKey="time"
+            series={[{ key: "qps", label: "每秒请求数" }]}
+            brushable
+            brushRange={brushed}
+            onBrushChange={setBrushed}
+            xAxisLabel="时段"
+            yAxisLabel="QPS"
+          />
+        ) : (
+          <LineChart
+            title="高频监控曲线（600 点自动切换 Canvas 2D 零 WebGL2）"
+            summary="超过 400 个数据点时 renderer='auto' 自动切换 Canvas 2D 渲染，数据表默认截断前 200 条防阻塞。"
+            unit="req/s"
+            height={250}
+            data={LARGE_CANVAS_DATA}
+            xKey="tick"
+            series={[{ key: "throughput", label: "集群吞吐量" }]}
+            showSymbols={false}
+            renderer="auto"
+            xAxisLabel="采样帧"
+            yAxisLabel="吞吐量"
+          />
+        )}
+      </Stack>
+    </div>
+  );
+}
+
 export const CHART_DEMOS: Record<string, DemoEntry> = {
   "chart-bar": {
     Component: BarChartDemo,
@@ -927,6 +1174,96 @@ export function Example() {
       xAxisLabel="时段"
       yAxisLabel="工作日"
     />
+  );
+}`,
+  },
+  "chart-histogram": {
+    Component: HistogramDemo,
+    source: `import { Histogram } from "@lec-space/ui/charts/histogram";
+
+export function Example({ samples }: { samples: number[] }) {
+  return (
+    <Histogram
+      title="核心网关 API 响应延迟分布"
+      summary="86% 的请求在 65 ms 内完成，P95 延迟位于 96 ms。"
+      data={samples}
+      bins={12}
+      xUnit="ms"
+      unit="次"
+      referenceLines={[
+        { value: 52, label: "中位数" },
+        { value: 96, label: "P95 上限", color: "var(--lg-chart-4)" },
+      ]}
+    />
+  );
+}`,
+  },
+  "chart-box-plot": {
+    Component: BoxPlotDemo,
+    source: `import { BoxPlot } from "@lec-space/ui/charts/box-plot";
+
+export function Example({ data }: { data: { region: string; latency: number }[] }) {
+  return (
+    <BoxPlot
+      title="各区域集群接口延迟离散度对比"
+      unit="ms"
+      data={data}
+      categoryKey="region"
+      valueKey="latency"
+      referenceLines={[{ value: 70, label: "SLA 告警线", color: "var(--lg-chart-4)" }]}
+    />
+  );
+}`,
+  },
+  "chart-waterfall": {
+    Component: WaterfallChartDemo,
+    source: `import { WaterfallChart } from "@lec-space/ui/charts/waterfall";
+
+const data = [
+  { label: "Q3 期末", value: 420, isTotal: true },
+  { label: "新客签约", value: 185 },
+  { label: "存量增购", value: 92 },
+  { label: "客户流失", value: -64 },
+  { label: "算力成本", value: -48 },
+  { label: "效率优化", value: 35 },
+  { label: "Q4 净额", isTotal: true },
+];
+
+export function Example() {
+  return (
+    <WaterfallChart
+      title="Q4 季度净营收增减拆解"
+      unit="万元"
+      data={data}
+      referenceLines={[{ value: 550, label: "季度预算" }]}
+    />
+  );
+}`,
+  },
+  "chart-interactions": {
+    Component: ChartInteractionsDemo,
+    source: `import { ChartSyncProvider, LineChart, AreaChart } from "@lec-space/ui/charts";
+
+export function SyncDashboard({ data }: { data: { time: string; qps: number; latency: number }[] }) {
+  return (
+    <ChartSyncProvider>
+      <LineChart
+        title="核心接口 QPS 走势"
+        data={data}
+        xKey="time"
+        series={[{ key: "qps", label: "每秒请求数" }]}
+        syncGroup="monitor"
+        brushable
+      />
+      <AreaChart
+        title="P95 接口延迟走势"
+        data={data}
+        xKey="time"
+        series={[{ key: "latency", label: "P95 延迟" }]}
+        syncGroup="monitor"
+        renderer="auto"
+      />
+    </ChartSyncProvider>
   );
 }`,
   },

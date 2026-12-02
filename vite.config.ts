@@ -139,6 +139,9 @@ const CHART_ENTRIES = [
   "scatter",
   "range-bar",
   "heatmap",
+  "histogram",
+  "box-plot",
+  "waterfall",
 ] as const;
 
 export default defineConfig({

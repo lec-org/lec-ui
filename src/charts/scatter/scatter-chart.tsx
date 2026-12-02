@@ -5,17 +5,22 @@ import {
   crosshair,
   defineChart,
   linearRegressionY,
+  type ChartControl,
   type ChartMark,
   type ChartPoint,
 } from "@tanstack/charts";
-import { Chart } from "@tanstack/charts/react/tooltip";
+import { controlledSignal } from "@tanstack/charts/interaction/signal";
+import { zoomX, type ZoomXWindow } from "@tanstack/charts/interaction/zoom";
 import { scaleLinear } from "@tanstack/charts/scales/linear";
+import { Button } from "../../primitives/button";
 import { ChartContainer, ChartTooltipCard } from "../core/chart-container";
+import { ChartSurface } from "../core/chart-surface";
 import {
   buildReferenceMarks,
   createAppleTooltip,
   useSeriesVisibility,
 } from "../core/helpers";
+import { useChartSyncCursor } from "../core/sync";
 import { symbolMark } from "../marks/symbol-mark";
 import {
   APPLE_CHART_THEME,
@@ -89,12 +94,16 @@ export interface ScatterChartProps extends ChartBaseProps {
   yTickFormatter?: (value: number) => string;
   /** 点击/选中散点回调 */
   onSelectDatum?: (datum: ChartDatum) => void;
+  /** 是否开启 X 轴视口缩放与平移（对标 Swift Charts `chartScrollableAxes`；聚焦后滚轮缩放、拖拽平移） */
+  zoomable?: boolean;
+  /** 缩放视口范围变化回调 */
+  onZoomChange?: (window: readonly [number, number]) => void;
 }
 
 /**
  * 散点图与气泡图（对标 Apple Swift Charts `PointMark`）：
  * 展示两个连续变量间的相关性、聚集特征与异常值；多分组自动叠加圆/方/三角/菱形双通道几何点形；
- * 启用 `sizeKey` 时严格按面积正比（平方根）缩放气泡半径，可选四象限参考线与线性回归趋势线。
+ * 启用 `sizeKey` 时严格按面积正比（平方根）缩放气泡半径，可选四象限参考线、线性回归趋势线、视口缩放与大数据 Canvas 自动切换。
  */
 export function ScatterChart({
   data,
@@ -122,6 +131,8 @@ export function ScatterChart({
   xTickFormatter,
   yTickFormatter,
   onSelectDatum,
+  zoomable = false,
+  onZoomChange,
   title,
   summary,
   unit,
@@ -136,6 +147,9 @@ export function ScatterChart({
   showDataTableToggle = true,
   dataTableColumns,
   formatA11yAnnouncement,
+  renderer = "auto",
+  syncGroup,
+  tableMaxRows,
   className,
   style,
 }: ScatterChartProps) {
@@ -167,6 +181,8 @@ export function ScatterChart({
   );
   const { hiddenSeries, toggleSeries } = useSeriesVisibility(derivedGroups);
   const [liveAnnouncement, setLiveAnnouncement] = useState("");
+  const syncCursor = useChartSyncCursor(syncGroup, "xy");
+  const [zoomWindow, setZoomWindow] = useState<ZoomXWindow<number> | null>(null);
 
   const visibleGroups = useMemo(
     () => resolvedGroups.filter((g) => !hiddenSeries.has(g.key)),
@@ -399,14 +415,41 @@ export function ScatterChart({
       );
     }
 
+    const activeXWindow: ZoomXWindow<number> = zoomWindow ?? {
+      start: numericXDomain[0],
+      end: numericXDomain[1],
+    };
+    const controls: ChartControl<any, any>[] = [];
+    if (zoomable) {
+      controls.push(
+        zoomX<number>({
+          id: "scatter-zoom-x",
+          extent: numericXDomain,
+          scaleExtent: [1, 12],
+          wheelActivation: "focus",
+          ariaLabel: `${effectiveXLabel}缩放与平移视口`,
+          format: (v) => formatX(v),
+          window: controlledSignal(activeXWindow, (next) => {
+            setZoomWindow(next);
+            onZoomChange?.([next.start, next.end]);
+          }),
+        }),
+      );
+    }
+
     return defineChart(
       {
         margin: sizeKey ? { top: 22 } : undefined,
         marks,
         scales: {
           x: {
-            scale: () => scaleLinear().domain(numericXDomain),
-            nice: !xDomain,
+            scale: () =>
+              scaleLinear().domain(
+                zoomable
+                  ? [activeXWindow.start, activeXWindow.end]
+                  : numericXDomain,
+              ),
+            nice: !xDomain && !zoomable,
             grid: gridStyle,
             axis: {
               line: { stroke: "var(--lg-border)", strokeWidth: 1 },
@@ -442,7 +485,9 @@ export function ScatterChart({
       {
         focus: "nearest",
         focusRing: true,
-        svgAnimation: true,
+        svgAnimation: renderer !== "canvas",
+        ...(syncCursor ? { cursor: syncCursor } : {}),
+        ...(controls.length > 0 ? { controls } : {}),
         tooltip: createAppleTooltip(
           (primary) => resolvePointSnapshot(primary),
           formatA11yAnnouncement,
@@ -471,6 +516,12 @@ export function ScatterChart({
     yDomain,
     resolvePointSnapshot,
     formatA11yAnnouncement,
+    zoomable,
+    zoomWindow,
+    effectiveXLabel,
+    onZoomChange,
+    renderer,
+    syncCursor,
   ]);
 
   const handleFocusChange = useCallback(
@@ -616,15 +667,41 @@ export function ScatterChart({
     [groupKey, resolvedGroups, sizeKey],
   );
 
+  const isZoomed =
+    zoomable &&
+    zoomWindow !== null &&
+    (Math.abs(zoomWindow.start - numericXDomain[0]) > 1e-6 ||
+      Math.abs(zoomWindow.end - numericXDomain[1]) > 1e-6);
+
+  const mergedActions =
+    isZoomed || actions ? (
+      <>
+        {isZoomed ? (
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              setZoomWindow(null);
+              onZoomChange?.(numericXDomain);
+            }}
+          >
+            重置视图
+          </Button>
+        ) : null}
+        {actions}
+      </>
+    ) : undefined;
+
   return (
     <ChartContainer
       title={title}
       summary={summary}
       unit={unit}
-      actions={actions}
+      actions={mergedActions}
       showLegend={showLegend}
       interactiveLegend={interactiveLegend}
       showDataTableToggle={showDataTableToggle}
+      tableMaxRows={tableMaxRows}
       legendItems={legendItems}
       hiddenSeries={hiddenSeries}
       onToggleSeries={groupKey ? toggleSeries : undefined}
@@ -634,7 +711,9 @@ export function ScatterChart({
       className={className}
       style={style}
     >
-      <Chart
+      <ChartSurface
+        renderer={renderer}
+        pointCount={visibleRows.length}
         definition={definition as any}
         height={height}
         ariaLabel={computedAriaLabel}

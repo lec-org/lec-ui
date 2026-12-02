@@ -12,11 +12,11 @@ import {
   type ChartMark,
   type ChartPoint,
 } from "@tanstack/charts";
-import { Chart } from "@tanstack/charts/react/tooltip";
 import { scaleBand } from "@tanstack/charts/scales/band";
 import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { scaleOrdinal } from "@tanstack/charts/scales/ordinal";
 import { ChartContainer, ChartTooltipCard } from "../core/chart-container";
+import { ChartSurface } from "../core/chart-surface";
 import { resolveChartCurve } from "../core/curves";
 import {
   buildDefaultTableColumns,
@@ -25,6 +25,7 @@ import {
   createAppleTooltip,
   useSeriesVisibility,
 } from "../core/helpers";
+import { useChartSyncCursor } from "../core/sync";
 import { symbolMark } from "../marks/symbol-mark";
 import {
   APPLE_CHART_THEME,
@@ -114,10 +115,14 @@ export function ComposedChart({
   showDataTableToggle = true,
   dataTableColumns,
   formatA11yAnnouncement,
+  renderer = "auto",
+  syncGroup,
+  tableMaxRows,
   className,
   style,
 }: ComposedChartProps) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  const syncCursor = useChartSyncCursor(syncGroup, "x");
 
   const resolvedSeries = useMemo(() => {
     const base = resolveSeriesList(series, { enableDashChannel: true });
@@ -396,7 +401,8 @@ export function ComposedChart({
       {
         focus: "group-x",
         focusRing: true,
-        svgAnimation: true,
+        svgAnimation: renderer !== "canvas",
+        ...(syncCursor ? { cursor: syncCursor } : {}),
         tooltip: createAppleTooltip(
           (primary) => resolvePointSnapshot(primary),
           formatA11yAnnouncement,
@@ -419,6 +425,8 @@ export function ComposedChart({
     yDomain,
     resolvePointSnapshot,
     formatA11yAnnouncement,
+    renderer,
+    syncCursor,
   ]);
 
   const handleFocusChange = useCallback(
@@ -502,6 +510,7 @@ export function ComposedChart({
       showLegend={showLegend}
       interactiveLegend={interactiveLegend}
       showDataTableToggle={showDataTableToggle}
+      tableMaxRows={tableMaxRows}
       legendItems={legendItems}
       hiddenSeries={hiddenSeries}
       onToggleSeries={toggleSeries}
@@ -511,7 +520,9 @@ export function ComposedChart({
       className={className}
       style={style}
     >
-      <Chart
+      <ChartSurface
+        renderer={renderer}
+        pointCount={data.length * Math.max(1, visibleSeries.length)}
         definition={definition as any}
         height={height}
         ariaLabel={computedAriaLabel}

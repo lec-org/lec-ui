@@ -117,6 +117,9 @@
     "./charts/scatter": "./src/charts/scatter/index.ts",
     "./charts/range-bar": "./src/charts/range-bar/index.ts",
     "./charts/heatmap": "./src/charts/heatmap/index.ts",
+    "./charts/histogram": "./src/charts/histogram/index.ts",
+    "./charts/box-plot": "./src/charts/box-plot/index.ts",
+    "./charts/waterfall": "./src/charts/waterfall/index.ts",
     "./llms.txt": "./llms.txt"
   },
   "publishConfig": {
@@ -540,6 +543,18 @@
       "./charts/heatmap": {
         "types": "./dist/types/charts/heatmap/index.d.ts",
         "import": "./dist/charts/heatmap/index.js"
+      },
+      "./charts/histogram": {
+        "types": "./dist/types/charts/histogram/index.d.ts",
+        "import": "./dist/charts/histogram/index.js"
+      },
+      "./charts/box-plot": {
+        "types": "./dist/types/charts/box-plot/index.d.ts",
+        "import": "./dist/charts/box-plot/index.js"
+      },
+      "./charts/waterfall": {
+        "types": "./dist/types/charts/waterfall/index.d.ts",
+        "import": "./dist/charts/waterfall/index.js"
       },
       "./llms.txt": "./llms.txt"
     }
