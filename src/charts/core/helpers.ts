@@ -8,6 +8,7 @@ import type {
   SceneNode,
 } from "@tanstack/charts";
 import { tooltip } from "@tanstack/charts/tooltip";
+import { APPLE_TOOLTIP_MOTION } from "./motion";
 import type {
   ChartDataTableColumn,
   ChartDatum,
@@ -219,6 +220,7 @@ export function createAppleTooltip(
 
   return {
     use: tooltip,
+    motion: APPLE_TOOLTIP_MOTION,
     formatGroup(points, context) {
       return formatText(context.primaryPoint ?? points[0], points);
     },

@@ -15,6 +15,7 @@ import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { ChartContainer, ChartTooltipCard } from "../core/chart-container";
 import { ChartSurface } from "../core/chart-surface";
 import { buildReferenceMarks, createAppleTooltip } from "../core/helpers";
+import { APPLE_BAR_PRIMARY_FOCUS_STATES } from "../core/motion";
 import {
   APPLE_CHART_THEME,
   buildChartA11yOverview,
@@ -352,6 +353,7 @@ export function WaterfallChart({
             key: (r, idx) => `${r.label}:${idx}`,
             maxThickness: maxBarThickness,
             radius: barRadius,
+            states: APPLE_BAR_PRIMARY_FOCUS_STATES,
           }),
           ...buildReferenceMarks(referenceLines, "y"),
         ],

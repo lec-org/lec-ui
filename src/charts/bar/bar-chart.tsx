@@ -22,6 +22,7 @@ import {
   createAppleTooltip,
   useSeriesVisibility,
 } from "../core/helpers";
+import { APPLE_BAR_GROUP_FOCUS_STATES } from "../core/motion";
 import { useChartSyncCursor } from "../core/sync";
 import {
   APPLE_CHART_THEME,
@@ -243,6 +244,7 @@ export function BarChart({
       ...(isStacked
         ? { stroke: "var(--lg-surface)", strokeWidth: 1.5 }
         : {}),
+      states: APPLE_BAR_GROUP_FOCUS_STATES,
     };
 
     if (orientation === "horizontal") {

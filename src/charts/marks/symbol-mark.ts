@@ -2,6 +2,7 @@ import {
   createMark,
   type ChartKey,
   type ChartMark,
+  type ChartMarkState,
   type ChartPoint,
   type ChartValue,
   type SceneNode,
@@ -31,6 +32,8 @@ export interface SymbolMarkOptions<TDatum> {
   strokeWidth?: number;
   /** 是否同时生成交互焦点点，默认 false（折线+点组合时由折线承担主交互，散点图可设为 true） */
   interactive?: boolean;
+  /** 可选焦点状态样式过渡（如聚焦强调 + 非聚焦退隐） */
+  states?: readonly ChartMarkState<TDatum>[];
 }
 
 /**
@@ -67,6 +70,14 @@ export function symbolMark<TDatum>(
 
     return {
       id: markId,
+      ...(options.states && options.states.length > 0
+        ? {
+            states: {
+              data: entries.map((e) => e.datum),
+              definitions: options.states,
+            },
+          }
+        : {}),
       channels: {
         x: { scale: "x", values: xValues },
         y: { scale: "y", values: yValues },

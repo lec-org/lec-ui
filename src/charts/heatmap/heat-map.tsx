@@ -8,11 +8,12 @@ import {
   type ChartPoint,
   type SceneNode,
 } from "@tanstack/charts";
-import { Chart } from "@tanstack/charts/react/tooltip";
 import { scaleBand } from "@tanstack/charts/scales/band";
 import { ChartContainer, ChartTooltipCard } from "../core/chart-container";
+import { ChartSurface } from "../core/chart-surface";
 import styles from "../core/chart.module.scss";
 import { createAppleTooltip } from "../core/helpers";
+import { APPLE_HEATMAP_FOCUS_STATES } from "../core/motion";
 import {
   APPLE_CHART_THEME,
   buildChartA11yOverview,
@@ -124,6 +125,8 @@ export function HeatMap({
   showDataTableToggle = true,
   dataTableColumns,
   formatA11yAnnouncement,
+  renderer = "auto",
+  tableMaxRows,
   className,
   style,
 }: HeatMapProps) {
@@ -235,13 +238,16 @@ export function HeatMap({
       string
     >(() => ({
       id: "heat-cells",
+      states: {
+        data: cells,
+        definitions: APPLE_HEATMAP_FOCUS_STATES,
+      },
       channels: {
         x: { scale: "x", values: cells.map((c) => c.xLabel) },
         y: { scale: "y", values: cells.map((c) => c.yLabel) },
       },
       render({ scales }) {
         const rectNodes: SceneNode[] = [];
-        const labelNodes: SceneNode[] = [];
         const points: ChartPoint<HeatCellRow, string, string>[] = [];
 
         const bwX = scales.x.bandwidth ?? 24;
@@ -283,55 +289,79 @@ export function HeatMap({
               fill: c.fill,
             },
           });
-
-          if (showCellValues) {
-            labelNodes.push({
-              kind: "label",
-              key: `hv:${key}`,
-              className: "ts-chart__heat-value",
-              ariaHidden: true,
-              x: cx,
-              y: cy,
-              text: valueFormatter
-                ? valueFormatter(c.value)
-                : formatCompactTick(c.value),
-              anchor: "middle",
-              baseline: "middle",
-              fontSize: 11,
-              fontWeight: 500,
-              style: {
-                fill:
-                  c.levelIndex >= 4
-                    ? "var(--lg-surface)"
-                    : "var(--lg-fg)",
-              },
-            });
-          }
         });
 
-        const nodes: SceneNode[] = [
-          {
-            kind: "group",
-            key: "heat-cells:group",
-            className: "ts-chart__heat-cells",
-            children: rectNodes,
-          },
-        ];
-        if (labelNodes.length > 0) {
-          nodes.push({
-            kind: "group",
-            key: "heat-values:group",
-            className: "ts-chart__heat-values",
-            children: labelNodes,
-          });
-        }
-        return { nodes, points };
+        return {
+          nodes: [
+            {
+              kind: "group",
+              key: "heat-cells:group",
+              className: "ts-chart__heat-cells",
+              children: rectNodes,
+            },
+          ],
+          points,
+        };
       },
     }));
 
+    // 数值文字拆为独立只读视觉层，避免与单元格焦点 states 共享描边属性导致文字发粗
+    const heatValueLabelsMark: ChartMark<HeatCellRow, string, string> | null =
+      showCellValues
+        ? createMark<HeatCellRow, string, string>(() => ({
+            id: "heat-values",
+            channels: {
+              x: { scale: "x", values: cells.map((c) => c.xLabel) },
+              y: { scale: "y", values: cells.map((c) => c.yLabel) },
+            },
+            render({ scales }) {
+              const labelNodes: SceneNode[] = [];
+              for (const c of cells) {
+                const cx = scales.x.map(c.xLabel);
+                const cy = scales.y.map(c.yLabel);
+                if (!Number.isFinite(cx) || !Number.isFinite(cy)) continue;
+                labelNodes.push({
+                  kind: "label",
+                  key: `hv:${c.yLabel}:${c.xLabel}`,
+                  className: "ts-chart__heat-value",
+                  ariaHidden: true,
+                  x: cx,
+                  y: cy,
+                  text: valueFormatter
+                    ? valueFormatter(c.value)
+                    : formatCompactTick(c.value),
+                  anchor: "middle",
+                  baseline: "middle",
+                  fontSize: 11,
+                  fontWeight: 500,
+                  style: {
+                    fill:
+                      c.levelIndex >= 4
+                        ? "var(--lg-surface)"
+                        : "var(--lg-fg)",
+                  },
+                });
+              }
+              return {
+                nodes: [
+                  {
+                    kind: "group",
+                    key: "heat-values:group",
+                    className: "ts-chart__heat-values",
+                    children: labelNodes,
+                  },
+                ],
+              };
+            },
+          }))
+        : null;
+
     return defineChart(
       {
-        marks: [heatMatrixMark],
+        marks: [
+          heatMatrixMark,
+          ...(heatValueLabelsMark ? [heatValueLabelsMark] : []),
+        ],
         scales: {
           x: {
             scale: () =>
@@ -476,13 +506,16 @@ export function HeatMap({
       actions={actions}
       showLegend={false}
       showDataTableToggle={showDataTableToggle}
+      tableMaxRows={tableMaxRows}
       liveAnnouncement={liveAnnouncement}
       data={data}
       resolvedTableColumns={resolvedTableColumns}
       className={className}
       style={style}
     >
-      <Chart
+      <ChartSurface
+        renderer={renderer}
+        pointCount={cells.length}
         definition={definition as any}
         height={height}
         ariaLabel={computedAriaLabel}

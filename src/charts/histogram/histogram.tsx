@@ -12,6 +12,7 @@ import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { ChartContainer, ChartTooltipCard } from "../core/chart-container";
 import { ChartSurface } from "../core/chart-surface";
 import { buildReferenceMarks, createAppleTooltip } from "../core/helpers";
+import { APPLE_RECT_PRIMARY_FOCUS_STATES } from "../core/motion";
 import {
   APPLE_CHART_THEME,
   buildChartA11yOverview,
@@ -220,6 +221,7 @@ export function Histogram({
             stroke: "var(--lg-surface)",
             strokeWidth: 1.5,
             radius: [barRadius, barRadius, 0, 0] as const,
+            states: APPLE_RECT_PRIMARY_FOCUS_STATES,
           }),
           ...buildReferenceMarks(referenceLines, "x"),
         ],
