@@ -12,6 +12,9 @@ export type ChartCurveType = "linear" | "monotone" | "step";
 /** Y 轴位置：默认 right（Apple HIG 尾缘对齐，保持页面前缘整洁） */
 export type ChartYAxisSide = "right" | "left";
 
+/** 图表渲染模式：auto（默认，超过 400 点自动切换 Canvas 2D 高性能渲染）/ svg / canvas（零 WebGL2） */
+export type ChartRendererMode = "auto" | "svg" | "canvas";
+
 /** 单条数据系列配置 */
 export interface ChartSeriesConfig {
   /** 数据对象中对应的数值字段键名 */
@@ -108,6 +111,12 @@ export interface ChartBaseProps {
   dataTableColumns?: readonly ChartDataTableColumn[];
   /** 自定义焦点无障碍播报格式化（遵循 Apple HIG 5 准则） */
   formatA11yAnnouncement?: (snapshot: ChartReadoutSnapshot) => string;
+  /** 渲染引擎：auto（默认，>400 点自动切 Canvas 2D）/ svg / canvas（均零 WebGL2） */
+  renderer?: ChartRendererMode;
+  /** 多图游标联动分组名（配合 `<ChartSyncProvider>` 实现 Dashboard 多图同步标尺擦洗） */
+  syncGroup?: string;
+  /** 等价无障碍数据表最大预览行数，默认 200（防止万级大数据展开表格阻塞主线程） */
+  tableMaxRows?: number;
   /** 自定义容器类名 */
   className?: string;
   /** 自定义容器内联样式 */

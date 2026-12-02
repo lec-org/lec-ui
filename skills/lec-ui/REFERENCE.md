@@ -140,21 +140,25 @@
 - **Badge** (`@lec-space/ui/plain-badge`)：未读计数角标与状态红点（支持 `top-end` 等逻辑方位）
 - **Gauge** (`@lec-space/ui/gauge`)：量表与活动圆环
 
-### 3. 数据可视化图表层（9 组 · 汇总入口 `@lec-space/ui/charts`）
+### 3. 数据可视化图表层（12 组 + 多图联动 · 汇总入口 `@lec-space/ui/charts`）
 
-基于 `@tanstack/charts`，零 WebGL2，内置尾缘 Y 轴、条形图零基线、堆叠 1.5px 分隔缝、双通道色盲友好点形/线型、单色相连续热力色阶、全绘图区擦洗、5 准则中文 `aria-live` 播报与一键等价数据表：
+基于 `@tanstack/charts`，零 WebGL2，内置尾缘 Y 轴、条形图零基线、堆叠 1.5px 分隔缝、双通道色盲友好点形/线型、单色相连续热力色阶、全绘图区擦洗、5 准则中文 `aria-live` 播报、一键等价数据表、`<ChartSyncProvider>` 多图同步游标、`brushable` 区间刷选、`zoomable` 视口缩放与 `renderer="auto"` 大数据 Canvas 2D 自动切换：
 
 | 组件 | 精确子路径 | 典型用途 |
 | --- | --- | --- |
 | `BarChart` | `@lec-space/ui/charts/bar` | 垂直/水平条形图、分组/堆叠柱图、参考阈值线（强制零基线） |
-| `LineChart` | `@lec-space/ui/charts/line` | 单/多序列趋势线（虚线+多点形双通道）、支持非零动态范围 |
-| `AreaChart` | `@lec-space/ui/charts/area` | 渐变面积趋势、堆叠面积、上下界波动/置信范围带（`rangeBand`） |
+| `LineChart` | `@lec-space/ui/charts/line` | 单/多序列趋势线（虚线+多点形双通道）、非零动态范围、区间刷选与同步游标 |
+| `AreaChart` | `@lec-space/ui/charts/area` | 渐变面积趋势、堆叠面积、上下界波动/置信范围带（`rangeBand`）与区间刷选 |
 | `DonutChart` | `@lec-space/ui/charts/donut` | 环形图 / 饼图（扇区视觉分隔缝 + 中心总计随焦点联动） |
 | `Sparkline` | `@lec-space/ui/charts/sparkline` | 指标卡/表格行内零坐标迷你趋势图（`area` / `line` / `bar`） |
 | `ComposedChart` | `@lec-space/ui/charts/composed` | 同坐标系组合 `bar` / `line` / `area` / `scatter` 与参考阈值线 |
-| `ScatterChart` | `@lec-space/ui/charts/scatter` | 双变量相关性散点图、面积正比气泡图、线性回归趋势带与四象限参考线 |
+| `ScatterChart` | `@lec-space/ui/charts/scatter` | 双变量相关性散点图、面积正比气泡图、线性回归趋势带、四象限参考线与视口缩放 |
 | `RangeBarChart` | `@lec-space/ui/charts/range-bar` | 水平甘特/排期时间轴、睡眠/专注时段与垂直浮点温差区间条 |
 | `HeatMap` | `@lec-space/ui/charts/heatmap` | 二维类目密度/负载热力矩阵（单色相 6 档明度连续色阶，严禁彩虹色） |
+| `Histogram` | `@lec-space/ui/charts/histogram` | 连续样本自动分箱频数直方图（强制零基线 + 占比读数 + P95 参考线） |
+| `BoxPlot` | `@lec-space/ui/charts/box-plot` | Tukey 五数摘要箱线图（下须/Q1/中位数/Q3/上须 + 离群异常点） |
+| `WaterfallChart` | `@lec-space/ui/charts/waterfall` | 财务营收/漏斗增减拆解瀑布图（颜色 + `+`/`−` 符号双通道 + 台阶连接线） |
+| `ChartSyncProvider` | `@lec-space/ui/charts` | 多图游标同步上下文（配合同 `syncGroup` 实现 Dashboard 联动擦洗） |
 
 ---
 

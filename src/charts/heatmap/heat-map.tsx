@@ -35,8 +35,8 @@ const TONE_TOKEN_MAP: Record<HeatMapTone, string> = {
   blue: "var(--lg-chart-1)",
   green: "var(--lg-chart-2)",
   amber: "var(--lg-chart-3)",
-  red: "var(--lg-chart-4)",
-  purple: "var(--lg-chart-5)",
+  red: "var(--lg-chart-5)",
+  purple: "var(--lg-chart-4)",
 };
 
 /** 根据语义色调生成 6 档单色相连续明度色阶（遵循 Apple HIG：严禁彩虹色，深浅色/P3 自动适配） */

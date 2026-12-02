@@ -7,15 +7,18 @@ import {
   defineChart,
   lineY,
   stack,
+  type ChartControl,
   type ChartGradient,
   type ChartMark,
   type ChartPoint,
 } from "@tanstack/charts";
-import { Chart } from "@tanstack/charts/react/tooltip";
+import { brushX, type BrushRange } from "@tanstack/charts/interaction/brush";
+import { controlledSignal } from "@tanstack/charts/interaction/signal";
 import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { scaleOrdinal } from "@tanstack/charts/scales/ordinal";
 import { scalePoint } from "@tanstack/charts/scales/point";
 import { ChartContainer, ChartTooltipCard } from "../core/chart-container";
+import { ChartSurface } from "../core/chart-surface";
 import { resolveChartCurve } from "../core/curves";
 import {
   buildDefaultTableColumns,
@@ -24,6 +27,7 @@ import {
   createAppleTooltip,
   useSeriesVisibility,
 } from "../core/helpers";
+import { useChartSyncCursor } from "../core/sync";
 import {
   APPLE_CHART_THEME,
   buildChartA11yOverview,
@@ -84,6 +88,12 @@ export interface AreaChartProps extends ChartBaseProps {
   valueFormatter?: (value: number, seriesKey: string) => string;
   /** 自定义 Y 轴刻度格式化 */
   tickFormatter?: (value: number) => string;
+  /** 是否开启 X 轴区间拖拽刷选（对标 Swift Charts `chartXSelection(range:)`） */
+  brushable?: boolean;
+  /** 受控刷选区间 `[startCategory, endCategory]` */
+  brushRange?: readonly [string, string];
+  /** 区间刷选变化回调 */
+  onBrushChange?: (range: readonly [string, string]) => void;
 }
 
 interface StackedAreaRow {
@@ -95,7 +105,7 @@ interface StackedAreaRow {
 
 /**
  * 面积图（对标 Apple Swift Charts `AreaMark`）：
- * 支持纵向渐变面积、堆叠面积（带表面分隔描边）与上下界范围带（`rangeBand`）。
+ * 支持纵向渐变面积、堆叠面积（带表面分隔描边）、上下界范围带（`rangeBand`）、区间刷选、多图同步游标与大数据自动 Canvas 渲染。
  */
 export function AreaChart({
   data,
@@ -111,6 +121,9 @@ export function AreaChart({
   referenceLines,
   valueFormatter,
   tickFormatter,
+  brushable = false,
+  brushRange,
+  onBrushChange,
   title,
   summary,
   unit,
@@ -125,6 +138,9 @@ export function AreaChart({
   showDataTableToggle = true,
   dataTableColumns,
   formatA11yAnnouncement,
+  renderer = "auto",
+  syncGroup,
+  tableMaxRows,
   className,
   style,
 }: AreaChartProps) {
@@ -140,6 +156,10 @@ export function AreaChart({
   );
   const { hiddenSeries, toggleSeries } = useSeriesVisibility(series);
   const [liveAnnouncement, setLiveAnnouncement] = useState("");
+  const syncCursor = useChartSyncCursor(syncGroup, "x");
+  const [internalBrush, setInternalBrush] = useState<BrushRange<string> | null>(
+    null,
+  );
 
   const visibleSeries = useMemo(
     () => resolvedSeries.filter((s) => !hiddenSeries.has(s.key)),
@@ -244,6 +264,18 @@ export function AreaChart({
     },
     [rowByCategory, buildAreaSnapshot],
   );
+
+  const activeBrush = useMemo<BrushRange<string> | null>(() => {
+    if (!brushable || categories.length < 2) return null;
+    if (brushRange) return { start: brushRange[0], end: brushRange[1] };
+    if (internalBrush) return internalBrush;
+    const startIdx = Math.floor(categories.length * 0.25);
+    const endIdx = Math.max(startIdx + 1, Math.floor(categories.length * 0.75));
+    return {
+      start: categories[startIdx]!,
+      end: categories[Math.min(categories.length - 1, endIdx)]!,
+    };
+  }, [brushable, brushRange, internalBrush, categories]);
 
   const definition = useMemo(() => {
     const curveImpl = resolveChartCurve(curve);
@@ -365,6 +397,35 @@ export function AreaChart({
       }
     }
 
+    const controls: ChartControl<any, any>[] = [];
+    if (brushable && activeBrush && categories.length >= 2) {
+      controls.push(
+        brushX<string>({
+          id: "area-brush-x",
+          values: categories,
+          ariaLabel: `${xAxisLabel ?? "区间"}刷选`,
+          startAriaLabel: "区间起点",
+          endAriaLabel: "区间终点",
+          handleSize: 6,
+          selectionStyle: {
+            fill: "var(--lg-chart-1)",
+            fillOpacity: 0.14,
+            stroke: "var(--lg-chart-1)",
+            strokeWidth: 1,
+          },
+          handleStyle: {
+            fill: "var(--lg-chart-1)",
+            stroke: "var(--lg-surface)",
+            strokeWidth: 1.5,
+          },
+          range: controlledSignal(activeBrush, (next) => {
+            if (!brushRange) setInternalBrush(next);
+            onBrushChange?.([next.start, next.end]);
+          }),
+        }),
+      );
+    }
+
     return defineChart(
       {
         marks,
@@ -412,7 +473,9 @@ export function AreaChart({
       {
         focus: "group-x",
         focusRing: true,
-        svgAnimation: true,
+        svgAnimation: renderer !== "canvas",
+        ...(syncCursor ? { cursor: syncCursor } : {}),
+        ...(controls.length > 0 ? { controls } : {}),
         tooltip: createAppleTooltip(
           (primary) => resolvePointSnapshot(primary),
           formatA11yAnnouncement,
@@ -436,6 +499,13 @@ export function AreaChart({
     yDomain,
     resolvePointSnapshot,
     formatA11yAnnouncement,
+    brushable,
+    activeBrush,
+    brushRange,
+    onBrushChange,
+    xAxisLabel,
+    renderer,
+    syncCursor,
   ]);
 
   const handleFocusChange = useCallback(
@@ -528,6 +598,7 @@ export function AreaChart({
       showLegend={showLegend}
       interactiveLegend={interactiveLegend}
       showDataTableToggle={showDataTableToggle}
+      tableMaxRows={tableMaxRows}
       legendItems={legendItems}
       hiddenSeries={hiddenSeries}
       onToggleSeries={toggleSeries}
@@ -537,7 +608,9 @@ export function AreaChart({
       className={className}
       style={style}
     >
-      <Chart
+      <ChartSurface
+        renderer={renderer}
+        pointCount={data.length * Math.max(1, visibleSeries.length)}
         definition={definition as any}
         height={height}
         ariaLabel={computedAriaLabel}

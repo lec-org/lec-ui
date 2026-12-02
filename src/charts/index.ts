@@ -9,6 +9,7 @@
  */
 export { AreaChart, type AreaChartProps, type AreaRangeBandConfig } from "./area";
 export { BarChart, type BarChartProps } from "./bar";
+export { BoxPlot, type BoxPlotProps } from "./box-plot";
 export {
   ComposedChart,
   type ComposedChartProps,
@@ -25,8 +26,19 @@ export {
   type ChartTooltipCardProps,
   type SymbolGlyphProps,
 } from "./core/chart-container";
+export {
+  AUTO_CANVAS_POINT_THRESHOLD,
+  ChartSurface,
+  type ChartSurfaceProps,
+} from "./core/chart-surface";
+export {
+  ChartSyncProvider,
+  useChartSyncCursor,
+  type ChartSyncProviderProps,
+} from "./core/sync";
 export { DonutChart, type DonutChartItem, type DonutChartProps } from "./donut";
 export { HeatMap, type HeatMapProps, type HeatMapTone } from "./heatmap";
+export { Histogram, type HistogramProps } from "./histogram";
 export { LineChart, type LineChartProps } from "./line";
 export { symbolMark, type SymbolMarkOptions } from "./marks/symbol-mark";
 export {
@@ -41,6 +53,11 @@ export {
 export { RangeBarChart, type RangeBarChartProps } from "./range-bar";
 export { ScatterChart, type ScatterChartProps } from "./scatter";
 export { Sparkline, type SparklineProps } from "./sparkline";
+export {
+  WaterfallChart,
+  type WaterfallChartProps,
+  type WaterfallItem,
+} from "./waterfall";
 export type {
   ChartBaseProps,
   ChartCurveType,
@@ -49,6 +66,7 @@ export type {
   ChartReadoutItem,
   ChartReadoutSnapshot,
   ChartReferenceLine,
+  ChartRendererMode,
   ChartSeriesConfig,
   ChartSymbolShape,
   ChartYAxisSide,

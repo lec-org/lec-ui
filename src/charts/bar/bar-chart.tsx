@@ -10,11 +10,11 @@ import {
   stack,
   type ChartPoint,
 } from "@tanstack/charts";
-import { Chart } from "@tanstack/charts/react/tooltip";
 import { scaleBand } from "@tanstack/charts/scales/band";
 import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { scaleOrdinal } from "@tanstack/charts/scales/ordinal";
 import { ChartContainer, ChartTooltipCard } from "../core/chart-container";
+import { ChartSurface } from "../core/chart-surface";
 import {
   buildDefaultTableColumns,
   buildReferenceMarks,
@@ -22,6 +22,7 @@ import {
   createAppleTooltip,
   useSeriesVisibility,
 } from "../core/helpers";
+import { useChartSyncCursor } from "../core/sync";
 import {
   APPLE_CHART_THEME,
   buildChartA11yOverview,
@@ -111,6 +112,9 @@ export function BarChart({
   showDataTableToggle = true,
   dataTableColumns,
   formatA11yAnnouncement,
+  renderer = "auto",
+  syncGroup,
+  tableMaxRows,
   className,
   style,
 }: BarChartProps) {
@@ -125,6 +129,10 @@ export function BarChart({
   );
   const { hiddenSeries, toggleSeries } = useSeriesVisibility(series);
   const [liveAnnouncement, setLiveAnnouncement] = useState("");
+  const syncCursor = useChartSyncCursor(
+    syncGroup,
+    orientation === "horizontal" ? "y" : "x",
+  );
 
   const visibleSeries = useMemo(
     () => resolvedSeries.filter((s) => !hiddenSeries.has(s.key)),
@@ -302,7 +310,8 @@ export function BarChart({
         {
           focus: "group-y",
           focusRing: false,
-          svgAnimation: true,
+          svgAnimation: renderer !== "canvas",
+          ...(syncCursor ? { cursor: syncCursor } : {}),
           tooltip: createAppleTooltip(
             (primary) => resolvePointSnapshot(primary),
             formatA11yAnnouncement,
@@ -376,7 +385,8 @@ export function BarChart({
       {
         focus: "group-x",
         focusRing: false,
-        svgAnimation: true,
+        svgAnimation: renderer !== "canvas",
+        ...(syncCursor ? { cursor: syncCursor } : {}),
         tooltip: createAppleTooltip(
           (primary) => resolvePointSnapshot(primary),
           formatA11yAnnouncement,
@@ -399,6 +409,8 @@ export function BarChart({
     yAxisSide,
     resolvePointSnapshot,
     formatA11yAnnouncement,
+    renderer,
+    syncCursor,
   ]);
 
   const handleFocusChange = useCallback(
@@ -501,6 +513,7 @@ export function BarChart({
       showLegend={showLegend}
       interactiveLegend={interactiveLegend}
       showDataTableToggle={showDataTableToggle}
+      tableMaxRows={tableMaxRows}
       legendItems={legendItems}
       hiddenSeries={hiddenSeries}
       onToggleSeries={toggleSeries}
@@ -510,7 +523,9 @@ export function BarChart({
       className={className}
       style={style}
     >
-      <Chart
+      <ChartSurface
+        renderer={renderer}
+        pointCount={longRows.length}
         definition={definition as any}
         height={height}
         ariaLabel={computedAriaLabel}

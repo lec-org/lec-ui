@@ -86,10 +86,20 @@
       border-radius: var(--lg-radius-sm);
       font-variant-numeric: tabular-nums;
       outline: none;
+      touch-action: pan-y;
     }
 
     :global(.ts-chart:focus-visible) {
       @include mixins.focus-ring;
+    }
+
+    :global([role="slider"]) {
+      outline: none;
+    }
+
+    :global([role="slider"]:focus-visible) {
+      outline: 2px solid var(--lg-chart-1);
+      outline-offset: 2px;
     }
 
     /* 坐标轴与网格标签克制低噪排印 */
@@ -291,6 +301,12 @@
     :global(td) {
       white-space: nowrap;
     }
+  }
+
+  .tableNotice {
+    margin: 6px 2px 0;
+    font-size: var(--lg-text-micro);
+    color: var(--lg-fg-faint);
   }
 
   /* 迷你 Sparkline 行内容器：纯只读缩略图，不响应点击且禁止触发浏览器原生焦点框 */

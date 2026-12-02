@@ -203,6 +203,7 @@ export function ChartContainer({
   showLegend,
   interactiveLegend = true,
   showDataTableToggle = false,
+  tableMaxRows = 200,
   legendItems = [],
   hiddenSeries,
   onToggleSeries,
@@ -221,6 +222,11 @@ export function ChartContainer({
     data.length > 0 &&
     resolvedTableColumns !== undefined &&
     resolvedTableColumns.length > 0;
+
+  const displayTableRows =
+    data && data.length > tableMaxRows ? data.slice(0, tableMaxRows) : data;
+  const truncatedCount =
+    data && displayTableRows ? data.length - displayTableRows.length : 0;
 
   const hasHeader = Boolean(title || summary || unit || actions || canShowTable);
   const shouldShowLegend =
@@ -283,7 +289,7 @@ export function ChartContainer({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {data.map((row, idx) => (
+              {(displayTableRows ?? []).map((row, idx) => (
                 <TableRow key={idx}>
                   {resolvedTableColumns.map((col) => {
                     const raw = row[col.key];
@@ -312,6 +318,12 @@ export function ChartContainer({
               ))}
             </TableBody>
           </Table>
+          {truncatedCount > 0 ? (
+            <p className={styles.tableNotice}>
+              当前展示前 {tableMaxRows.toLocaleString()} 条数据（共{" "}
+              {data.length.toLocaleString()} 条），完整数据请通过业务导出查看。
+            </p>
+          ) : null}
         </div>
       ) : null}
 

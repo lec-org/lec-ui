@@ -1,6 +1,6 @@
 # @lec-space/ui
 
-> LEC 平台统一 UI 组件库（Apple HIG · macOS 27）：21 组单共享原生 WebGL2 液态玻璃交互原子（`/glass`）+ 68 篇零 WebGL 内容区无玻璃原语与图标（`/primitives`，按 Apple HIG 七大类组织）+ 9 组 Apple HIG 数据可视化图表（`/charts`，基于 `@tanstack/charts`），零 Tailwind，零 Three.js。
+> LEC 平台统一 UI 组件库（Apple HIG · macOS 27）：21 组单共享原生 WebGL2 液态玻璃交互原子（`/glass`）+ 68 篇零 WebGL 内容区无玻璃原语与图标（`/primitives`，按 Apple HIG 七大类组织）+ 13 组 Apple HIG 数据可视化图表（`/charts`，基于 `@tanstack/charts`），零 Tailwind，零 Three.js。
 
 - 样式引入：`import "@lec-space/ui/styles";`
 - 按层导入：`import { GlassDock } from "@lec-space/ui/glass";` / `import { SegmentedControl } from "@lec-space/ui/primitives";`
@@ -34,6 +34,10 @@
 - [ScatterChart 散点与气泡图](/docs/chart-scatter) [`@lec-space/ui/charts/scatter`]: 对标 Apple Swift Charts `PointMark`：揭示双连续变量的相关性、集群分布与异常点，支持面积正比气泡映射、线性回归趋势带与四象限参考线。
 - [RangeBarChart 区间条形与甘特图](/docs/chart-range-bar) [`@lec-space/ui/charts/range-bar`]: 对标 Apple Swift Charts `BarMark(xStart:xEnd:)` / `BarMark(yStart:yEnd:)`：精准表达项目甘特排期、睡眠/专注时段与每日温差浮点区间。
 - [HeatMap 热力矩阵图](/docs/chart-heatmap) [`@lec-space/ui/charts/heatmap`]: 对标 Apple Swift Charts `RectangleMark`：以单色相 6 档明度连续色阶（严禁彩虹色）直观呈现二维矩阵的密度、负载或留存热度。
+- [Histogram 直方图](/docs/chart-histogram) [`@lec-space/ui/charts/histogram`]: 基于 `@tanstack/charts` `binX` 自动将连续观测样本按熟悉边界分箱，强制零基线与相邻分箱分隔缝，直观呈现频数分布与长尾特征。
+- [BoxPlot 箱线图](/docs/chart-box-plot) [`@lec-space/ui/charts/box-plot`]: Tukey 五数摘要箱线图：自动从原始样本计算下须、Q1、中位数、Q3、上须与离群异常点，精准对比多组数据的离散度与偏态。
+- [WaterfallChart 瀑布图](/docs/chart-waterfall) [`@lec-space/ui/charts/waterfall`]: 财务营收与漏斗增减拆解桥图：强制零基线、台阶虚线串联累计轨迹，以颜色 + 显式 `+`/`−` 符号双通道区分正向增长与负向扣减。
+- [高阶交互与大数据渲染](/docs/chart-interactions) [`@lec-space/ui/charts`]: 对标 Apple Swift Charts 交互与向量化大数据规范：内置 `ChartSyncProvider` 多图游标联动、`brushable` 区间拖拽刷选、`zoomable` 视口缩放与 `renderer='auto'` 自适应 Canvas 2D。
 
 ## 液态玻璃（21 组 WebGL2 光学原子与壳层）
 

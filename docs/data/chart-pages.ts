@@ -399,4 +399,164 @@ export const CHART_PAGES: DocPage[] = [
       },
     ],
   },
+  {
+    slug: "chart-histogram",
+    group: "charts",
+    title: "Histogram 直方图",
+    exportName: "Histogram",
+    subpath: "charts/histogram",
+    signature:
+      "基于 `@tanstack/charts` `binX` 自动将连续观测样本按熟悉边界分箱，强制零基线与相邻分箱分隔缝，直观呈现频数分布与长尾特征。",
+    description:
+      "适合分析接口延迟分布、成绩分段、客单价集中度等连续变量频数形态。自动计算各区间频数与占比，支持均值/P95 垂直参考线注释、5 准则中文语音播报及等价分箱数据表。",
+    hero: { id: "chart-histogram", backdrop: "neutral", tall: true },
+    blocks: [
+      {
+        type: "install",
+        subpath: "charts/histogram",
+        imports: ["Histogram"],
+      },
+      {
+        type: "when",
+        use: [
+          "探索连续数值观测值的分布形状、集中区间与长尾异常（如响应耗时、评分分布）",
+          "配合 `referenceLines` 标注均值、中位数或 P95 SLA 警戒线",
+        ],
+        avoid: [
+          "对比彼此独立的离散分类总额（请使用 `BarChart`）",
+        ],
+      },
+      { type: "h", id: "props", text: "API 属性" },
+      {
+        type: "props",
+        rows: [
+          { name: "data", type: "readonly number[] | readonly ChartDatum[]", description: "原始样本数字数组或对象数组" },
+          { name: "valueKey", type: "string", description: "对象数组模式下指定数值字段名" },
+          { name: "bins", type: "number", default: "10", description: "期望分箱数量（自动对齐熟悉刻度边界）" },
+          { name: "xUnit / unit", type: "string", default: '— / "次"', description: "横轴区间单位与纵轴频数单位" },
+          { name: "referenceLines", type: "readonly ChartReferenceLine[]", description: "垂直参考阈值线（如中位数 / P95）" },
+          { name: "renderer", type: '"auto" | "svg" | "canvas"', default: '"auto"', description: "渲染引擎模式（零 WebGL2）" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "chart-box-plot",
+    group: "charts",
+    title: "BoxPlot 箱线图",
+    exportName: "BoxPlot",
+    subpath: "charts/box-plot",
+    signature:
+      "Tukey 五数摘要箱线图：自动从原始样本计算下须、Q1、中位数、Q3、上须与离群异常点，精准对比多组数据的离散度与偏态。",
+    description:
+      "当均值会掩盖剧烈波动或离群极值时，箱线图能一眼揭示各组分布的中位水平、四分位距（IQR）与异常离群点。支持垂直/水平双方向、SLA 参考线、5 准则中文五数播报及五数汇总等价数据表。",
+    hero: { id: "chart-box-plot", backdrop: "neutral", tall: true },
+    blocks: [
+      {
+        type: "install",
+        subpath: "charts/box-plot",
+        imports: ["BoxPlot"],
+      },
+      {
+        type: "when",
+        use: [
+          "跨节点/跨部门/跨实验组对比数值分布离散度、中位数与离群异常点（如多区域延迟对比、A/B 测试分布）",
+        ],
+        avoid: [
+          "只需要看单一汇总均值或总量对比（请使用 `BarChart`）",
+        ],
+      },
+      { type: "h", id: "props", text: "API 属性" },
+      {
+        type: "props",
+        rows: [
+          { name: "data", type: "readonly ChartDatum[]", description: "原始观测样本数组（每行含分组与观测值）" },
+          { name: "categoryKey / valueKey", type: "string", description: "分组类目字段名与观测数值字段名" },
+          { name: "orientation", type: '"vertical" | "horizontal"', default: '"vertical"', description: "垂直（尾缘 Y 轴）或水平排布方向" },
+          { name: "zeroBaseline", type: "boolean", default: "false", description: "是否强制包含 0 基线" },
+          { name: "referenceLines", type: "readonly ChartReferenceLine[]", description: "阈值参考线（如 SLA 告警线）" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "chart-waterfall",
+    group: "charts",
+    title: "WaterfallChart 瀑布图",
+    exportName: "WaterfallChart",
+    subpath: "charts/waterfall",
+    signature:
+      "财务营收与漏斗增减拆解桥图：强制零基线、台阶虚线串联累计轨迹，以颜色 + 显式 `+`/`−` 符号双通道区分正向增长与负向扣减。",
+    description:
+      "清晰讲述「如何从期初值一步步加减演变为期末净值」。支持自定义期初/小计/总计柱（`isTotal: true`）或自动追加净值总计，色盲用户可通过显式正负符号与阶梯方向准确辨识每一项贡献。",
+    hero: { id: "chart-waterfall", backdrop: "neutral", tall: true },
+    blocks: [
+      {
+        type: "install",
+        subpath: "charts/waterfall",
+        imports: ["WaterfallChart"],
+      },
+      {
+        type: "when",
+        use: [
+          "财务营收/利润桥接拆解、预算偏差归因、用户规模增减与流失过程分析",
+        ],
+        avoid: [
+          "不具累加关系的独立分类对比（请使用 `BarChart`）",
+        ],
+      },
+      { type: "h", id: "props", text: "API 属性" },
+      {
+        type: "props",
+        rows: [
+          { name: "data", type: "readonly WaterfallItem[]", description: "步骤数组（`label`、`value`、可选 `isTotal` 标记期初/小计/总计）" },
+          { name: "showTotal / totalLabel", type: "boolean / string", default: 'true / "净值总计"', description: "末尾无总计项时是否自动追加净值总计柱" },
+          { name: "showConnectors", type: "boolean", default: "true", description: "是否绘制相邻台阶间的水平虚线引导" },
+          { name: "referenceLines", type: "readonly ChartReferenceLine[]", description: "预算或目标阈值参考线" },
+          { name: "yAxisSide", type: '"right" | "left"', default: '"right"', description: "Y 轴位置（默认尾缘对齐）" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "chart-interactions",
+    group: "charts",
+    title: "高阶交互与大数据渲染",
+    exportName: "ChartSyncProvider",
+    subpath: "charts",
+    signature:
+      "对标 Apple Swift Charts 交互与向量化大数据规范：内置 `ChartSyncProvider` 多图游标联动、`brushable` 区间拖拽刷选、`zoomable` 视口缩放与 `renderer='auto'` 自适应 Canvas 2D。",
+    description:
+      "全套图表共享同一套零 WebGL2 高阶交互底座：Dashboard 中包裹 `<ChartSyncProvider>` 并传入相同 `syncGroup` 即可同步标尺；折线/面积图开启 `brushable` 即可拖选时段；数据点超过 400 时自动切 Canvas 2D 保持 60fps，且等价数据表默认截断前 200 条防止卡顿。",
+    hero: { id: "chart-interactions", backdrop: "neutral", tall: true },
+    blocks: [
+      {
+        type: "install",
+        subpath: "charts",
+        imports: ["ChartSyncProvider", "LineChart", "AreaChart"],
+      },
+      {
+        type: "when",
+        use: [
+          "监控大盘/经营驾驶舱需要多张指标图同步十字标尺（`ChartSyncProvider` + `syncGroup`）",
+          "用户需要拖拽选取时间区间做局部统计（`LineChart` / `AreaChart` 的 `brushable`）或缩放密集散点（`ScatterChart` 的 `zoomable`）",
+          "高频采样超过 400 个数据点时依靠 `renderer='auto'` 无缝切 Canvas 2D（零 WebGL2）",
+        ],
+        avoid: [
+          "不要在卡片缩略图（`Sparkline`）上开启刷选或缩放交互",
+        ],
+      },
+      { type: "h", id: "props", text: "高阶通用属性" },
+      {
+        type: "props",
+        rows: [
+          { name: "renderer", type: '"auto" | "svg" | "canvas"', default: '"auto"', description: "渲染引擎：auto 在数据点 > 400 时自动切换 Canvas 2D（严守零 WebGL2）" },
+          { name: "syncGroup", type: "string", description: "多图同步游标分组名（需置于 `<ChartSyncProvider>` 内）" },
+          { name: "brushable / brushRange / onBrushChange", type: "boolean / [string, string] / fn", default: "false", description: "折线/面积图 X 轴区间拖拽刷选与键盘微调手柄" },
+          { name: "zoomable / onZoomChange", type: "boolean / fn", default: "false", description: "散点图聚焦滚轮缩放与拖拽平移视口（缩放后自动提供「重置视图」按钮）" },
+          { name: "tableMaxRows", type: "number", default: "200", description: "等价无障碍数据表最大预览行数，防止超大数据集展开表格阻塞主线程" },
+        ],
+      },
+    ],
+  },
 ];
