@@ -114,6 +114,9 @@
     "./charts/donut": "./src/charts/donut/index.ts",
     "./charts/sparkline": "./src/charts/sparkline/index.ts",
     "./charts/composed": "./src/charts/composed/index.ts",
+    "./charts/scatter": "./src/charts/scatter/index.ts",
+    "./charts/range-bar": "./src/charts/range-bar/index.ts",
+    "./charts/heatmap": "./src/charts/heatmap/index.ts",
     "./llms.txt": "./llms.txt"
   },
   "publishConfig": {
@@ -525,6 +528,18 @@
       "./charts/composed": {
         "types": "./dist/types/charts/composed/index.d.ts",
         "import": "./dist/charts/composed/index.js"
+      },
+      "./charts/scatter": {
+        "types": "./dist/types/charts/scatter/index.d.ts",
+        "import": "./dist/charts/scatter/index.js"
+      },
+      "./charts/range-bar": {
+        "types": "./dist/types/charts/range-bar/index.d.ts",
+        "import": "./dist/charts/range-bar/index.js"
+      },
+      "./charts/heatmap": {
+        "types": "./dist/types/charts/heatmap/index.d.ts",
+        "import": "./dist/charts/heatmap/index.js"
       },
       "./llms.txt": "./llms.txt"
     }

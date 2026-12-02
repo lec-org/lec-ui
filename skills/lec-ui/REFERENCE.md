@@ -140,9 +140,9 @@
 - **Badge** (`@lec-space/ui/plain-badge`)：未读计数角标与状态红点（支持 `top-end` 等逻辑方位）
 - **Gauge** (`@lec-space/ui/gauge`)：量表与活动圆环
 
-### 3. 数据可视化图表层（6 组 P0 · 汇总入口 `@lec-space/ui/charts`）
+### 3. 数据可视化图表层（9 组 · 汇总入口 `@lec-space/ui/charts`）
 
-基于 `@tanstack/charts`，零 WebGL2，内置尾缘 Y 轴、条形图零基线、堆叠 1.5px 分隔缝、双通道色盲友好点形/线型、全绘图区擦洗、5 准则 `aria-live` 播报与一键等价数据表：
+基于 `@tanstack/charts`，零 WebGL2，内置尾缘 Y 轴、条形图零基线、堆叠 1.5px 分隔缝、双通道色盲友好点形/线型、单色相连续热力色阶、全绘图区擦洗、5 准则中文 `aria-live` 播报与一键等价数据表：
 
 | 组件 | 精确子路径 | 典型用途 |
 | --- | --- | --- |
@@ -152,6 +152,9 @@
 | `DonutChart` | `@lec-space/ui/charts/donut` | 环形图 / 饼图（扇区视觉分隔缝 + 中心总计随焦点联动） |
 | `Sparkline` | `@lec-space/ui/charts/sparkline` | 指标卡/表格行内零坐标迷你趋势图（`area` / `line` / `bar`） |
 | `ComposedChart` | `@lec-space/ui/charts/composed` | 同坐标系组合 `bar` / `line` / `area` / `scatter` 与参考阈值线 |
+| `ScatterChart` | `@lec-space/ui/charts/scatter` | 双变量相关性散点图、面积正比气泡图、线性回归趋势带与四象限参考线 |
+| `RangeBarChart` | `@lec-space/ui/charts/range-bar` | 水平甘特/排期时间轴、睡眠/专注时段与垂直浮点温差区间条 |
+| `HeatMap` | `@lec-space/ui/charts/heatmap` | 二维类目密度/负载热力矩阵（单色相 6 档明度连续色阶，严禁彩虹色） |
 
 ---
 

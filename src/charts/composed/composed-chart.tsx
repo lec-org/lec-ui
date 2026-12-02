@@ -360,6 +360,9 @@ export function ComposedChart({
             axis: {
               line: { stroke: "var(--lg-border)", strokeWidth: 1 },
               ticks: { line: false, padding: 8 },
+              tickLabels: {
+                thin: { minGap: 8, priority: "ends" },
+              },
             },
           },
           y: {

@@ -26,6 +26,7 @@ export {
   type SymbolGlyphProps,
 } from "./core/chart-container";
 export { DonutChart, type DonutChartItem, type DonutChartProps } from "./donut";
+export { HeatMap, type HeatMapProps, type HeatMapTone } from "./heatmap";
 export { LineChart, type LineChartProps } from "./line";
 export { symbolMark, type SymbolMarkOptions } from "./marks/symbol-mark";
 export {
@@ -37,6 +38,8 @@ export {
   formatChartValue,
   formatCompactTick,
 } from "./palette";
+export { RangeBarChart, type RangeBarChartProps } from "./range-bar";
+export { ScatterChart, type ScatterChartProps } from "./scatter";
 export { Sparkline, type SparklineProps } from "./sparkline";
 export type {
   ChartBaseProps,

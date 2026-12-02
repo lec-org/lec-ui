@@ -136,6 +136,9 @@ const CHART_ENTRIES = [
   "donut",
   "sparkline",
   "composed",
+  "scatter",
+  "range-bar",
+  "heatmap",
 ] as const;
 
 export default defineConfig({

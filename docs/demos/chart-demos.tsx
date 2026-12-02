@@ -3,7 +3,10 @@ import { AreaChart } from "../../src/charts/area";
 import { BarChart } from "../../src/charts/bar";
 import { ComposedChart } from "../../src/charts/composed";
 import { DonutChart, type DonutChartItem } from "../../src/charts/donut";
+import { HeatMap, type HeatMapTone } from "../../src/charts/heatmap";
 import { LineChart } from "../../src/charts/line";
+import { RangeBarChart } from "../../src/charts/range-bar";
+import { ScatterChart } from "../../src/charts/scatter";
 import { Sparkline } from "../../src/charts/sparkline";
 import { Card } from "../../src/primitives/card";
 import { SimpleGrid, Stack } from "../../src/primitives/layout";
@@ -380,6 +383,233 @@ function ComposedChartDemo() {
   );
 }
 
+/* ===== ScatterChart 示例 ===== */
+
+const SCATTER_DATA = [
+  { name: "协同文档", category: "efficiency", invest: 180, revenue: 620, team: 24 },
+  { name: "智能表格", category: "efficiency", invest: 240, revenue: 890, team: 36 },
+  { name: "设计系统", category: "efficiency", invest: 120, revenue: 410, team: 15 },
+  { name: "视频会议", category: "collab", invest: 310, revenue: 1120, team: 52 },
+  { name: "即时通讯", category: "collab", invest: 360, revenue: 1380, team: 64 },
+  { name: "云盘存储", category: "collab", invest: 220, revenue: 740, team: 28 },
+  { name: "AI 助手", category: "ai", invest: 290, revenue: 1260, team: 42 },
+  { name: "知识检索", category: "ai", invest: 195, revenue: 820, team: 22 },
+  { name: "自动化流", category: "ai", invest: 155, revenue: 690, team: 18 },
+];
+
+const SCATTER_GROUPS = [
+  { key: "efficiency", label: "效率套件" },
+  { key: "collab", label: "实时协作" },
+  { key: "ai", label: "AI 能力" },
+];
+
+function ScatterChartDemo() {
+  const [mode, setMode] = useState<"scatter" | "bubble">("scatter");
+
+  return (
+    <div style={{ width: "100%", maxWidth: 680 }}>
+      <ScatterChart
+        title="产品线研发投入与年度营收相关性"
+        summary="投入与营收呈显著正相关，AI 助手与即时通讯位于高投入高回报第一象限。"
+        data={SCATTER_DATA}
+        xKey="invest"
+        yKey="revenue"
+        labelKey="name"
+        groupKey="category"
+        groups={SCATTER_GROUPS}
+        sizeKey={mode === "bubble" ? "team" : undefined}
+        sizeLabel="团队规模"
+        sizeUnit="人"
+        xAxisLabel="研发投入"
+        yAxisLabel="年度营收"
+        xUnit="万元"
+        yUnit="万元"
+        showTrendLine={mode === "scatter"}
+        xReferenceLines={[{ value: 230, label: "平均投入" }]}
+        yReferenceLines={[{ value: 850, label: "高营收线" }]}
+        actions={
+          <SegmentedControl
+            size="sm"
+            aria-label="切换散点与气泡模式"
+            value={mode}
+            onValueChange={(v) => setMode(v as "scatter" | "bubble")}
+            options={[
+              { value: "scatter", label: "散点回归" },
+              { value: "bubble", label: "气泡面积" },
+            ]}
+          />
+        }
+      />
+    </div>
+  );
+}
+
+/* ===== RangeBarChart 示例 ===== */
+
+const GANTT_DATA = [
+  { task: "架构评审", phase: "design", start: 1, end: 3 },
+  { task: "Token 与视觉规范", phase: "design", start: 2, end: 5 },
+  { task: "图表底座封装", phase: "dev", start: 4, end: 8 },
+  { task: "无障碍与键盘导览", phase: "dev", start: 6, end: 10 },
+  { task: "双主题视觉验收", phase: "qa", start: 9, end: 11 },
+  { task: "正式发版上线", phase: "release", start: 11, end: 12 },
+];
+
+const GANTT_GROUPS = [
+  { key: "design", label: "设计" },
+  { key: "dev", label: "研发" },
+  { key: "qa", label: "验收" },
+  { key: "release", label: "发布" },
+];
+
+const TEMP_RANGE_DATA = [
+  { day: "周一", min: 15, max: 26 },
+  { day: "周二", min: 17, max: 28 },
+  { day: "周三", min: 14, max: 24 },
+  { day: "周四", min: 13, max: 22 },
+  { day: "周五", min: 16, max: 27 },
+  { day: "周六", min: 18, max: 31 },
+  { day: "周日", min: 17, max: 29 },
+];
+
+function RangeBarChartDemo() {
+  const [mode, setMode] = useState<"gantt" | "temp">("gantt");
+
+  return (
+    <div style={{ width: "100%", maxWidth: 680 }}>
+      {mode === "gantt" ? (
+        <RangeBarChart
+          title="v0.7 图表体系发布排期"
+          summary="全周期共 12 周，当前处于第 7 周研发与无障碍并进阶段。"
+          data={GANTT_DATA}
+          categoryKey="task"
+          startKey="start"
+          endKey="end"
+          groupKey="phase"
+          groups={GANTT_GROUPS}
+          orientation="horizontal"
+          valueDomain={[1, 12]}
+          valueFormatter={(v) => `第 ${v} 周`}
+          spanFormatter={(span) => `${span} 周`}
+          referenceLines={[{ value: 7, label: "当前进度" }]}
+          xAxisLabel="排期周次"
+          yAxisLabel="里程碑"
+          actions={
+            <SegmentedControl
+              size="sm"
+              aria-label="切换区间条形图模式"
+              value={mode}
+              onValueChange={(v) => setMode(v as "gantt" | "temp")}
+              options={[
+                { value: "gantt", label: "甘特排期" },
+                { value: "temp", label: "温差浮条" },
+              ]}
+            />
+          }
+        />
+      ) : (
+        <RangeBarChart
+          title="未来 7 日昼夜温差区间"
+          summary="周六最高温达 31 °C，全周昼夜温差稳定在 9–13 °C 之间。"
+          unit="°C"
+          data={TEMP_RANGE_DATA}
+          categoryKey="day"
+          startKey="min"
+          endKey="max"
+          orientation="vertical"
+          referenceLines={[{ value: 28, label: "高温预警" }]}
+          xAxisLabel="星期"
+          yAxisLabel="温度"
+          actions={
+            <SegmentedControl
+              size="sm"
+              aria-label="切换区间条形图模式"
+              value={mode}
+              onValueChange={(v) => setMode(v as "gantt" | "temp")}
+              options={[
+                { value: "gantt", label: "甘特排期" },
+                { value: "temp", label: "温差浮条" },
+              ]}
+            />
+          }
+        />
+      )}
+    </div>
+  );
+}
+
+/* ===== HeatMap 示例 ===== */
+
+const HEAT_DAYS = ["周一", "周二", "周三", "周四", "周五"];
+const HEAT_SLOTS = ["09:00", "11:00", "13:00", "15:00", "17:00", "19:00", "21:00"];
+const HEAT_MATRIX = [
+  [38, 72, 54, 84, 76, 42, 18],
+  [44, 81, 58, 92, 85, 48, 22],
+  [46, 88, 62, 96, 89, 51, 24],
+  [41, 79, 56, 87, 82, 46, 20],
+  [36, 74, 52, 78, 64, 31, 14],
+];
+
+const HEAT_DATA = HEAT_DAYS.flatMap((day, r) =>
+  HEAT_SLOTS.map((slot, c) => ({
+    day,
+    slot,
+    load: HEAT_MATRIX[r]![c]!,
+  })),
+);
+
+function HeatMapDemo() {
+  const [tone, setTone] = useState<HeatMapTone>("blue");
+  const [showValues, setShowValues] = useState<"on" | "off">("on");
+
+  return (
+    <div style={{ width: "100%", maxWidth: 680 }}>
+      <HeatMap
+        title="工作日各时段接口请求负载"
+        summary="周三 15:00 达到一周最高负载 96%，晚间 21:00 后稳定回落至 25% 以下。"
+        unit="%"
+        data={HEAT_DATA}
+        xKey="slot"
+        yKey="day"
+        valueKey="load"
+        valueLabel="集群负载"
+        xCategories={HEAT_SLOTS}
+        yCategories={HEAT_DAYS}
+        tone={tone}
+        valueDomain={[0, 100]}
+        showCellValues={showValues === "on"}
+        xAxisLabel="时段"
+        yAxisLabel="工作日"
+        actions={
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+            <SegmentedControl
+              size="sm"
+              aria-label="切换单色相色阶"
+              value={tone}
+              onValueChange={(v) => setTone(v as HeatMapTone)}
+              options={[
+                { value: "blue", label: "海蓝" },
+                { value: "green", label: "翠绿" },
+                { value: "amber", label: "琥珀" },
+              ]}
+            />
+            <SegmentedControl
+              size="sm"
+              aria-label="切换单元格数值标注"
+              value={showValues}
+              onValueChange={(v) => setShowValues(v as "on" | "off")}
+              options={[
+                { value: "on", label: "显示数值" },
+                { value: "off", label: "纯色块" },
+              ]}
+            />
+          </div>
+        }
+      />
+    </div>
+  );
+}
+
 export const CHART_DEMOS: Record<string, DemoEntry> = {
   "chart-bar": {
     Component: BarChartDemo,
@@ -597,6 +827,105 @@ export function Example() {
       referenceLines={[{ value: 300, label: "年度达标线" }]}
       xAxisLabel="季度"
       yAxisLabel="金额"
+    />
+  );
+}`,
+  },
+  "chart-scatter": {
+    Component: ScatterChartDemo,
+    source: `import { ScatterChart } from "@lec-space/ui/charts/scatter";
+
+const data = [
+  { name: "协同文档", category: "efficiency", invest: 180, revenue: 620, team: 24 },
+  { name: "视频会议", category: "collab", invest: 310, revenue: 1120, team: 52 },
+  { name: "AI 助手", category: "ai", invest: 290, revenue: 1260, team: 42 },
+];
+
+export function Example() {
+  return (
+    <ScatterChart
+      title="产品线研发投入与年度营收相关性"
+      summary="投入与营收呈显著正相关，AI 助手位于高投入高回报第一象限。"
+      data={data}
+      xKey="invest"
+      yKey="revenue"
+      labelKey="name"
+      groupKey="category"
+      groups={[
+        { key: "efficiency", label: "效率套件" },
+        { key: "collab", label: "实时协作" },
+        { key: "ai", label: "AI 能力" },
+      ]}
+      xAxisLabel="研发投入"
+      yAxisLabel="年度营收"
+      xUnit="万元"
+      yUnit="万元"
+      showTrendLine
+      xReferenceLines={[{ value: 230, label: "平均投入" }]}
+      yReferenceLines={[{ value: 850, label: "高营收线" }]}
+    />
+  );
+}`,
+  },
+  "chart-range-bar": {
+    Component: RangeBarChartDemo,
+    source: `import { RangeBarChart } from "@lec-space/ui/charts/range-bar";
+
+const data = [
+  { task: "架构评审", phase: "design", start: 1, end: 3 },
+  { task: "图表底座封装", phase: "dev", start: 4, end: 8 },
+  { task: "双主题视觉验收", phase: "qa", start: 9, end: 11 },
+];
+
+export function Example() {
+  return (
+    <RangeBarChart
+      title="v0.7 图表体系发布排期"
+      summary="全周期共 12 周，当前处于第 7 周研发阶段。"
+      data={data}
+      categoryKey="task"
+      startKey="start"
+      endKey="end"
+      groupKey="phase"
+      groups={[
+        { key: "design", label: "设计" },
+        { key: "dev", label: "研发" },
+        { key: "qa", label: "验收" },
+      ]}
+      valueDomain={[1, 12]}
+      valueFormatter={(v) => \`第 \${v} 周\`}
+      spanFormatter={(span) => \`\${span} 周\`}
+      referenceLines={[{ value: 7, label: "当前进度" }]}
+    />
+  );
+}`,
+  },
+  "chart-heatmap": {
+    Component: HeatMapDemo,
+    source: `import { HeatMap } from "@lec-space/ui/charts/heatmap";
+
+const data = [
+  { day: "周一", slot: "09:00", load: 38 },
+  { day: "周一", slot: "15:00", load: 84 },
+  { day: "周三", slot: "15:00", load: 96 },
+];
+
+export function Example() {
+  return (
+    <HeatMap
+      title="工作日各时段接口请求负载"
+      summary="周三 15:00 达到一周最高负载 96%。"
+      unit="%"
+      data={data}
+      xKey="slot"
+      yKey="day"
+      valueKey="load"
+      valueLabel="集群负载"
+      tone="blue"
+      valueDomain={[0, 100]}
+      showCellValues
+      xAxisLabel="时段"
+      yAxisLabel="工作日"
     />
   );
 }`,
