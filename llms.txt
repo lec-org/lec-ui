@@ -1,6 +1,6 @@
 # @lec-space/ui
 
-> LEC 平台统一 UI 组件库（Apple HIG · macOS 27）：21 组单共享原生 WebGL2 液态玻璃交互原子（`/glass`）+ 68 篇零 WebGL 内容区无玻璃原语与图标（`/primitives`，按 Apple HIG 七大类组织）+ 6 组 Apple HIG 数据可视化图表（`/charts`，基于 `@tanstack/charts`），零 Tailwind，零 Three.js。
+> LEC 平台统一 UI 组件库（Apple HIG · macOS 27）：21 组单共享原生 WebGL2 液态玻璃交互原子（`/glass`）+ 68 篇零 WebGL 内容区无玻璃原语与图标（`/primitives`，按 Apple HIG 七大类组织）+ 9 组 Apple HIG 数据可视化图表（`/charts`，基于 `@tanstack/charts`），零 Tailwind，零 Three.js。
 
 - 样式引入：`import "@lec-space/ui/styles";`
 - 按层导入：`import { GlassDock } from "@lec-space/ui/glass";` / `import { SegmentedControl } from "@lec-space/ui/primitives";`
@@ -31,6 +31,9 @@
 - [DonutChart 环形与饼图](/docs/chart-donut) [`@lec-space/ui/charts/donut`]: 对标 Apple Swift Charts `SectorMark`：强制扇区视觉分隔缝、环形中心总计随焦点实时联动，支持点击图例显隐重算占比。
 - [Sparkline 迷你趋势图](/docs/chart-sparkline) [`@lec-space/ui/charts/sparkline`]: 对标 Apple HIG 缩略概览图规范：零坐标轴噪音、单无障碍总标签不劫持按钮焦点，与详情大图保持色系连续性。
 - [ComposedChart 多标记组合图](/docs/chart-composed) [`@lec-space/ui/charts/composed`]: 对标 Apple Swift Charts 多 Mark 自由组合：在同一坐标系按面积 → 柱形 → 折线 → 多点形散点 → 参考阈值线清晰叠加。
+- [ScatterChart 散点与气泡图](/docs/chart-scatter) [`@lec-space/ui/charts/scatter`]: 对标 Apple Swift Charts `PointMark`：揭示双连续变量的相关性、集群分布与异常点，支持面积正比气泡映射、线性回归趋势带与四象限参考线。
+- [RangeBarChart 区间条形与甘特图](/docs/chart-range-bar) [`@lec-space/ui/charts/range-bar`]: 对标 Apple Swift Charts `BarMark(xStart:xEnd:)` / `BarMark(yStart:yEnd:)`：精准表达项目甘特排期、睡眠/专注时段与每日温差浮点区间。
+- [HeatMap 热力矩阵图](/docs/chart-heatmap) [`@lec-space/ui/charts/heatmap`]: 对标 Apple Swift Charts `RectangleMark`：以单色相 6 档明度连续色阶（严禁彩虹色）直观呈现二维矩阵的密度、负载或留存热度。
 
 ## 液态玻璃（21 组 WebGL2 光学原子与壳层）
 

@@ -268,4 +268,135 @@ export const CHART_PAGES: DocPage[] = [
       },
     ],
   },
+  {
+    slug: "chart-scatter",
+    group: "charts",
+    title: "ScatterChart 散点与气泡图",
+    exportName: "ScatterChart",
+    subpath: "charts/scatter",
+    signature:
+      "对标 Apple Swift Charts `PointMark`：揭示双连续变量的相关性、集群分布与异常点，支持面积正比气泡映射、线性回归趋势带与四象限参考线。",
+    description:
+      "用于探索两个数值维度之间的关联与象限划分。多分组自动叠加圆/方/三角/菱形双通道几何点形确保色盲可读；开启 `sizeKey` 时严格按面积正比（`Math.sqrt`）缩放气泡半径，杜绝线性半径夸大面积的视觉失真。",
+    hero: { id: "chart-scatter", backdrop: "neutral", tall: true },
+    blocks: [
+      {
+        type: "install",
+        subpath: "charts/scatter",
+        imports: ["ScatterChart"],
+      },
+      {
+        type: "when",
+        use: [
+          "分析两个连续数值指标的相关性、聚集区或四象限落位（如投入 vs 营收、延迟 vs 吞吐）",
+          "在双轴基础上叠加第 3 维规模量度（气泡图）或线性回归拟合趋势线（`showTrendLine`）",
+        ],
+        avoid: [
+          "按等距时间序列展示连续走势（请使用 `LineChart` 或 `AreaChart`）",
+          "气泡数量过多严重重叠导致可读性骤降时（请改用 `HeatMap` 热力密度矩阵）",
+        ],
+      },
+      { type: "h", id: "props", text: "API 属性" },
+      {
+        type: "props",
+        rows: [
+          { name: "data", type: "readonly ChartDatum[]", description: "散点或气泡数据源" },
+          { name: "xKey / yKey", type: "string", description: "X / Y 连续数值字段名" },
+          { name: "labelKey", type: "string", description: "单点名称字段（用于悬浮读数卡标题与无障碍播报上下文）" },
+          { name: "groupKey / groups", type: "string / readonly ChartSeriesConfig[]", description: "多分组着色与多点形双通道编码，支持点击图例筛选" },
+          { name: "sizeKey / sizeRange", type: "string / readonly [number, number]", default: "— / [5, 17]", description: "气泡尺寸字段及半径范围（内部按面积开方映射）" },
+          { name: "showTrendLine", type: "boolean", default: "false", description: "是否叠加最小二乘线性回归趋势线与 95% 置信带" },
+          { name: "xReferenceLines / yReferenceLines", type: "readonly ChartReferenceLine[]", description: "垂直与水平参考阈值线（适合四象限切分）" },
+          { name: "zeroBaselineX / zeroBaselineY", type: "boolean", default: "false", description: "是否强制 X / Y 轴包含 0 基线" },
+          { name: "yAxisSide", type: '"right" | "left"', default: '"right"', description: "Y 轴位置（默认尾缘对齐）" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "chart-range-bar",
+    group: "charts",
+    title: "RangeBarChart 区间条形与甘特图",
+    exportName: "RangeBarChart",
+    subpath: "charts/range-bar",
+    signature:
+      "对标 Apple Swift Charts `BarMark(xStart:xEnd:)` / `BarMark(yStart:yEnd:)`：精准表达项目甘特排期、睡眠/专注时段与每日温差浮点区间。",
+    description:
+      "当每个类目对应一段「起止范围」而非从零出发的单一总量时使用。支持水平甘特排期与垂直浮点区间两种方向，自动计算跨度并在悬浮读数卡、5 准则中文语音播报及等价无障碍数据表中同步呈现。",
+    hero: { id: "chart-range-bar", backdrop: "neutral", tall: true },
+    blocks: [
+      {
+        type: "install",
+        subpath: "charts/range-bar",
+        imports: ["RangeBarChart"],
+      },
+      {
+        type: "when",
+        use: [
+          "展示任务排期甘特图、版本里程碑或时段分布（如睡眠阶段、值班时段）",
+          "展示每日最低–最高温度、心率区间、价格波动范围等浮点区间对比",
+        ],
+        avoid: [
+          "对比从 0 起步的单一总量数值（请使用强制零基线的 `BarChart`）",
+        ],
+      },
+      { type: "h", id: "props", text: "API 属性" },
+      {
+        type: "props",
+        rows: [
+          { name: "data", type: "readonly ChartDatum[]", description: "区间数据源（每行含类目、起点与终点）" },
+          { name: "categoryKey", type: "string", description: "类目或任务名字段" },
+          { name: "startKey / endKey", type: "string", description: "区间起点与终点数值字段" },
+          { name: "groupKey / groups", type: "string / readonly ChartSeriesConfig[]", description: "按阶段或状态分组着色并生成可交互图例" },
+          { name: "orientation", type: '"horizontal" | "vertical"', default: '"horizontal"', description: "水平甘特排期或垂直浮点区间方向" },
+          { name: "valueDomain", type: "readonly [number, number]", description: "固定数值轴范围（如 `[1, 12]` 周或 `[0, 24]` 小时）" },
+          { name: "referenceLines", type: "readonly ChartReferenceLine[]", description: "当前进度竖线或预警阈值横线" },
+          { name: "valueFormatter / spanFormatter", type: "(v: number) => string", description: "端点刻度与跨度自定义格式化" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "chart-heatmap",
+    group: "charts",
+    title: "HeatMap 热力矩阵图",
+    exportName: "HeatMap",
+    subpath: "charts/heatmap",
+    signature:
+      "对标 Apple Swift Charts `RectangleMark`：以单色相 6 档明度连续色阶（严禁彩虹色）直观呈现二维矩阵的密度、负载或留存热度。",
+    description:
+      "通过行列网格色阶变化快速定位峰值时段与异常热点。色阶基于语义 Token 与 `color-mix` 动态生成，天然适配深浅色、Display P3 广色域与高对比度模式；单元格间保留清晰呼吸缝并支持居中数值标注与连续色阶图例条。",
+    hero: { id: "chart-heatmap", backdrop: "neutral", tall: true },
+    blocks: [
+      {
+        type: "install",
+        subpath: "charts/heatmap",
+        imports: ["HeatMap"],
+      },
+      {
+        type: "when",
+        use: [
+          "按二维类目交叉定位高频热点或低谷（如星期 × 时段流量负载、集群 × 接口延迟、同期群留存）",
+          "散点过于密集需要用网格色阶聚合呈现分布规律",
+        ],
+        avoid: [
+          "需要精确对比具体数值大小差异（色阶适合看模式，精确比较请用 `BarChart`）",
+          "严禁使用多色相彩虹色谱代替单色相连续明度色阶",
+        ],
+      },
+      { type: "h", id: "props", text: "API 属性" },
+      {
+        type: "props",
+        rows: [
+          { name: "data", type: "readonly ChartDatum[]", description: "扁平矩阵数据（每项含 `xKey`、`yKey` 与 `valueKey`）" },
+          { name: "xKey / yKey / valueKey", type: "string", description: "列类目、行类目与热度数值字段名" },
+          { name: "xCategories / yCategories", type: "readonly string[]", description: "显式指定行列顺序（省略时按数据出现顺序提取）" },
+          { name: "tone", type: '"blue" | "green" | "amber" | "red" | "purple"', default: '"blue"', description: "Apple HIG 单色相连续色阶主色调" },
+          { name: "valueDomain", type: "readonly [number, number]", description: "固定色阶映射范围（如 `[0, 100]` 百分比）" },
+          { name: "showCellValues", type: "boolean", default: "false", description: "是否在单元格居中显示高对比等宽数值" },
+          { name: "cellInset / cellRadius", type: "number", default: "2 / 5", description: "单元格呼吸分隔缝内边距与圆角" },
+        ],
+      },
+    ],
+  },
 ];

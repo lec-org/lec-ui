@@ -19,10 +19,12 @@ export interface SymbolMarkOptions<TDatum> {
   seriesKey: ChartKey;
   /** 双通道几何点形：圆 / 方 / 三角 / 菱形 */
   shape: ChartSymbolShape;
-  /** 点标记半径（px），默认 3.6 */
-  radius?: number;
+  /** 点标记半径（px）或按数据项计算的动态半径（气泡图按面积开方映射），默认 3.6 */
+  radius?: number | ((datum: TDatum, index: number) => number);
   /** 填充色（支持 CSS 变量） */
   fill: string;
+  /** 填充不透明度（气泡重叠透视建议 0.72），默认 1 */
+  fillOpacity?: number;
   /** 描边色，默认 `--lg-surface` 制造与折线/背景的清晰隔离 */
   stroke?: string;
   /** 描边宽度，默认 1.5 */
@@ -34,16 +36,19 @@ export interface SymbolMarkOptions<TDatum> {
 /**
  * 基于 `@tanstack/charts` `createMark` 的多点形双通道标记：
  * 原生支持 SVG / Canvas / SSR 渲染，弥补内置 `dot` 仅有圆形的限制，
- * 落实 Apple HIG「绝不单靠颜色区分数据系列」规范（圆/方/三角/菱形）。
+ * 落实 Apple HIG「绝不单靠颜色区分数据系列」规范（圆/方/三角/菱形），并支持动态气泡半径。
  */
 export function symbolMark<TDatum>(
   source: Iterable<TDatum>,
   options: SymbolMarkOptions<TDatum>,
 ): ChartMark<TDatum, ChartValue, number> {
   const rows = Array.from(source);
-  const radius = options.radius ?? 3.6;
+  const rawRadius = options.radius;
+  const resolveRadius: (datum: TDatum, index: number) => number =
+    typeof rawRadius === "function" ? rawRadius : () => rawRadius ?? 3.6;
   const stroke = options.stroke ?? "var(--lg-surface)";
   const strokeWidth = options.strokeWidth ?? 1.5;
+  const fillOpacity = options.fillOpacity;
 
   return createMark<TDatum, ChartValue, number>(({ markIndex }) => {
     const markId = options.id ?? `symbol-${markIndex}`;
@@ -76,8 +81,10 @@ export function symbolMark<TDatum>(
           if (!Number.isFinite(px) || !Number.isFinite(py)) continue;
 
           const key = `${markId}:${String(item.xVal)}:${item.index}`;
+          const radius = resolveRadius(item.datum, item.index);
           const style = {
             fill: options.fill,
+            ...(fillOpacity !== undefined ? { fillOpacity } : {}),
             stroke,
             strokeWidth,
           };

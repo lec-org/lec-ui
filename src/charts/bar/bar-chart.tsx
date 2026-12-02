@@ -268,10 +268,13 @@ export function BarChart({
               axis: {
                 line: false,
                 ticks: {
-                  count: 4,
+                  spacing: 64,
                   line: false,
                   padding: 6,
                   format: (v) => formatTick(Number(v)),
+                },
+                tickLabels: {
+                  thin: { minGap: 10, priority: "ends" },
                 },
               },
             },
@@ -341,6 +344,9 @@ export function BarChart({
             axis: {
               line: { stroke: "var(--lg-border)", strokeWidth: 1 },
               ticks: { line: false, padding: 8 },
+              tickLabels: {
+                thin: { minGap: 8, priority: "ends" },
+              },
             },
           },
           y: {

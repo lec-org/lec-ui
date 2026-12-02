@@ -10,7 +10,7 @@ description: 使用 @lec-space/ui（Apple HIG · macOS 27 双层 UI 组件库，
 - **基础原语层（`@lec-space/ui/primitives`）**：67 组零 WebGL 内容区、布局与表单原语。
 - **矢量图标集（`@lec-space/ui/icons`）**：32 组 24×24 SF Symbols 风格按需图标。
 - **B 端表单方案（`@lec-space/ui/form`）**：基于 `@tanstack/react-form` 的强类型表单与 17 组预绑定字段。
-- **数据可视化图表层（`@lec-space/ui/charts`）**：基于 `@tanstack/charts` 的零 WebGL2 Apple HIG 图表（`BarChart` / `LineChart` / `AreaChart` / `DonutChart` / `Sparkline` / `ComposedChart`）。
+- **数据可视化图表层（`@lec-space/ui/charts`）**：基于 `@tanstack/charts` 的零 WebGL2 Apple HIG 图表（`BarChart` / `LineChart` / `AreaChart` / `DonutChart` / `Sparkline` / `ComposedChart` / `ScatterChart` / `RangeBarChart` / `HeatMap`）。
 
 ## 快速接入
 
@@ -48,7 +48,7 @@ import { Input } from "@lec-space/ui/input";
 | 悬浮导航壳层、工具栏、侧栏、Dock、焦点主按钮 | `@lec-space/ui/glass` | `GlassToolbar` / `GlassSidebar` / `GlassDock` / `GlassButton` / `GlassTabs` |
 | 页面骨架、正文阅读、表单、表格、列表卡片、弹窗与抽屉 | `@lec-space/ui/primitives` | `AppShell` / `Layout` / `Card` / `Button` / `Input` / `Table` / `Dialog` |
 | B 端复杂校验表单与多列配置表单 | `@lec-space/ui/form` | `useForm` / `Form` / `FormGrid` / `SchemaForm` |
-| 趋势、占比与多维对比数据图表 | `@lec-space/ui/charts` | `BarChart` / `LineChart` / `AreaChart` / `DonutChart` / `Sparkline` / `ComposedChart` |
+| 趋势、占比、相关性、区间与热力数据图表 | `@lec-space/ui/charts` | `BarChart` / `LineChart` / `AreaChart` / `DonutChart` / `Sparkline` / `ComposedChart` / `ScatterChart` / `RangeBarChart` / `HeatMap` |
 
 **强制禁令**：
 - 严禁**玻璃叠玻璃**（例如在 `GlassCard` 或 `GlassSidebar` 里再塞 `GlassCard` / `GlassPopover`）。

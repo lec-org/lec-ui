@@ -279,11 +279,18 @@
     white-space: nowrap;
   }
 
-  /* 等价无障碍数据表展开区 */
+  /* 等价无障碍数据表展开区：小屏横向平滑滚动，单元格保持等宽单行对齐不折碎 */
   .tableWrap {
     margin-top: 4px;
     border-radius: var(--lg-radius-md);
-    overflow: hidden;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+
+    :global(th),
+    :global(td) {
+      white-space: nowrap;
+    }
   }
 
   /* 迷你 Sparkline 行内容器：纯只读缩略图，不响应点击且禁止触发浏览器原生焦点框 */
@@ -308,6 +315,28 @@
       outline: none;
       box-shadow: none;
     }
+  }
+
+  /* 热力图单色相连续色阶图例条（低 -> 高） */
+  .heatScale {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--lg-text-micro);
+    color: var(--lg-fg-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .heatSwatchRow {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .heatSwatch {
+    width: 14px;
+    height: 10px;
+    border-radius: 2px;
   }
 
   /* 屏幕阅读器专用隐藏区域（aria-live 播报） */

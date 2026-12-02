@@ -6,7 +6,7 @@ LEC 平台统一 UI 组件库（对标 Apple HIG · macOS 27），采用清晰�
 - **Primitives 内容区基础原语层（`@lec-space/ui/primitives`）**：67 组**零 WebGL 依赖**、按 Apple HIG 七大类组织的桌面级内容、布局与表单原语。
 - **Icons 统一矢量图标层（`@lec-space/ui/icons`）**：32 组 SF Symbols 光学对齐 24×24 矢量图标（零外部依赖、支持按需 Tree-shaking）。
 - **Form 表单方案（`@lec-space/ui/form`）**：基于 `@tanstack/react-form` 隔离封装的受控表单、栅格布局与 17 组预绑定字段组件。
-- **Charts 数据可视化图表层（`@lec-space/ui/charts`）**：基于 `@tanstack/charts` 打造的 6 组零 WebGL2 Apple HIG 图表（`BarChart` / `LineChart` / `AreaChart` / `DonutChart` / `Sparkline` / `ComposedChart`），内置尾缘 Y 轴、零基线、堆叠分隔、双通道色盲友好与深度无障碍。
+- **Charts 数据可视化图表层（`@lec-space/ui/charts`）**：基于 `@tanstack/charts` 打造的 9 组零 WebGL2 Apple HIG 图表（`BarChart` / `LineChart` / `AreaChart` / `DonutChart` / `Sparkline` / `ComposedChart` / `ScatterChart` / `RangeBarChart` / `HeatMap`），内置尾缘 Y 轴、零基线、堆叠分隔、双通道色盲友好、单色相热力色阶与深度无障碍。
 - **样式与无障碍**：全量样式隔离于 `@layer components, lg.base, lg.components`，零 Tailwind 依赖；原生支持浅/深色模式、Display P3 广色域渐进增强，以及 `prefers-reduced-motion`、`prefers-reduced-transparency`、`prefers-contrast` 无障碍降级。
 
 在线文档站：<https://lec-org.github.io/lec-ui/>
