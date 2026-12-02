@@ -20,7 +20,7 @@ const server = await createServer({
 
 try {
   const mod = await server.ssrLoadModule("/docs/data/content.ts");
-  const { DOC_GROUPS, GLASS_PAGES, HIG_CATEGORIES, PAGES, PRIMITIVE_PAGES, pageToMarkdown } = mod;
+  const { CHART_PAGES, DOC_GROUPS, GLASS_PAGES, HIG_CATEGORIES, PAGES, PRIMITIVE_PAGES, pageToMarkdown } = mod;
 
   mkdirSync(outDir, { recursive: true });
 
@@ -28,7 +28,7 @@ try {
   const indexLines = [
     "# @lec-space/ui",
     "",
-    `> LEC 平台统一 UI 组件库（Apple HIG · macOS 27）：${GLASS_PAGES.length} 组单共享原生 WebGL2 液态玻璃交互原子（\`/glass\`）+ ${PRIMITIVE_PAGES.length} 篇零 WebGL 内容区无玻璃原语与图标（\`/primitives\`，按 Apple HIG 七大类组织），零 Tailwind，零 Three.js。`,
+    `> LEC 平台统一 UI 组件库（Apple HIG · macOS 27）：${GLASS_PAGES.length} 组单共享原生 WebGL2 液态玻璃交互原子（\`/glass\`）+ ${PRIMITIVE_PAGES.length} 篇零 WebGL 内容区无玻璃原语与图标（\`/primitives\`，按 Apple HIG 七大类组织）+ ${CHART_PAGES.length} 组 Apple HIG 数据可视化图表（\`/charts\`，基于 \`@tanstack/charts\`），零 Tailwind，零 Three.js。`,
     "",
     "- 样式引入：`import \"@lec-space/ui/styles\";`",
     "- 按层导入：`import { GlassDock } from \"@lec-space/ui/glass\";` / `import { SegmentedControl } from \"@lec-space/ui/primitives\";`",

@@ -1,6 +1,6 @@
 ---
 name: ui-component-author
-description: 在 @lec-space/ui 中新增、修改或重构任意组件（src/glass、src/primitives、src/form、src/icons）及同步更新文档站的标准开发工作流。Use when adding, creating, editing, extending, or refactoring any component or docs demo in packages/ui.
+description: 在 @lec-space/ui 中新增、修改或重构任意组件（src/glass、src/primitives、src/charts、src/form、src/icons）及同步更新文档站的标准开发工作流。Use when adding, creating, editing, extending, or refactoring any component or docs demo in packages/ui.
 ---
 
 # `@lec-space/ui` 组件新增与更新工作流
@@ -15,6 +15,7 @@ description: 在 @lec-space/ui 中新增、修改或重构任意组件（src/gla
 2. 判定归属目录（严禁放错层）：
    - `src/glass/`：悬浮于内容之上的功能交互层（导航、工具栏、Dock、焦点按钮、浮层）及瞬态微距控件；共享唯一 WebGL2 引擎，默认 `live={false}`，同屏高饱和 `tinted` 按钮 `<= 3`，**严禁玻璃叠玻璃**。
    - `src/primitives/`：内容区、表单、表格、浮层与信息展示原语；**零 WebGL、零滥用 `backdrop-filter`**。
+   - `src/charts/`：数据可视化图表层（`@lec-space/ui/charts`）；**零 WebGL2（禁抢占玻璃引擎）、纯净无玻璃底板、默认高分语义化 SVG**，必须逐条落实 [apple-hig-design/REFERENCE.md](../apple-hig-design/REFERENCE.md) 第 6 章《数据图表化与图表》全章规范（零基线、熟悉刻度、尾缘对齐、全绘图区热区、双通道配色+堆叠分隔、深度无障碍与 `aria-hidden` 刻度）。
    - `src/icons/`：24×24 SF Symbols 光学对齐共用矢量图标；**严禁在组件内重复手写常见内联 `<svg>`**。
    - `src/form/`：基于 `@tanstack/react-form` 的表单字段桥接。
    - **红线**：业务复合组件（排班日历、成员选择器、导入向导等）禁止进入本包。

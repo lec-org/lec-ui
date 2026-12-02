@@ -1,3 +1,4 @@
+import { CHART_PAGES } from "./chart-pages";
 import { FORM_PAGES } from "./form-pages";
 import { GLASS_PAGES } from "./glass-pages";
 import { PRIMITIVE_PAGES as RAW_PRIMITIVE_PAGES } from "./primitive-pages";
@@ -23,7 +24,7 @@ const START_PAGES: DocPage[] = [
     group: "start",
     title: "介绍与组件总览",
     signature:
-      "LEC 平台统一 UI 组件库：21 组单共享 WebGL2 液态玻璃原子 + 67 组零 WebGL 内容区原语 + 32 组统一矢量图标集 + @lec-space/ui/form 表单方案。",
+      "LEC 平台统一 UI 组件库：21 组单共享 WebGL2 液态玻璃原子 + 67 组零 WebGL 内容区原语 + 6 组 Apple HIG 图表 + 32 组统一矢量图标集 + @lec-space/ui/form 表单方案。",
     description:
       "`@lec-space/ui` 是面向 macOS 27 / 桌面与 Web 应用的双层设计系统：内部清晰划分为 `@lec-space/ui/glass`（液态玻璃壳层与交互焦点）与 `@lec-space/ui/primitives`（克制清晰的内容区无玻璃原语），零 Tailwind、零 Three.js。",
     blocks: [
@@ -181,6 +182,7 @@ export const PAGES: DocPage[] = [
   ...START_PAGES,
   ...SPEC_PAGES,
   ...FORM_PAGES,
+  ...CHART_PAGES,
   ...GLASS_PAGES,
   ...PRIMITIVE_PAGES,
 ];
@@ -286,6 +288,7 @@ export function pageToMarkdown(page: DocPage): string {
 }
 
 export {
+  CHART_PAGES,
   DOC_GROUPS,
   FORM_PAGES,
   GLASS_PAGES,

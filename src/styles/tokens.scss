@@ -32,6 +32,18 @@
   --lg-rating: #ffb340;
   --lg-danger: #f58aa6;
 
+  /* 图表 8 色语义色板（深色模式，兼顾明度区分与 >= 3:1 图形对比度） */
+  --lg-chart-1: #409cff;
+  --lg-chart-2: #32d769;
+  --lg-chart-3: #ffaa33;
+  --lg-chart-4: #bf6eff;
+  --lg-chart-5: #ff6482;
+  --lg-chart-6: #30d5e8;
+  --lg-chart-7: #7d7aff;
+  --lg-chart-8: #c6a57c;
+  --lg-chart-grid: rgb(255 255 255 / 0.09);
+  --lg-chart-axis: #9b9ca6;
+
   --lg-track: #34363e;
   --lg-well: rgb(255 255 255 / 0.08);
   --lg-frost-center: #2a2c33;
@@ -48,8 +60,14 @@
     --lg-ring: color(display-p3 0.26 0.61 1);
     --lg-success: color(display-p3 0.32 0.85 0.61);
     --lg-warning: color(display-p3 0.96 0.76 0.45);
-    --lg-rating: color(display-p3 1 0.702 0.25);
+    --lg-rating: color(display-p3 1 0.702 0);
     --lg-danger: color(display-p3 0.97 0.51 0.62);
+    --lg-chart-1: color(display-p3 0.24 0.61 1);
+    --lg-chart-2: color(display-p3 0.24 0.84 0.44);
+    --lg-chart-3: color(display-p3 1 0.67 0.2);
+    --lg-chart-4: color(display-p3 0.74 0.44 1);
+    --lg-chart-5: color(display-p3 1 0.38 0.5);
+    --lg-chart-6: color(display-p3 0.22 0.83 0.91);
   }
 }
 
@@ -73,6 +91,8 @@
   --lg-warning: #f7cf92;
   --lg-rating: #ffc466;
   --lg-danger: #ff9db6;
+  --lg-chart-grid: rgb(255 255 255 / 0.22);
+  --lg-chart-axis: #d4d5de;
 }
 
 @layer lg.base {
@@ -148,6 +168,18 @@
     --lg-rating: #ff9500;
     --lg-danger: #c62938;
 
+    /* 图表 8 色语义色板（浅色模式，基于 Apple 系统色并校准图形 >= 3:1 对比度） */
+    --lg-chart-1: #0071e3;
+    --lg-chart-2: #169c46;
+    --lg-chart-3: #d97706;
+    --lg-chart-4: #8b46d9;
+    --lg-chart-5: #e12d54;
+    --lg-chart-6: #0094a8;
+    --lg-chart-7: #5856d6;
+    --lg-chart-8: #8e6d44;
+    --lg-chart-grid: rgb(0 0 0 / 0.07);
+    --lg-chart-axis: #6a6a73;
+
     /* 轨道与微距控件基础色（供 Switch / Slider / Checkbox 共享） */
     --lg-track: #c6c5c9;
     --lg-well: rgb(0 0 0 / 0.055);
@@ -171,6 +203,12 @@
       --lg-warning: color(display-p3 0.64 0.34 0);
       --lg-rating: color(display-p3 1 0.584 0);
       --lg-danger: color(display-p3 0.82 0.14 0.22);
+      --lg-chart-1: color(display-p3 0.05 0.46 0.92);
+      --lg-chart-2: color(display-p3 0.09 0.62 0.29);
+      --lg-chart-3: color(display-p3 0.86 0.47 0.02);
+      --lg-chart-4: color(display-p3 0.56 0.27 0.86);
+      --lg-chart-5: color(display-p3 0.89 0.16 0.33);
+      --lg-chart-6: color(display-p3 0 0.58 0.66);
     }
   }
 
@@ -218,6 +256,8 @@
       --lg-warning: #784000;
       --lg-rating: #c96a00;
       --lg-danger: #a31827;
+      --lg-chart-grid: rgb(0 0 0 / 0.2);
+      --lg-chart-axis: #3f3f46;
     }
 
     :where([data-theme="dark"]) {

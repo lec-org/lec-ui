@@ -6,7 +6,7 @@
 
 # 介绍与组件总览
 
-> LEC 平台统一 UI 组件库：21 组单共享 WebGL2 液态玻璃原子 + 67 组零 WebGL 内容区原语 + 32 组统一矢量图标集 + @lec-space/ui/form 表单方案。
+> LEC 平台统一 UI 组件库：21 组单共享 WebGL2 液态玻璃原子 + 67 组零 WebGL 内容区原语 + 6 组 Apple HIG 图表 + 32 组统一矢量图标集 + @lec-space/ui/form 表单方案。
 
 `@lec-space/ui` 是面向 macOS 27 / 桌面与 Web 应用的双层设计系统：内部清晰划分为 `@lec-space/ui/glass`（液态玻璃壳层与交互焦点）与 `@lec-space/ui/primitives`（克制清晰的内容区无玻璃原语），零 Tailwind、零 Three.js。
 
@@ -135,7 +135,7 @@ import { Button, SegmentedControl, GroupBox, Input } from "@lec-space/ui/primiti
 
 | HIG 原则 | 核心含义 | 本库工程落地红线 |
 | :--- | :--- | :--- |
-| **目标感 Purpose** | 明确不做什么比做什么更重要 | 本库仅沉淀纯净原子与表单方案（21 组液态玻璃 + 57 组基础原子 + `@lec-space/ui/form`），严禁混入业务组件 |
+| **目标感 Purpose** | 明确不做什么比做什么更重要 | 本库仅沉淀纯净原子、图表与表单方案（21 组液态玻璃 + 67 组基础原子 + `@lec-space/ui/form` + 规划中的 `@lec-space/ui/charts`），严禁混入业务组件 |
 | **能动性 Agency** | 让用户掌控局面、可撤销、无意外 | 可逆动作优先直接执行 + 可撤销 `Toast` / `⌘Z`；真正不可逆动作才用 `Alert` / `GlassSlideToConfirm`；异步按钮内置防连点 |
 | **责任感 Responsibility** | 安全、隐私与无障碍包容性 | 全组件响应减弱动效、降低透明度、增强对比度三件套，不单靠颜色传达信息，遵循敏感输入隐私保护 |
 | **熟悉感 Familiarity** | 尊重既有平台习惯与空间一致性 | 遵循 macOS 惯例：`⌘K` 检索、`⌘Z`/`⇧⌘Z` 撤销重做、`Esc` 关浮层、方向键游走、视觉一致则行为一致 |
@@ -282,7 +282,7 @@ Liquid Glass 不是给每个盒子加模糊滤镜，而是一套悬浮于内容�
 
 ## 二、场景化桌面体验模式（8 项）
 
-- **数据图表化（Charting data）**：数据优先于网格装饰；色盲友好（颜色 + 形状/图例/悬停数值）；坐标与读数必开 `tabular-nums`；提供文本摘要或数据表无障碍替代。
+- **数据图表化（Charting data）**：对应规划中的 `@lec-space/ui/charts` 核心可视化体系——完整规范（用途决策、零基线、熟悉刻度、尾缘坐标对齐、全绘图区热区、双通道配色、堆叠分隔与深度无障碍 5 准则）详见独立专章「数据图表化规范（HIG Charting Data & Charts）」。
 - **全屏显示（Going full screen）**：平滑进入/退出并永远支持 `Esc` 退出；沉浸浏览自动淡出非必要工具栏，鼠标移至边缘唤出。
 - **启动（Launching）**：拒绝纯品牌静态开屏页阻塞首屏；首屏骨架与真实界面拓扑同构，尽快恢复上次工作上下文。
 - **管理账户（Managing accounts）**：优先延迟登录；严格配置 `autocomplete`（`username` / `current-password` / `webauthn`）兼容密码管理器与 Passkey；最小化必填字段。
@@ -353,6 +353,64 @@ export function rubberband(overshoot: number, dimension: number, constant = 0.55
 | **减弱动态效果** | `@media (prefers-reduced-motion: reduce)` | 停用位移/缩放/回弹/骨架扫描/跑马灯循环，保留 `120~180ms` 纯 `opacity` 交叉渐隐 |
 | **降低透明度** | `@media (prefers-reduced-transparency: reduce)` | 玻璃与半透明顶栏不透明度提升至 `>= 0.96` 近实色，关闭模糊并强化 `1px` 边界（兼容系统暗色与显式暗色） |
 | **增强对比度** | `@media (prefers-contrast: more)` | 加深文字、品牌色与边框对比度、焦点环自动加粗至 `2.5px`、为玻璃宿主补足清晰外框（兼容系统暗色与显式暗色） |
+
+---
+
+# 数据图表化规范（HIG Charting Data & Charts）
+
+> 对标 Apple HIG《数据图表化（Charting data）》与《图表（Charts）》全章，定义 @lec-space/ui/charts 的用途决策、标记选型、坐标轴与零基线、尾缘对齐、全绘图区交互、色盲友好双通道编码及深度无障碍 5 准则。
+
+图表旨在以清晰、克制且无障碍的方式传达数据洞见，而非堆砌华丽装饰。本规范完整转译 Apple 官方姊妹规范《数据图表化》与《图表》，作为 `@lec-space/ui/charts`（`src/charts/`）的设计、研发与验收最高准绳。
+
+## 一、何时画图与设计高效图表的 7 条法则
+
+### 适用场景
+- ✅ 基于历史或预测数值分析趋势（如流量、营收、温度变化）
+- ✅ 可视化逐渐变化的流程、系统或数量的当前状态（如负载、电量、心率）
+- ✅ 跨多个类别评估不同项目，或对比不同时期的同一项目
+
+### 避免场景
+- ⛔ 仅需展示原始数据明细、无需传达关系或辅助分析（改用可滚动、搜索和排序的列表或 `Table`）
+- ⛔ 把过多维度和细节硬塞进单张图表导致视觉压迫、淹没关键关系
+- ⛔ 要求用户必须悬停或点击交互后才能看懂图表的核心结论
+
+- **首选常见熟悉图表**：优先条形图、折线图、散点图等认知门槛最低的类型；若引入新颖形态（如多层活动圆环），须配渐进引导或动画帮助用户理解。
+- **三层视角与渐进披露**：从宏观（总计/均值摘要）、中观（子集/分组筛选）、微观（单点精确读数）三层组织信息；先给简洁高层视图，按需通过筛选、缩放或概览小图 → 详情大图展开细节。
+- **结论型描述文字先行**：用标题、副标题和注解直接总结最重要洞见（如「未来一小时可能有小雨」），但视觉摘要不能替代结构化无障碍标签。
+- **尺寸匹配功能与详细程度**：分析大图给足标签与交互空间；概览小图（Sparkline / 缩略预览）专注单指标快照，不强加繁杂坐标。
+- **多图一致性 & 同数据集连续性（Continuity）**：同目的图表保持一致样式；同一数据集在概览小图与展开大图之间必须沿用**相同的图表类型、颜色、标记形态、注解与描述语言**。
+
+## 二、图表剖析（Anatomy）与标记选型（Marks）
+
+| 标记类型 | 核心语义与适用任务 | 工程红线与组合策略 |
+| :--- | :--- | :--- |
+| **条形（Bar）** | 跨类别数值对比、局部占整体比例、随时间分桶的总和（如每日步数/订单量） | **Y 轴下界必须从 `0` 起步**；堆叠条形图相邻色块间必加 `1–2px` 视觉分隔缝 |
+| **折线（Line）** | 随时间连续变化，用斜率揭示变化幅度与总体趋势 | 远离零区的细微波动可用非零动态 Y 轴；多序列必叠加线型/点形区分 |
+| **点（Point / Scatter）** | 展示离散单点、双变量相关性、离群值与群集分布 | 不同系列必配不同几何点形（圆/方/三角/空心），绝不单靠颜色区分 |
+| **组合标记（Composed）** | 折线 + 顶部点标记（趋势兼顾单点聚焦）、折线/条形 + 垂直标尺 `Rule`（游标/参考阈值） | 组合须服务明确叙事意图，禁止堆砌无意义装饰图层 |
+
+## 三、坐标轴、零基线、熟悉刻度与前缘对齐
+
+- **固定范围 vs 动态范围**：天然有明确上下界的指标（如电量 `0%–100%`）用固定范围；波动跨度大且需填满绘图区的数据（如每日步数）用动态范围。
+- **零基线精准决策**：条形图必须以 `0` 为 Y 轴下界避免夸大比例差异；远离零区的折线/散点（如心率 55–145 bpm）从 `0` 起步会压扁重要差异，应采用合理的非零动态下界并明确标注。
+- **熟悉刻度数列**：刻度与网格线仅采用人类一眼可推断步长的数列（`1 / 2 / 5 × 10^n`，如 `0, 5, 10`），严禁 `1, 6, 11` 等反直觉间隔。
+- **网格线按交互克制减噪**：具备悬停/拖拽读数的交互式图表应减少网格线密度并降低标签视重（`--lg-fg-faint`），让数据标记成为唯一视觉主角。
+- **前缘齐平与尾缘 Y 轴（Trailing Edge）**：图表前缘应与页面标题及周围视图前缘严格齐平；**推荐将 Y 轴与垂直网格标签置于尾缘（LTR 右侧）**避免左侧宽窄不一的刻度把前缘推歪，紧凑环境下缩短刻度文本并将长单位上提至标题；全量数值必开 `tabular-nums`。
+
+## 四、全绘图区热区、键盘导览与色盲友好配色
+
+- **全绘图区大热区擦洗（Scrubbing）**：细小数据点与窄条形极难精准命中，**必须将点击与滑动热区扩展至整个绘图区**，支持指针拖移/悬停连续吸附最近数据点并 0ms 响应、全程可打断。
+- **可预测逻辑键盘导航**：支持沿逻辑维度（如 X 轴时序）的 `ArrowLeft` / `ArrowRight` / `Home` / `End` 顺畅导览，绝不在 DOM 间乱跳；超大型数据集默认按摘要子集/分桶移动焦点。
+- **重要变化多通道感知**：数据或坐标轴范围变动时用克制动画辅助追踪，同时必须通过 `aria-live="polite"` 告知屏幕阅读器及关闭动画（`prefers-reduced-motion`）的用户。
+- **双通道编码与堆叠分隔**：**绝不单靠颜色区分数据**，必须叠加点形、线型、图案或直接标签；堆叠条形、环图等连续色块间必须加 `1–2px` 背景色分隔缝；深/浅色与增强对比下图形边界 `>= 3:1`、文本 `>= 4.5:1`。
+
+## 五、深度无障碍（对标 VoiceOver + Audio Graphs）与架构红线
+
+> 强制红线：纯视觉参考用的坐标轴和刻度文本必须标记 `aria-hidden="true"`，避免屏幕阅读器逐个朗读无上下文的刻度数字噪声；图表数据由结构化概述与标记无障碍标签清晰承载。
+
+- **图表级概述 + 按目的定粒度**：概述需阐明标题、图表类型、各坐标轴含义、上下界与宏观摘要（支持等价无障碍数据表与可选 Web Audio 声化）；精确查询图（如步数）逐标记设标签，地形轮廓图按区段汇总，按钮内缩略小图仅设 1 个简洁总标签。
+- **无障碍标签 5 条硬准则**：① **上下文前置**（如「6 月 6 日，8,420 步」，不重复轴名）；② **禁主观形容词**（禁「迅速」「逐渐」「几乎」，只报真实数值）；③ **禁模糊缩写**（用「6 月 6 日」而非「6/6」，用「60 分钟/60 米」而非「60m」）；④ **描含义不描外观**（报「收缩压/舒张压」，不报「红色/蓝色」）；⑤ **全应用轴序一致**（统一先 X 轴后 Y 轴）。
+- **`@lec-space/ui/charts` 架构纯洁**：零 WebGL2（严禁抢占液态玻璃引擎上下文）、零 Three.js、零 Tailwind；内容区纯净无玻璃底板（不套 `GlassCard`），默认高分语义化 SVG（超大数据量按需 Canvas2D + 无障碍 DOM 层）；`@media print` 自动切高对比浅底清晰描边并加 `break-inside: avoid`。
 
 ---
 
@@ -476,6 +534,216 @@ export function CreateWithZod() {
 | `convertValue` | `(value: unknown) => T` | — | 字段级入参转换（读取渲染时转换） |
 | `transform` | `(value: T) => unknown` | — | 字段级出参转换（提交时替换当前字段值） |
 | `transformTo` | `(value: T) => Record<string, unknown>` | — | 字段级展开转换（提交时移除原字段名并合并返回键值到顶层） |
+
+---
+
+# BarChart 条形与柱状图 (`BarChart`)
+
+> 对标 Apple Swift Charts `BarMark`：强制零基线、堆叠 1.5px 同背景分隔缝、默认尾缘 Y 轴对齐与等价无障碍数据表。
+
+- 子路径导入：`@lec-space/ui/charts/bar`
+
+用于跨类别数值对比、局部占整体比例及随时间分桶的总和展示。内置垂直柱图、水平条形图、分组与堆叠布局、参考阈值线（`RuleMark`）以及全绘图区大热区擦洗交互。
+
+```tsx
+import { BarChart } from "@lec-space/ui/charts/bar";
+```
+
+### 适用场景
+- ✅ 对比多个离散类目的数值大小，或展示按天/周/月汇总的总量（如活跃设备、销售额）
+- ✅ 用堆叠条形图呈现部分与整体的构成比例（内置 1.5px 分隔缝保障色觉障碍可读性）
+- ✅ 长类目名称场景切换 `orientation="horizontal"` 避免 X 轴文字拥挤旋转
+
+### 避免场景
+- ⛔ 单纯罗列原始明细数据、无需直观比较或趋势分析时，改用可排序搜索的 `Table`
+- ⛔ 需要刻意截断 Y 轴以观察远离零区的细微波动（如心率），改用 `LineChart`
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `data` | `readonly ChartDatum[]` | — | 图表数据源对象数组 |
+| `xKey` | `string` | — | 类目轴字段键名 |
+| `series` | `readonly ChartSeriesConfig[]` | — | 数据系列定义（key / label / color / unit） |
+| `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | 垂直柱图或水平条形图 |
+| `layout` | `"grouped" \| "stacked"` | `"grouped"` | 多系列分组或堆叠（堆叠自动加 1.5px 背景色分隔缝） |
+| `yAxisSide` | `"right" \| "left"` | `"right"` | 垂直柱图 Y 轴位置（默认尾缘对齐页面前缘） |
+| `valueDomain` | `readonly [number, number]` | — | 固定数值轴上下界；省略时强制从 0 起步计算动态上界 |
+| `referenceLines` | `readonly ChartReferenceLine[]` | — | 目标线/均值线等参考规则线 |
+| `title / summary / unit` | `ReactNode / string` | — | 结论型标题、摘要与上提至头部的统一单位 |
+| `showDataTableToggle` | `boolean` | `true` | 是否提供一键展开等价无障碍数据表 |
+| `height` | `number` | `260` | 绘图区高度（px） |
+
+---
+
+# LineChart 折线图 (`LineChart`)
+
+> 对标 Apple Swift Charts `LineMark` + `PointMark`：双通道线型与多点形色盲友好编码、支持非零动态范围与全绘图区垂直标尺擦洗。
+
+- 子路径导入：`@lec-space/ui/charts/line`
+
+通过折线斜率清晰揭示随时间或连续变量的变化幅度与总体趋势。内置单调无过冲平滑曲线（Fritsch-Carlson）、多系列虚线 + 几何点形双通道区分，以及适合心率/股价等远离零区指标的动态范围模式。
+
+```tsx
+import { LineChart } from "@lec-space/ui/charts/line";
+```
+
+### 适用场景
+- ✅ 展示随时间连续变化的指标趋势（如心率、营收增速、系统延迟）
+- ✅ 多序列对比时自动叠加不同线型与圆/方/三角/菱形点标记，绝不单靠颜色区分
+- ✅ 远离零区且需放大关键波动的场景保持默认 `zeroBaseline={false}`
+
+### 避免场景
+- ⛔ 离散无顺序类目对比（容易误导趋势连续性），改用 `BarChart`
+- ⛔ 单张图塞入超过 5 条高密重叠折线，建议拆分小图或提供系列筛选
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `data` | `readonly ChartDatum[]` | — | 时序或连续数据对象数组 |
+| `xKey` | `string` | — | X 轴字段键名 |
+| `series` | `readonly ChartSeriesConfig[]` | — | 数据系列配置（支持自定义 symbol 与 dash） |
+| `curve` | `"monotone" \| "linear" \| "step"` | `"monotone"` | 曲线插值模式（monotone 无过冲平滑） |
+| `zeroBaseline` | `boolean` | `false` | 是否强制 Y 轴包含 0 基线 |
+| `yDomain` | `readonly [number, number]` | — | 固定 Y 轴范围（如电量 `[0, 100]`） |
+| `yAxisSide` | `"right" \| "left"` | `"right"` | Y 轴位置（默认尾缘对齐） |
+| `showSymbols` | `boolean` | — | 是否叠加多点形双通道点标记（默认点数 <= 16 自动开启） |
+| `enableDashChannel` | `boolean` | `true` | 多序列是否自动启用虚线双通道区分 |
+| `referenceLines` | `readonly ChartReferenceLine[]` | — | 水平参考阈值线（如安全上限、均值线） |
+
+---
+
+# AreaChart 面积与区间图 (`AreaChart`)
+
+> 对标 Apple Swift Charts `AreaMark`：支持纵向渐变面积、堆叠构成面积（带表面分隔描边）与上下界波动/置信范围带。
+
+- 子路径导入：`@lec-space/ui/charts/area`
+
+在折线趋势基础上以面积强化体量感或区间跨度。支持三种形态：单/多序列渐变面积、堆叠面积（自动锁定零基线并施加背景色描边分隔），以及通过 `rangeBand` 呈现如日温范围、预测置信区间等上下界范围带。
+
+```tsx
+import { AreaChart } from "@lec-space/ui/charts/area";
+```
+
+### 适用场景
+- ✅ 展示随时间累积的体量变化或各组成部分在总量中的演变（`stacked` 模式）
+- ✅ 用 `rangeBand` 在主折线背后叠加最低–最高温、P50–P99 延迟或预测置信区间
+
+### 避免场景
+- ⛔ 多条非堆叠不透明面积相互遮挡导致底层序列看不清，此时改用 `LineChart`
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `data` | `readonly ChartDatum[]` | — | 图表数据源 |
+| `xKey` | `string` | — | X 轴字段键名 |
+| `series` | `readonly ChartSeriesConfig[]` | — | 主面积/折线系列配置 |
+| `stacked` | `boolean` | `false` | 是否堆叠面积（开启后自动强制零基线并加背景分隔描边） |
+| `rangeBand` | `AreaRangeBandConfig` | — | 上下界范围带（`minKey` / `maxKey` / `label` / `color`） |
+| `curve` | `"monotone" \| "linear" \| "step"` | `"monotone"` | 曲线插值方式 |
+| `zeroBaseline` | `boolean` | `true` | 是否强制零基线（堆叠模式恒为 true） |
+| `yAxisSide` | `"right" \| "left"` | `"right"` | Y 轴位置（默认尾缘对齐） |
+
+---
+
+# DonutChart 环形与饼图 (`DonutChart`)
+
+> 对标 Apple Swift Charts `SectorMark`：强制扇区视觉分隔缝、环形中心总计随焦点实时联动，支持点击图例显隐重算占比。
+
+- 子路径导入：`@lec-space/ui/charts/donut`
+
+用于表达少量分类（建议 2–6 项）在整体中的占比构成。默认采用更具呼吸感的环形形态（`innerRadiusRatio={0.64}`），在圆心直接展示总计数值或当前聚焦扇区占比，设为 `0` 即可切为实心饼图。
+
+```tsx
+import { DonutChart } from "@lec-space/ui/charts/donut";
+```
+
+### 适用场景
+- ✅ 表达 2–6 个清晰互斥类别占总体的构成比例（如存储占比、预算分配）
+- ✅ 在环形中心直接突出汇总值，减少用户跨区域扫视成本
+
+### 避免场景
+- ⛔ 分类超过 6–7 项或存在大量 < 2% 极细碎分片，改用按大小降序排列的水平 `BarChart`
+- ⛔ 单指标完成率/容量占比，改用更紧凑的 `Gauge` 量表原语
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `data` | `readonly DonutChartItem[]` | — | 分片数据（`key` / `label` / `value` / `color?`） |
+| `innerRadiusRatio` | `number` | `0.64` | 内径占比（`0` 为实心饼图，`>= 0.45` 显示中心总计） |
+| `gapAngle` | `number` | `0.025` | 相邻扇区间隙弧度（叠加 1.5px 背景色描边保障色觉区分） |
+| `cornerRadius` | `number` | `5` | 扇区圆角（px） |
+| `centerLabel` | `string` | `"总计"` | 环形中心默认副标题 |
+| `onSelectItem` | `(item: DonutChartItem) => void` | — | 点击/选中某一扇区回调 |
+
+---
+
+# Sparkline 迷你趋势图 (`Sparkline`)
+
+> 对标 Apple HIG 缩略概览图规范：零坐标轴噪音、单无障碍总标签不劫持按钮焦点，与详情大图保持色系连续性。
+
+- 子路径导入：`@lec-space/ui/charts/sparkline`
+
+面向 `Statistic` 指标卡、列表卡片与 `Table` 单元格的高密度迷你趋势快照。支持渐变面积、折线与迷你柱三种形态，遵守 Apple HIG「小图仅用单个简洁无障碍标签、同数据集大小图保持同色同型连续性」原则。
+
+```tsx
+import { Sparkline } from "@lec-space/ui/charts/sparkline";
+```
+
+### 适用场景
+- ✅ 在指标卡（`Statistic`）、侧栏列表或表格行内提供一眼扫视的趋势方向预览
+- ✅ 作为点击进入完整详情大图（`LineChart` / `AreaChart`）前的同色连续缩略入口
+
+### 避免场景
+- ⛔ 需要精确估读数值刻度、多系列对比或标尺擦洗分析时，改用完整 `LineChart` / `BarChart`
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `data` | `readonly number[]` | — | 数值序列数组 |
+| `variant` | `"area" \| "line" \| "bar"` | `"area"` | 迷你图呈现形态 |
+| `curve` | `"monotone" \| "linear" \| "step"` | `"monotone"` | 折线/面积曲线插值方式 |
+| `color` | `string` | `"var(--lg-chart-1)"` | 语义色调（建议与同数据集大图保持一致） |
+| `highlightLast` | `boolean` | `true` | 折线/面积模式是否高亮末端数据点 |
+| `width / height` | `number \| string / number` | `120 / 32` | 渲染尺寸 |
+| `ariaLabel` | `string` | — | 必填：单个简洁高级别无障碍摘要（如「近 10 日活跃呈上升趋势」） |
+
+---
+
+# ComposedChart 多标记组合图 (`ComposedChart`)
+
+> 对标 Apple Swift Charts 多 Mark 自由组合：在同一坐标系按面积 → 柱形 → 折线 → 多点形散点 → 参考阈值线清晰叠加。
+
+- 子路径导入：`@lec-space/ui/charts/composed`
+
+当单一标记无法同时表达「总量对比 + 目标趋势 + 极值锚点」时使用。自动按视觉层级叠放各标记、含柱形时自动锁零基线，共享双通道图例、全绘图区擦洗标尺、等价无障碍数据表与 5 准则语音播报。
+
+```tsx
+import { ComposedChart } from "@lec-space/ui/charts/composed";
+```
+
+### 适用场景
+- ✅ 同一量纲下同时对比柱状实际值、折线预算/均值趋势与散点峰值/目标（如季度经营复盘）
+- ✅ 需要叠加水平阈值参考线（`referenceLines`）突显达标与告警边界
+
+### 避免场景
+- ⛔ 把不同量纲、毫无关联的 4–5 组指标强行塞进同一画布导致读图负担
+
+## API 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `data` | `readonly ChartDatum[]` | — | 共享 X 轴的数据源 |
+| `xKey` | `string` | — | 类目/时间字段名 |
+| `series` | `readonly ComposedSeriesConfig[]` | — | 每个系列可独立指定 `type: 'bar' | 'line' | 'area' | 'scatter'` 及 `symbol` / `dash` |
+| `curve` | `"monotone" \| "linear" \| "step"` | `"monotone"` | 折线与面积插值曲线 |
+| `zeroBaseline` | `boolean` | — | 是否强制零基线（包含 `bar` 系列时自动强制为 true） |
+| `referenceLines` | `readonly ChartReferenceLine[]` | — | 参考阈值规则线 |
+| `yAxisSide` | `"right" \| "left"` | `"right"` | Y 轴位置（默认尾缘对齐） |
 
 ---
 
