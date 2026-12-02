@@ -32,6 +32,11 @@ export {
   type ChartSurfaceProps,
 } from "./core/chart-surface";
 export {
+  APPLE_MOTION_RENDERER,
+  APPLE_SPRING_TRANSITION,
+  APPLE_TOOLTIP_MOTION,
+} from "./core/motion";
+export {
   ChartSyncProvider,
   useChartSyncCursor,
   type ChartSyncProviderProps,

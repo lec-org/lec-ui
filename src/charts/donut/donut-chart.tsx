@@ -3,10 +3,11 @@
 import { useCallback, useMemo, useState } from "react";
 import { defineChart, type ChartPoint } from "@tanstack/charts";
 import { pie, polar, radialArc } from "@tanstack/charts/polar";
-import { Chart } from "@tanstack/charts/react/tooltip";
 import { scaleOrdinal } from "@tanstack/charts/scales/ordinal";
 import { ChartContainer, ChartTooltipCard } from "../core/chart-container";
+import { ChartSurface } from "../core/chart-surface";
 import { createAppleTooltip } from "../core/helpers";
+import { APPLE_DONUT_FOCUS_STATES } from "../core/motion";
 import styles from "../core/chart.module.scss";
 import {
   APPLE_CHART_THEME,
@@ -197,6 +198,7 @@ export function DonutChart({
                 // Apple HIG：相邻色块间留出清晰同背景色分隔缝
                 stroke: "var(--lg-surface)",
                 strokeWidth: 1.5,
+                states: APPLE_DONUT_FOCUS_STATES,
               }),
             ],
           }),
@@ -348,7 +350,9 @@ export function DonutChart({
       style={style}
     >
       <div className={styles.donutWrap} style={{ height }}>
-        <Chart
+        <ChartSurface
+          renderer="svg"
+          pointCount={visibleItems.length}
           definition={definition as any}
           height={height}
           ariaLabel={computedAriaLabel}

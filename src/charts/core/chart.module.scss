@@ -149,6 +149,7 @@
     letter-spacing: var(--lg-tracking-title);
     color: var(--lg-fg);
     font-variant-numeric: tabular-nums;
+    transition: opacity 150ms var(--lg-ease-out);
   }
 
   .donutCaption {
@@ -161,6 +162,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    transition: color 150ms var(--lg-ease-out);
   }
 
   /* 双通道图例（颜色 + 几何形状/线型） */

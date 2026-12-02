@@ -25,6 +25,7 @@ import {
   createAppleTooltip,
   useSeriesVisibility,
 } from "../core/helpers";
+import { APPLE_BAR_GROUP_FOCUS_STATES } from "../core/motion";
 import { useChartSyncCursor } from "../core/sync";
 import { symbolMark } from "../marks/symbol-mark";
 import {
@@ -291,6 +292,7 @@ export function ComposedChart({
           maxThickness: 32,
           radius: { end: 5 },
           fillOpacity: 0.88,
+          states: APPLE_BAR_GROUP_FOCUS_STATES,
         }),
       );
     }

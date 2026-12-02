@@ -8,16 +8,17 @@ import {
   defineChart,
   type ChartPoint,
 } from "@tanstack/charts";
-import { Chart } from "@tanstack/charts/react/tooltip";
 import { scaleBand } from "@tanstack/charts/scales/band";
 import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { scaleOrdinal } from "@tanstack/charts/scales/ordinal";
 import { ChartContainer, ChartTooltipCard } from "../core/chart-container";
+import { ChartSurface } from "../core/chart-surface";
 import {
   buildReferenceMarks,
   createAppleTooltip,
   useSeriesVisibility,
 } from "../core/helpers";
+import { APPLE_BAR_PRIMARY_FOCUS_STATES } from "../core/motion";
 import {
   APPLE_CHART_THEME,
   buildChartA11yOverview,
@@ -126,6 +127,8 @@ export function RangeBarChart({
   showDataTableToggle = true,
   dataTableColumns,
   formatA11yAnnouncement,
+  renderer = "auto",
+  tableMaxRows,
   className,
   style,
 }: RangeBarChartProps) {
@@ -314,6 +317,7 @@ export function RangeBarChart({
               key: (d, idx) => `${d.category}:${d.groupKey}:${idx}`,
               maxThickness: maxBarThickness,
               radius: barRadius,
+              states: APPLE_BAR_PRIMARY_FOCUS_STATES,
             }),
             ...buildReferenceMarks(referenceLines, "x"),
           ],
@@ -388,6 +392,7 @@ export function RangeBarChart({
             key: (d, idx) => `${d.category}:${d.groupKey}:${idx}`,
             maxThickness: maxBarThickness,
             radius: barRadius,
+            states: APPLE_BAR_PRIMARY_FOCUS_STATES,
           }),
           ...buildReferenceMarks(referenceLines, "y"),
         ],
@@ -604,6 +609,7 @@ export function RangeBarChart({
       showLegend={showLegend}
       interactiveLegend={interactiveLegend}
       showDataTableToggle={showDataTableToggle}
+      tableMaxRows={tableMaxRows}
       legendItems={legendItems}
       hiddenSeries={hiddenSeries}
       onToggleSeries={groupKey ? toggleSeries : undefined}
@@ -613,7 +619,9 @@ export function RangeBarChart({
       className={className}
       style={style}
     >
-      <Chart
+      <ChartSurface
+        renderer={renderer}
+        pointCount={rangeRows.length}
         definition={definition as any}
         height={height}
         ariaLabel={computedAriaLabel}

@@ -2,12 +2,14 @@
 
 import { useCallback, useMemo, useState } from "react";
 import {
+  createMark,
   crosshair,
   defineChart,
-  linearRegressionY,
+  linearRegressionRowsY,
   type ChartControl,
   type ChartMark,
   type ChartPoint,
+  type SceneNode,
 } from "@tanstack/charts";
 import { controlledSignal } from "@tanstack/charts/interaction/signal";
 import { zoomX, type ZoomXWindow } from "@tanstack/charts/interaction/zoom";
@@ -20,6 +22,7 @@ import {
   createAppleTooltip,
   useSeriesVisibility,
 } from "../core/helpers";
+import { APPLE_SCATTER_FOCUS_STATES } from "../core/motion";
 import { useChartSyncCursor } from "../core/sync";
 import { symbolMark } from "../marks/symbol-mark";
 import {
@@ -374,20 +377,72 @@ export function ScatterChart({
     ];
 
     if (showTrendLine && visibleRows.length >= 2) {
-      marks.push(
-        linearRegressionY(visibleRows, {
-          id: "scatter-trend",
-          x: (row) => toFiniteNumber(row[xKey]),
-          y: (row) => toFiniteNumber(row[yKey]),
-          stroke: "var(--lg-fg-muted)",
-          strokeWidth: 1.5,
-          strokeDasharray: "5 4",
-          strokeOpacity: 0.78,
-          fill: "var(--lg-fg-muted)",
-          fillOpacity: 0.08,
-          ci: 0.95,
-        }),
-      );
+      const regRows = linearRegressionRowsY(visibleRows, {
+        x: (row) => toFiniteNumber(row[xKey]),
+        y: (row) => toFiniteNumber(row[yKey]),
+        ci: 0.95,
+      });
+      if (regRows.length >= 2) {
+        // 回归线与置信带作为纯视觉辅助层绘制（不产出交互点），避免抢占真实业务散点的键盘/鼠标焦点
+        marks.push(
+          createMark<never, number, number>(() => ({
+            id: "scatter-trend",
+            channels: {
+              x: { scale: "x", values: regRows.map((r) => r.x) },
+              y: { scale: "y", values: regRows.map((r) => r.y) },
+            },
+            render({ scales }) {
+              const nodes: SceneNode[] = [];
+              const linePts: [number, number][] = [];
+              const upperPts: [number, number][] = [];
+              const lowerPts: [number, number][] = [];
+
+              for (const r of regRows) {
+                const px = scales.x.map(r.x);
+                const py = scales.y.map(r.y);
+                if (!Number.isFinite(px) || !Number.isFinite(py)) continue;
+                linePts.push([px, py]);
+                if (r.y1 !== undefined && r.y2 !== undefined) {
+                  const pLo = scales.y.map(r.y1);
+                  const pHi = scales.y.map(r.y2);
+                  if (Number.isFinite(pLo) && Number.isFinite(pHi)) {
+                    upperPts.push([px, pHi]);
+                    lowerPts.push([px, pLo]);
+                  }
+                }
+              }
+
+              if (upperPts.length >= 2 && lowerPts.length >= 2) {
+                nodes.push({
+                  kind: "area",
+                  key: "scatter-trend-ci",
+                  className: "ts-chart__trend-ci",
+                  points: [...upperPts, ...lowerPts.reverse()],
+                  style: {
+                    fill: "var(--lg-fg-muted)",
+                    fillOpacity: 0.08,
+                  },
+                });
+              }
+              if (linePts.length >= 2) {
+                nodes.push({
+                  kind: "polyline",
+                  key: "scatter-trend-line",
+                  className: "ts-chart__trend-line",
+                  points: linePts,
+                  style: {
+                    stroke: "var(--lg-fg-muted)",
+                    strokeWidth: 1.5,
+                    strokeDasharray: "5 4",
+                    strokeOpacity: 0.78,
+                  },
+                });
+              }
+              return { nodes };
+            },
+          })),
+        );
+      }
     }
 
     for (const g of visibleGroups) {
@@ -411,6 +466,7 @@ export function ScatterChart({
           stroke: "var(--lg-surface)",
           strokeWidth: sizeKey ? 1.5 : 1.25,
           interactive: true,
+          states: APPLE_SCATTER_FOCUS_STATES,
         }),
       );
     }
