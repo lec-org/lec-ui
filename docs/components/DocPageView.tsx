@@ -20,6 +20,7 @@ import { Code, Heading } from "../../src/primitives/typography";
 import { cx } from "../../src/utils/cx";
 import {
   adjacentPages,
+  CHART_PAGES,
   FORM_PAGES,
   GLASS_PAGES,
   HIG_CATEGORIES,
@@ -59,7 +60,18 @@ function InlineText({ text }: { text: string }) {
 }
 
 /** 需要占满整行的宽幅演示组件（表单方案、卡片双栏、工具栏、表格、应用壳层等） */
-const WIDE_SLUGS = new Set(["form", "button", "card", "toolbar", "table", "app-shell"]);
+const WIDE_SLUGS = new Set([
+  "form",
+  "chart-bar",
+  "chart-line",
+  "chart-area",
+  "chart-composed",
+  "button",
+  "card",
+  "toolbar",
+  "table",
+  "app-shell",
+]);
 
 /** 计算 Bento 两列网格每张瓦片是否占满整行，保证每段末尾不会孤立留白 */
 function computeTileSpans(items: DocPage[], firstWide: boolean): boolean[] {
@@ -171,15 +183,19 @@ function CatalogGrid({
 
 /** 介绍页可交互组件实时 Bento 画廊：支持按层筛选 + 基础原子 Apple HIG 七大类分段筛选 */
 function ComponentCatalog({ onNavigate }: { onNavigate: (slug: string) => void }) {
-  const [filter, setFilter] = useState<"all" | "form" | "glass" | "primitives">("all");
+  const [filter, setFilter] = useState<
+    "all" | "form" | "charts" | "glass" | "primitives"
+  >("all");
   const [higFilter, setHigFilter] = useState<"all" | HigCategory>("all");
 
   const flatList =
     filter === "form"
       ? FORM_PAGES
-      : filter === "glass"
-        ? GLASS_PAGES
-        : [...FORM_PAGES, ...GLASS_PAGES, ...PRIMITIVE_PAGES];
+      : filter === "charts"
+        ? CHART_PAGES
+        : filter === "glass"
+          ? GLASS_PAGES
+          : [...FORM_PAGES, ...CHART_PAGES, ...GLASS_PAGES, ...PRIMITIVE_PAGES];
 
   const primitiveSections = HIG_CATEGORIES.map((cat) => ({
     cat,
@@ -192,7 +208,7 @@ function ComponentCatalog({ onNavigate }: { onNavigate: (slug: string) => void }
   return (
     <div className={styles.catalogWrap}>
       <div className={styles.catalogFilter}>
-        <SegmentedControl<"all" | "form" | "glass" | "primitives">
+        <SegmentedControl<"all" | "form" | "charts" | "glass" | "primitives">
           aria-label="按层级筛选组件"
           size="md"
           shape="pill"
@@ -201,9 +217,10 @@ function ComponentCatalog({ onNavigate }: { onNavigate: (slug: string) => void }
           options={[
             {
               value: "all",
-              label: `全部（${FORM_PAGES.length + GLASS_PAGES.length + PRIMITIVE_PAGES.length}）`,
+              label: `全部（${FORM_PAGES.length + CHART_PAGES.length + GLASS_PAGES.length + PRIMITIVE_PAGES.length}）`,
             },
             { value: "form", label: `表单方案（${FORM_PAGES.length}）` },
+            { value: "charts", label: `数据图表（${CHART_PAGES.length}）` },
             { value: "glass", label: `液态玻璃（${GLASS_PAGES.length}）` },
             {
               value: "primitives",
@@ -440,13 +457,15 @@ export function DocPageView({ page, onNavigate }: DocPageViewProps) {
   const groupText =
     page.group === "form"
       ? "B 端表单方案"
-      : page.group === "glass"
-        ? "液态玻璃原子"
-        : page.group === "primitives"
-          ? catMeta
-            ? `基础无玻璃原子 · ${catMeta.title}`
-            : "基础无玻璃原子"
-          : "指南";
+      : page.group === "charts"
+        ? "数据图表"
+        : page.group === "glass"
+          ? "液态玻璃原子"
+          : page.group === "primitives"
+            ? catMeta
+              ? `基础无玻璃原子 · ${catMeta.title}`
+              : "基础无玻璃原子"
+            : "指南";
 
   const handleCopyMarkdown = async () => {
     try {

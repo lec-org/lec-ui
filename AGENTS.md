@@ -4,9 +4,10 @@
 > - **如果你是在业务项目中使用 `@lec-space/ui` 构建页面**（消费侧 AI）：请勿通读本文件，直接加载随包提供的消费侧 Skill [skills/lec-ui/SKILL.md](skills/lec-ui/SKILL.md)（完整子路径速查见 [skills/lec-ui/REFERENCE.md](skills/lec-ui/REFERENCE.md)），并结合包根目录 [llms.txt](llms.txt) 检索全部 97 篇组件入口。
 > - **如果你正在修改、扩展或验收 `@lec-space/ui` 自身源码**（维护侧 AI）：请严格遵守下文全部规范与 `.agents/skills/` 仓库级三件套 Skill。
 
-本包是 LEC 平台统一 UI 原子组件库，完整遵循 **Apple HIG（Human Interface Guidelines · macOS 基准）** 的**「基础 Foundations」（18 项）**、**「模式 Patterns」（25 项）**以及官方 **《Adopting Liquid Glass》采用指南（含 HIG Materials & Applying Liquid Glass to Custom Views）**：
+本包是 LEC 平台统一 UI 原子组件库，完整遵循 **Apple HIG（Human Interface Guidelines · macOS 基准）** 的**「基础 Foundations」（18 项）**、**「模式 Patterns」（25 项）**、**《数据图表化（Charting data）》与《图表（Charts）》全章**以及官方 **《Adopting Liquid Glass》采用指南（含 HIG Materials & Applying Liquid Glass to Custom Views）**：
 - **液态玻璃壳层 `@lec-space/ui/glass`**（`src/glass/`）：共享全页唯一原生 WebGL2 光学引擎的焦点交互与导航壳层。
 - **基础无玻璃原语 `@lec-space/ui/primitives`**（`src/primitives/`）：零 WebGL、纯 `*.module.scss` + `@ui-sdk/react` 的内容区与表单原子。
+- **数据可视化图表层 `@lec-space/ui/charts`**（`src/charts/`，演进方向）：零 WebGL2、默认高分语义化 SVG 的 Apple HIG 标准图表原子（与 `Gauge`/`Progress`/`Statistic` 单值原语清晰分工）。
 - **统一矢量图标集 `@lec-space/ui/icons`**（`src/icons/`）：24×24 SF Symbols 光学对齐矢量图标（零外部依赖、全按需 Tree-shaking），统一收敛全库组件共用图标并对外开放复用。
 - **表单方案 `@lec-space/ui/form`**（`src/form/`）：基于 `@tanstack/react-form` 的受控表单与字段桥接。
 
@@ -132,7 +133,14 @@
 6. **帮助、引导、文件、多任务、协作与场景模式**
    - **帮助与引导**：界面自解释优先；帮助按 `Field description → Tooltip → Popover` 分层；引导简短可跳过、优先情境微提示，严禁强制教程墙。
    - **文件、多任务与协作**：自动保存优先，上传展示单文件进度与取消；分屏/窄屏弹性适配，切换视图保留滚动与草稿，尊重 `⌘+Click`；共享权限清晰、`Mention`/`Avatar` 区分本人与他人。
-   - **图表、全屏、媒体与打印**：图表色盲友好 + `tabular-nums` + 文本摘要；全屏平滑进出必可 `Esc` 退出；音视频不自动有声播放；可打印页面通过 `@media print` 隐藏玻璃壳层并切高对比白底。
+7. **数据图表化与图表规范（Charting Data & Charts · `@lec-space/ui/charts` 强约束）**
+   - **克制画图与架构边界**：仅在需要分析趋势、可视化状态变化或跨类对比时用图表（单纯陈列数据改用可搜索排序的 `Table`）；`src/charts/` 属内容区纯净无玻璃层，**严禁创建 WebGL Context（禁抢占玻璃引擎）**，默认采用高分语义化 SVG（超大数据量按需 Canvas2D + 等价无障碍 DOM 映射）。
+   - **标记、坐标轴与零基线**：优先条形（Bar）、折线（Line）、点（Point）及清晰组合；有天然上下界（如 `0–100%`）用固定范围，波动大用动态范围；**条形图 Y 轴下界必须从 `0` 开始**（远离零区的折线/散点如心率可用非零动态下界）；刻度必用熟悉数列（`0, 5, 10` 等，禁 `1, 6, 11`）；支持交互读数时减少网格线与淡化刻度视重。
+   - **视觉层级、尾缘对齐与连续性**：数据标记为主角，结论型标题/副标题/摘要先行；**优先将 Y 轴与网格标签置于尾缘（Trailing Edge）以保持图表前缘与页面内容齐平**，紧凑视口缩短 Y 轴标签并将长单位上提至标题；同数据集的大小图/多视角必须保持图表类型、颜色、标记与注解**连续一致**；所有刻度与读数必开 `tabular-nums`。
+   - **全区交互、键盘导航与多通道变化**：核心结论免交互可见；**交互热区扩展至整个绘图区**支持滑动擦洗吸附最近数据点（避免细小点/柱难以命中）；提供沿逻辑维度（如 X 轴）的可预测键盘导航及超大数据集分桶跳转；数据/坐标变化除克制动画外必须同步 `aria-live="polite"` 播报。
+   - **双通道配色与堆叠分隔**：**绝不单靠颜色区分数据系列**（必叠加点形/线型/图案或直接标注），堆叠条形/环图相邻色块间必加 `1–2px` 视觉分隔；适配浅/深色、Display P3 与 `prefers-contrast: more`（图形 `>= 3:1`、文本 `>= 4.5:1`）。
+   - **图表深度无障碍（对标 VoiceOver + Audio Graphs）**：提供包含图表类型、坐标含义、上下界与摘要的图表级概述（可选等价数据表/声化）；按图表目的决定标记粒度（单点详查 vs 区段汇总 vs 迷你图单标签）；标记无障碍标签严守 5 准则（**上下文前置、禁主观形容词、禁模糊缩写如 `6/6` / `60m`、描含义不描颜色、全应用先 X 后 Y 轴序一致**）；**纯视觉坐标轴与刻度标签必加 `aria-hidden="true"`**。
+   - **全屏、媒体与打印**：全屏平滑进出必可 `Esc` 退出；音视频不自动有声播放；可打印页面（含图表）通过 `@media print` 隐藏玻璃壳层并切高对比白底清晰描边且加 `break-inside: avoid`。
 
 ---
 

@@ -1,20 +1,27 @@
 ---
 name: apple-hig-design
-description: Comprehensive Apple HIG (macOS · Foundations, Patterns & Adopting Liquid Glass) design, dark mode, interaction states, geometry, RTL, writing, privacy, Liquid Glass variants/grouping/morphing optics, fluid motion, accessibility, and desktop interaction patterns standard for @lec-space/ui. Use whenever creating, modifying, refactoring, animating, or reviewing any glass, primitive, or form component or docs demo in this library.
+description: Comprehensive Apple HIG (macOS · Foundations, Patterns, Charting Data & Charts, and Adopting Liquid Glass) design, dark mode, interaction states, geometry, RTL, writing, privacy, data visualization & chart accessibility, Liquid Glass variants/grouping/morphing optics, fluid motion, accessibility, and desktop interaction patterns standard for @lec-space/ui. Use whenever creating, modifying, refactoring, animating, or reviewing any glass, primitive, chart, or form component or docs demo in this library.
 ---
 
-# Apple HIG 全组件与液态玻璃工程规范
+# Apple HIG 全组件、数据图表化与液态玻璃工程规范
 
-适用于 `@lec-space/ui` 所有**新增、修改与评审**任务（覆盖 `src/glass/`、`src/primitives/`、`src/form/` 与 `docs/`），完整对标 Apple 官方三大权威基石：**HIG「基础 Foundations」（18 项）**、**HIG「模式 Patterns」（25 项）**与 **《Adopting Liquid Glass》采用指南（含 HIG Materials & Custom Views）**。完整参数表、液态玻璃细则、模式矩阵、物理公式与踩坑红黑榜见 [REFERENCE.md](REFERENCE.md)。
+适用于 `@lec-space/ui` 所有**新增、修改与评审**任务（覆盖 `src/glass/`、`src/primitives/`、`src/charts/`、`src/form/` 与 `docs/`），完整对标 Apple 官方四大权威基石：**HIG「基础 Foundations」（18 项）**、**HIG「模式 Patterns」（25 项）**、**HIG「数据图表化 & 图表（Charting Data & Charts）」**与 **《Adopting Liquid Glass》采用指南（含 HIG Materials & Custom Views）**。完整参数表、液态玻璃细则、图表全章规范、模式矩阵、物理公式与踩坑红黑榜见 [REFERENCE.md](REFERENCE.md)。
 
 ## 1. 先做层级与材质决策
 
 | 场景 | 目录 | 强制约束 |
 | --- | --- | --- |
 | 导航壳层、工具栏、Dock、侧栏、焦点按钮、下拉/弹窗浮层、微距瞬态控件 | `src/glass/` | 共享唯一 WebGL2 引擎（合批渲染与形变，零 `three`）；**严禁两层玻璃堆叠**；同屏 `tinted` 按钮 `<= 3`；**严禁用于内容层底板或列表卡片流**（仅滑块/开关/复选框可在交互瞬间化为瞬态玻璃） |
-| 表单输入、选择、日历、文件、单选、分段、步进、卡片、标签、提示条、空态、指标、分页、模态弹窗/抽屉 | `src/primitives/` | 零 WebGL、零滥用 `backdrop-filter`；纯 `@ui-sdk/react` + `*.module.scss`；列表/表单保持宽松行高与圆角分组，**Section Header 用 Title Case（不再全大写）** |
+| 表单输入、选择、日历、文件、单选、分段、步进、卡片、标签、提示条、空态、指标、量表、分页、模态弹窗/抽屉 | `src/primitives/` | 零 WebGL、零滥用 `backdrop-filter`；纯 `@ui-sdk/react` + `*.module.scss`；列表/表单保持宽松行高与圆角分组，**Section Header 用 Title Case（不再全大写）** |
+| 数据可视化图表（条形、折线、面积、散点、组合、占比、迷你趋势与共享坐标/标尺/图例） | `src/charts/` | **零 WebGL2（禁抢占玻璃引擎 Context）**、纯净无玻璃底板、默认高分语义化 SVG；严格执行 Apple HIG《数据图表化》与《图表》全章规范（详见下节与 [REFERENCE.md](REFERENCE.md)） |
 | 声明式表单与受控字段桥接 | `src/form/` | 基于 `@tanstack/react-form` 隔离封装，复用基础原语与玻璃原语 |
 | 业务面板、排班日历、成员选择器、导入向导 | 禁止进入本包 | 上层业务包组合复用 |
+
+### 数据图表化专项速查红线（HIG Charting Data & Charts）
+- **先问要不要画图**：仅在需要揭示趋势、实时状态变化或跨类对比时用图表；单纯陈列数据改用可滚动、搜索、排序的列表或 `Table`。保持图表简洁，用宏观摘要 + 按需下钻/详情渐进披露，同数据集多图保持类型、颜色、标记与注解的**连续性**。
+- **标记与坐标轴纪律**：优先条形（Bar）、折线（Line）、点（Point）及合理组合；条形图 Y 轴下界必须从 `0` 起步，远离零区的折线/散点（如心率）可用非零动态范围；有天然边界（如 `0–100%`）用固定范围；刻度必用熟悉数列（`0, 5, 10` 等，禁 `1, 6, 11`）；网格线随交互能力克制减噪。
+- **布局对齐与全区交互**：数据永远是视觉主角；紧凑环境缩短 Y 轴标签（单位可提至标题）最大化绘图区；**推荐将 Y 轴与网格标签置于尾缘（Trailing Edge）以保持图表前缘与页面内容齐平**；核心信息免交互可见，交互热区**扩展至整个绘图区**支持滑动擦洗，并提供沿逻辑维度（如 X 轴）的可预测键盘导航与超大数据集分桶跳转。
+- **双通道配色与深度无障碍**：**绝不单靠颜色区分数据**（必配形状、线型、图案或直接标注），堆叠/相邻色块间必加 `1–2px` 视觉分隔；数值全开 `tabular-nums`；为图表提供结构化摘要（含图表类型、坐标含义与上下界）与按目的定制粒度的标记无障碍标签（**上下文前置 + 禁主观形容词 + 禁模糊缩写 + 描含义不描颜色 + 轴序一致**）；**纯视觉坐标轴与刻度标签必加 `aria-hidden="true"`**，动态变化须同步 `aria-live` 播报。
 
 ### 液态玻璃专项速查红线（Adopting Liquid Glass）
 - **双变体边界（Regular vs Clear）**：常规控件、文字较多的浮层/侧栏/工具栏默认用 **`Regular`**（自动模糊并调节背景明度）；**`Clear`** 仅用于高饱和图片/视频/画布之上的媒体控制层，若底层媒体偏亮须加约 **`35%` 暗色压暗层（dimming layer）**保障可读性。

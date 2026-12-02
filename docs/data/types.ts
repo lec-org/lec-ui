@@ -42,7 +42,7 @@ export type DocBlock =
   | { type: "index" };
 
 /** 侧边栏分组标识 */
-export type DocGroup = "start" | "form" | "glass" | "primitives";
+export type DocGroup = "start" | "form" | "charts" | "glass" | "primitives";
 
 /**
  * Apple HIG 官方组件七大分类
@@ -153,6 +153,7 @@ export const DOC_GROUPS: ReadonlyArray<{
 }> = [
   { id: "start", title: "开始使用", subtitle: "架构、HIG 规范与接入" },
   { id: "form", title: "表单方案", subtitle: "B 端强类型表单（@lec-space/ui/form）" },
+  { id: "charts", title: "数据图表", subtitle: "Apple HIG 零 WebGL2 图表层（@lec-space/ui/charts）" },
   { id: "glass", title: "液态玻璃", subtitle: "21 组 WebGL2 光学原子与壳层" },
   {
     id: "primitives",

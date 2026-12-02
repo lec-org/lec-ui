@@ -1,0 +1,353 @@
+@use "../../styles/mixins" as mixins;
+
+@layer lg.components {
+  .root {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    color: var(--lg-fg);
+    font-family: var(--lg-font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .headingGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    flex: 1 1 200px;
+  }
+
+  .titleRow {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .title {
+    margin: 0;
+    font-size: var(--lg-text-body);
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    color: var(--lg-fg);
+  }
+
+  .unit {
+    font-size: var(--lg-text-caption);
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--lg-fg-faint);
+    letter-spacing: var(--lg-tracking-caption);
+  }
+
+  .summary {
+    margin: 0;
+    font-size: var(--lg-text-ui);
+    font-weight: 400;
+    line-height: 1.45;
+    color: var(--lg-fg-muted);
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-width: 100%;
+    flex-shrink: 0;
+  }
+
+  /* 绘图区舞台：纯净无玻璃表面，确保数据为绝对视觉主角 */
+  .stage {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    font-variant-numeric: tabular-nums;
+
+    :global(.ts-chart) {
+      display: block;
+      width: 100%;
+      overflow: visible;
+      border-radius: var(--lg-radius-sm);
+      font-variant-numeric: tabular-nums;
+      outline: none;
+    }
+
+    :global(.ts-chart:focus-visible) {
+      @include mixins.focus-ring;
+    }
+
+    /* 坐标轴与网格标签克制低噪排印 */
+    :global(.ts-chart__axes text) {
+      font-size: var(--lg-text-micro);
+      letter-spacing: var(--lg-tracking-micro);
+      font-variant-numeric: tabular-nums;
+      user-select: none;
+    }
+
+    /* @tanstack/charts 原生 Tooltip 壳体去默认白底黑框，全权交由 .tooltip 承载 */
+    :global([data-ts-tooltip]) {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      pointer-events: none;
+      z-index: 20;
+    }
+  }
+
+  /* 环形图居中容器：将中心总计摘要精确叠加于圆环中央 */
+  .donutWrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .donutCenter {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    text-align: center;
+    padding-inline: 16px;
+  }
+
+  .donutTotal {
+    font-size: var(--lg-text-title);
+    font-weight: 600;
+    line-height: 1.18;
+    letter-spacing: var(--lg-tracking-title);
+    color: var(--lg-fg);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .donutCaption {
+    margin-top: 2px;
+    font-size: var(--lg-text-caption);
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--lg-fg-muted);
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* 双通道图例（颜色 + 几何形状/线型） */
+  .legend {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .legendItem {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 8px;
+    margin-inline-start: -8px;
+    border: none;
+    border-radius: var(--lg-radius-xs);
+    background: transparent;
+    color: var(--lg-fg-muted);
+    font-family: inherit;
+    font-size: var(--lg-text-caption);
+    font-weight: 500;
+    line-height: 1.4;
+    cursor: default;
+    transition:
+      background-color 140ms var(--lg-ease-out),
+      color 140ms var(--lg-ease-out),
+      opacity 140ms var(--lg-ease-out);
+  }
+
+  .legendInteractive {
+    cursor: pointer;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: var(--lg-well);
+        color: var(--lg-fg);
+      }
+    }
+
+    &:focus-visible {
+      @include mixins.focus-ring;
+    }
+  }
+
+  .legendHidden {
+    opacity: 0.42;
+    text-decoration: line-through;
+  }
+
+  .legendSwatch {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 14px;
+    height: 12px;
+  }
+
+  /* Apple HIG 悬浮读数浮层（L3 高对比表面 + 顶边亮发丝线 + 等宽数字） */
+  .tooltip {
+    box-sizing: border-box;
+    min-width: 148px;
+    max-width: 260px;
+    padding: 9px 11px;
+    border-radius: var(--lg-radius-md);
+    border: 1px solid var(--lg-border-strong);
+    background: var(--lg-surface-elevated);
+    color: var(--lg-fg);
+    box-shadow:
+      inset 0 1px 0 var(--lg-surface-highlight),
+      0 8px 24px rgb(0 0 0 / 0.12),
+      0 2px 6px rgb(0 0 0 / 0.06);
+    font-family: var(--lg-font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tooltipHeader {
+    margin-bottom: 6px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid var(--lg-border);
+    font-size: var(--lg-text-caption);
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--lg-fg);
+  }
+
+  .tooltipList {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .tooltipRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    font-size: var(--lg-text-caption);
+    line-height: 1.4;
+  }
+
+  .tooltipLabel {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    color: var(--lg-fg-muted);
+  }
+
+  .tooltipLabelText {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tooltipValue {
+    font-weight: 600;
+    color: var(--lg-fg);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* 等价无障碍数据表展开区 */
+  .tableWrap {
+    margin-top: 4px;
+    border-radius: var(--lg-radius-md);
+    overflow: hidden;
+  }
+
+  /* 迷你 Sparkline 行内容器：纯只读缩略图，不响应点击且禁止触发浏览器原生焦点框 */
+  .sparkline {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    min-width: 0;
+    box-sizing: border-box;
+    pointer-events: none;
+    user-select: none;
+
+    :global(.ts-chart) {
+      display: block;
+      overflow: visible;
+      outline: none;
+      pointer-events: none;
+    }
+
+    :global(.ts-chart:focus),
+    :global(.ts-chart:focus-visible) {
+      outline: none;
+      box-shadow: none;
+    }
+  }
+
+  /* 屏幕阅读器专用隐藏区域（aria-live 播报） */
+  .srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .legendItem {
+      transition: opacity 140ms linear;
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    .tooltip {
+      border-width: 1.5px;
+      border-color: var(--lg-border-strong);
+    }
+
+    .stage :global(.ts-chart__axes text) {
+      font-weight: 500;
+    }
+  }
+
+  @media print {
+    .root {
+      break-inside: avoid;
+      color: CanvasText;
+    }
+
+    .actions {
+      display: none;
+    }
+  }
+}

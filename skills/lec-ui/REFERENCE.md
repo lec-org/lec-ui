@@ -140,6 +140,19 @@
 - **Badge** (`@lec-space/ui/plain-badge`)：未读计数角标与状态红点（支持 `top-end` 等逻辑方位）
 - **Gauge** (`@lec-space/ui/gauge`)：量表与活动圆环
 
+### 3. 数据可视化图表层（6 组 P0 · 汇总入口 `@lec-space/ui/charts`）
+
+基于 `@tanstack/charts`，零 WebGL2，内置尾缘 Y 轴、条形图零基线、堆叠 1.5px 分隔缝、双通道色盲友好点形/线型、全绘图区擦洗、5 准则 `aria-live` 播报与一键等价数据表：
+
+| 组件 | 精确子路径 | 典型用途 |
+| --- | --- | --- |
+| `BarChart` | `@lec-space/ui/charts/bar` | 垂直/水平条形图、分组/堆叠柱图、参考阈值线（强制零基线） |
+| `LineChart` | `@lec-space/ui/charts/line` | 单/多序列趋势线（虚线+多点形双通道）、支持非零动态范围 |
+| `AreaChart` | `@lec-space/ui/charts/area` | 渐变面积趋势、堆叠面积、上下界波动/置信范围带（`rangeBand`） |
+| `DonutChart` | `@lec-space/ui/charts/donut` | 环形图 / 饼图（扇区视觉分隔缝 + 中心总计随焦点联动） |
+| `Sparkline` | `@lec-space/ui/charts/sparkline` | 指标卡/表格行内零坐标迷你趋势图（`area` / `line` / `bar`） |
+| `ComposedChart` | `@lec-space/ui/charts/composed` | 同坐标系组合 `bar` / `line` / `area` / `scatter` 与参考阈值线 |
+
 ---
 
 ## 三、核心组合实战模板

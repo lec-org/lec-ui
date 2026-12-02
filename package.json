@@ -107,6 +107,13 @@
     "./layout": "./src/primitives/layout/index.ts",
     "./app-shell": "./src/primitives/app-shell/index.ts",
     "./form": "./src/form/index.ts",
+    "./charts": "./src/charts/index.ts",
+    "./charts/bar": "./src/charts/bar/index.ts",
+    "./charts/line": "./src/charts/line/index.ts",
+    "./charts/area": "./src/charts/area/index.ts",
+    "./charts/donut": "./src/charts/donut/index.ts",
+    "./charts/sparkline": "./src/charts/sparkline/index.ts",
+    "./charts/composed": "./src/charts/composed/index.ts",
     "./llms.txt": "./llms.txt"
   },
   "publishConfig": {
@@ -491,6 +498,34 @@
         "types": "./dist/types/form/index.d.ts",
         "import": "./dist/form/index.js"
       },
+      "./charts": {
+        "types": "./dist/types/charts/index.d.ts",
+        "import": "./dist/charts/index.js"
+      },
+      "./charts/bar": {
+        "types": "./dist/types/charts/bar/index.d.ts",
+        "import": "./dist/charts/bar/index.js"
+      },
+      "./charts/line": {
+        "types": "./dist/types/charts/line/index.d.ts",
+        "import": "./dist/charts/line/index.js"
+      },
+      "./charts/area": {
+        "types": "./dist/types/charts/area/index.d.ts",
+        "import": "./dist/charts/area/index.js"
+      },
+      "./charts/donut": {
+        "types": "./dist/types/charts/donut/index.d.ts",
+        "import": "./dist/charts/donut/index.js"
+      },
+      "./charts/sparkline": {
+        "types": "./dist/types/charts/sparkline/index.d.ts",
+        "import": "./dist/charts/sparkline/index.js"
+      },
+      "./charts/composed": {
+        "types": "./dist/types/charts/composed/index.d.ts",
+        "import": "./dist/charts/composed/index.js"
+      },
       "./llms.txt": "./llms.txt"
     }
   },
@@ -525,6 +560,7 @@
     "check:size": "node scripts/check-size.mjs"
   },
   "dependencies": {
+    "@tanstack/charts": "^1.4.0",
     "@tanstack/react-form": "^1.33.6",
     "@ui-sdk/core": "0.1.0-beta.20",
     "@ui-sdk/react": "0.1.0-beta.20"

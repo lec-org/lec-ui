@@ -129,6 +129,15 @@ const PRIMITIVE_ENTRIES = [
   "app-shell",
 ] as const;
 
+const CHART_ENTRIES = [
+  "bar",
+  "line",
+  "area",
+  "donut",
+  "sparkline",
+  "composed",
+] as const;
+
 export default defineConfig({
   plugins: [react(), preserveComponentCssImport()],
   css: {
@@ -147,6 +156,7 @@ export default defineConfig({
         "primitives/index": resolve(rootDir, "src/primitives/index.ts"),
         "icons/index": resolve(rootDir, "src/icons/index.ts"),
         "form/index": resolve(rootDir, "src/form/index.ts"),
+        "charts/index": resolve(rootDir, "src/charts/index.ts"),
         "engine/index": resolve(rootDir, "src/engine/index.ts"),
         styles: resolve(rootDir, "src/styles/index.scss"),
         ...Object.fromEntries(
@@ -159,6 +169,12 @@ export default defineConfig({
           PRIMITIVE_ENTRIES.map((name) => [
             `primitives/${name}/index`,
             resolve(rootDir, `src/primitives/${name}/index.ts`),
+          ]),
+        ),
+        ...Object.fromEntries(
+          CHART_ENTRIES.map((name) => [
+            `charts/${name}/index`,
+            resolve(rootDir, `src/charts/${name}/index.ts`),
           ]),
         ),
       },
@@ -174,6 +190,7 @@ export default defineConfig({
         /^@ui-sdk\/react(\/.*)?$/,
         /^@tanstack\/react-form(\/.*)?$/,
         /^@tanstack\/form-core(\/.*)?$/,
+        /^@tanstack\/charts(\/.*)?$/,
       ],
     },
   },

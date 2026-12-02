@@ -50,3 +50,15 @@
 - [ ] `@media (prefers-reduced-transparency: reduce)`：半透明遮罩/玻璃提不透明度并关闭 `backdrop-filter`（同时兼容 `data-theme="dark"` 与 `prefers-color-scheme: dark`）。
 - [ ] `@media (prefers-contrast: more)`：强化边框、状态芯片与选中边界对比度，焦点环随 `--lg-ring-width` 自动加粗至 `2.5px`。
 - [ ] **RTL 逻辑属性**：优先使用 `padding-inline` / `margin-inline` / `inset-inline` / `text-align: start` / `border-start-start-radius` 等逻辑属性，避免写死 `left`/`right`。
+
+---
+
+## 六、数据图表专项核验（`@lec-space/ui/charts` 适用）
+
+- [ ] **架构与材质纯洁**：零 WebGL2 Context 创建、零 Three.js、图表底板为纯净无玻璃表面（不套 `GlassCard`）；悬浮读数浮层高对比且数值全开 `tabular-nums`。
+- [ ] **坐标轴、零基线与熟悉刻度**：条形图 Y 轴下界严格从 `0` 开始；固定/动态范围符合指标语义；刻度步长为 `1 / 2 / 5 × 10^n` 熟悉数列（无 `1, 6, 11` 等反直觉间隔）；带交互读数的图表网格线克制低噪。
+- [ ] **前缘对齐与紧凑空间**：图表前缘与页面其他内容齐平（推荐 Y 轴置尾缘 Trailing Edge）；紧凑视口下缩短 Y 轴标签并将长单位上提至标题，无标签重叠或裁切；同数据集大小图/多视角保持类型、颜色、标记与注解连续一致。
+- [ ] **全绘图区热区与键盘导览**：核心结论免交互即可读懂；点击/拖拽/悬停热区扩展至整个绘图区支持连续擦洗吸附；键盘沿 X 轴等逻辑维度单调可预测导览，超大数据支持分桶跳转；数据/范围变更同步 `aria-live="polite"` 播报。
+- [ ] **双通道色盲友好与堆叠分隔**：多系列绝不单靠颜色区分（必配点形/线型/图案或直接标注）；堆叠条形/环图相邻色块间留 `1–2px` 背景色分隔缝；深/浅色与 `prefers-contrast: more` 下图形 `>= 3:1`、文本 `>= 4.5:1`。
+- [ ] **深度无障碍 5 准则与隐藏刻度**：提供图表级概述（标题 + 类型 + 坐标含义 + 上下界 + 摘要，可选数据表）；按目的决定标记粒度；无障碍标签满足「上下文前置 + 禁主观形容词 + 禁模糊缩写 + 描含义不描颜色 + 先 X 后 Y 一致轴序」；**纯视觉坐标轴与刻度标签全部加 `aria-hidden="true"`**。
+- [ ] **打印与降级**：`@media print` 自动高对比浅底清晰描边且加 `break-inside: avoid`；`@media (prefers-reduced-motion: reduce)` 关闭生长/位移补间改渐隐或瞬显。
