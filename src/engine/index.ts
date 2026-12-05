@@ -21,6 +21,7 @@ export {
   clamp,
   cohesionSoftness,
   getGlassEngine,
+  suspendGlassEngine,
   lerp,
   mixRgb,
   rgbCss,

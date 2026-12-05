@@ -1411,10 +1411,42 @@ void main() {
 }
 `
 
-function createEngine(): GlassEngine | null {
-  const glCanvas = document.createElement('canvas')
-  const gl = glCanvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false })
-  if (!gl) return null
+type ActiveGlassEngine = Omit<GlassEngine, 'resolveColor'> & { dispose: () => void }
+
+/** 在独立 2D 画布上解析颜色，暂停 WebGL 时挂载的控件也可以取色。 */
+function createColorResolver(): GlassEngine['resolveColor'] {
+  // Colour resolving: paint any CSS colour into a 1×1 canvas and read it back.
+  const probeCanvas = document.createElement('canvas')
+  probeCanvas.width = probeCanvas.height = 1
+  const probe = probeCanvas.getContext('2d', { willReadFrequently: true })
+  // A colour that means the same on every page and in every theme is resolved once: a scroll
+  // or a hover asks for the same few again and again, and asking touches the DOM.
+  const ABSOLUTE = /^(?:#[0-9a-f]{3,8}|(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\([^()]*\)|black|white|transparent)$/i
+  const resolved = new Map<string, Rgba>()
+  return (css: string): Rgba => {
+    if (!probe) return [1, 1, 1, 1]
+    const fixed = ABSOLUTE.test(css) && !/currentcolor/i.test(css)
+    const known = fixed ? resolved.get(css) : undefined
+    if (known) return [known[0], known[1], known[2], known[3]]
+    const span = document.createElement('span')
+    span.style.color = css
+    // Measured on <body>, never inside a host whose children are observed.
+    document.body.appendChild(span)
+    const computed = getComputedStyle(span).color
+    span.remove()
+    probe.clearRect(0, 0, 1, 1)
+    probe.fillStyle = computed
+    probe.fillRect(0, 0, 1, 1)
+    const [r, g, b, a] = probe.getImageData(0, 0, 1, 1).data
+    if (fixed) {
+      if (resolved.size > 400) resolved.clear()
+      resolved.set(css, [r / 255, g / 255, b / 255, a / 255])
+    }
+    return [r / 255, g / 255, b / 255, a / 255]
+  }
+}
+
+function createEngine(glCanvas: HTMLCanvasElement, gl: WebGL2RenderingContext): ActiveGlassEngine | null {
   const compile = (type: number, src: string) => {
     const s = gl.createShader(type)
     if (!s) return null
@@ -1655,36 +1687,6 @@ function createEngine(): GlassEngine | null {
   const views = new Set<GlassView>()
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
   let dead = false
-
-  // Colour resolving: paint any CSS colour into a 1×1 canvas and read it back.
-  const probeCanvas = document.createElement('canvas')
-  probeCanvas.width = probeCanvas.height = 1
-  const probe = probeCanvas.getContext('2d', { willReadFrequently: true })
-  // A colour that means the same on every page and in every theme is resolved once: a scroll
-  // or a hover asks for the same few again and again, and asking touches the DOM.
-  const ABSOLUTE = /^(?:#[0-9a-f]{3,8}|(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\([^()]*\)|black|white|transparent)$/i
-  const resolved = new Map<string, Rgba>()
-  const resolveColor = (css: string): Rgba => {
-    if (!probe) return [1, 1, 1, 1]
-    const fixed = ABSOLUTE.test(css) && !/currentcolor/i.test(css)
-    const known = fixed ? resolved.get(css) : undefined
-    if (known) return [known[0], known[1], known[2], known[3]]
-    const span = document.createElement('span')
-    span.style.color = css
-    // Measured on <body>, never inside a host whose children are observed.
-    document.body.appendChild(span)
-    const computed = getComputedStyle(span).color
-    span.remove()
-    probe.clearRect(0, 0, 1, 1)
-    probe.fillStyle = computed
-    probe.fillRect(0, 0, 1, 1)
-    const [r, g, b, a] = probe.getImageData(0, 0, 1, 1).data
-    if (fixed) {
-      if (resolved.size > 400) resolved.clear()
-      resolved.set(css, [r / 255, g / 255, b / 255, a / 255])
-    }
-    return [r / 255, g / 255, b / 255, a / 255]
-  }
 
   // Cursor light: shared, fades in on the first mouse move, out when the pointer leaves.
   const pointer = { x: 0, y: 0, active: false, moved: false, mix: 0 }
@@ -2531,6 +2533,8 @@ function createEngine(): GlassEngine | null {
     wake()
   }
 
+  const listeners = new AbortController()
+  const { signal } = listeners
   window.addEventListener(
     'pointermove',
     (e) => {
@@ -2541,13 +2545,13 @@ function createEngine(): GlassEngine | null {
       pointer.moved = true
       wake()
     },
-    { passive: true },
+    { signal, passive: true },
   )
   document.documentElement.addEventListener('pointerleave', () => {
     pointer.active = false
     pointer.moved = true
     wake()
-  })
+  }, { signal })
   // Pull (PULL): a press holds the innermost glass under it that asks to be pulled, and it is
   // followed over the whole window until it lets go.
   window.addEventListener(
@@ -2578,7 +2582,7 @@ function createEngine(): GlassEngine | null {
       held.held = true
       wake()
     },
-    { passive: true, capture: true },
+    { signal, passive: true, capture: true },
   )
   window.addEventListener(
     'pointermove',
@@ -2590,7 +2594,7 @@ function createEngine(): GlassEngine | null {
         wake()
       }
     },
-    { passive: true, capture: true },
+    { signal, passive: true, capture: true },
   )
   const unhold = (e: PointerEvent) => {
     for (const [v, p] of pulls) {
@@ -2599,8 +2603,8 @@ function createEngine(): GlassEngine | null {
       wake()
     }
   }
-  window.addEventListener('pointerup', unhold, { passive: true, capture: true })
-  window.addEventListener('pointercancel', unhold, { passive: true, capture: true })
+  window.addEventListener('pointerup', unhold, { signal, passive: true, capture: true })
+  window.addEventListener('pointercancel', unhold, { signal, passive: true, capture: true })
   // Pointer light (LIGHT): where the lighting pointer is, what it is over and whether it is held.
   // Which glass that lights is decided when each glass is drawn, so every change asks for a frame.
   const lightMoved = () => {
@@ -2617,7 +2621,7 @@ function createEngine(): GlassEngine | null {
       beam.over = e.target
       lightMoved()
     },
-    { passive: true, capture: true },
+    { signal, passive: true, capture: true },
   )
   window.addEventListener(
     'pointerdown',
@@ -2629,7 +2633,7 @@ function createEngine(): GlassEngine | null {
       beam.id = e.pointerId
       lightMoved()
     },
-    { passive: true, capture: true },
+    { signal, passive: true, capture: true },
   )
   const lift = (e: PointerEvent) => {
     if (e.pointerId !== beam.id) return
@@ -2637,8 +2641,8 @@ function createEngine(): GlassEngine | null {
     for (const s of lights.values()) s.press = false
     lightMoved()
   }
-  window.addEventListener('pointerup', lift, { passive: true, capture: true })
-  window.addEventListener('pointercancel', lift, { passive: true, capture: true })
+  window.addEventListener('pointerup', lift, { signal, passive: true, capture: true })
+  window.addEventListener('pointercancel', lift, { signal, passive: true, capture: true })
   // A button's flash (GLOW): a press lights the innermost button under it where it lands, and
   // holds it until that pointer lets go; Space or Enter lights the focused button's centre.
   window.addEventListener(
@@ -2662,7 +2666,7 @@ function createEngine(): GlassEngine | null {
       const f = hit && flash(hit, e.clientX, e.clientY, hit.button === true ? undefined : (chosen ?? undefined))
       if (f) f.by = e.pointerId
     },
-    { passive: true, capture: true },
+    { signal, passive: true, capture: true },
   )
   const unflash = (e: PointerEvent) => {
     for (const f of flashes.values()) {
@@ -2671,8 +2675,8 @@ function createEngine(): GlassEngine | null {
       wake()
     }
   }
-  window.addEventListener('pointerup', unflash, { passive: true, capture: true })
-  window.addEventListener('pointercancel', unflash, { passive: true, capture: true })
+  window.addEventListener('pointerup', unflash, { signal, passive: true, capture: true })
+  window.addEventListener('pointercancel', unflash, { signal, passive: true, capture: true })
   const flashKey = (e: KeyboardEvent) => {
     if (e.key !== ' ' && e.key !== 'Enter') return
     const down = e.type === 'keydown'
@@ -2707,15 +2711,15 @@ function createEngine(): GlassEngine | null {
     }
     wake()
   }
-  window.addEventListener('keydown', flashKey, true)
-  window.addEventListener('keyup', flashKey, true)
+  window.addEventListener('keydown', flashKey, { signal, capture: true })
+  window.addEventListener('keyup', flashKey, { signal, capture: true })
   window.addEventListener(
     'focusout',
     () => {
       for (const f of flashes.values()) f.key = false
       wake()
     },
-    true,
+    { signal, capture: true },
   )
   // Space or Enter on the focused control lights the middle of its glass while the key is down.
   const key = (e: KeyboardEvent) => {
@@ -2733,22 +2737,22 @@ function createEngine(): GlassEngine | null {
     }
     wake()
   }
-  window.addEventListener('keydown', key, true)
-  window.addEventListener('keyup', key, true)
+  window.addEventListener('keydown', key, { signal, capture: true })
+  window.addEventListener('keyup', key, { signal, capture: true })
   window.addEventListener(
     'focusout',
     () => {
       for (const s of lights.values()) s.key = false
       wake()
     },
-    true,
+    { signal, capture: true },
   )
   // Theme switches (class="dark", data-theme, color-scheme) re-read every colour.
   // 忽略模态弹窗 scroll-lock 对 <html> style（overflow / padding-right）的临时修改，避免开闭弹窗时误触发全页 WebGL 重绘。
   let lastHtmlClass = document.documentElement.className
   let lastHtmlTheme = document.documentElement.getAttribute('data-theme')
   let lastColorScheme = getComputedStyle(document.documentElement).colorScheme
-  new MutationObserver(() => {
+  const rootObserver = new MutationObserver(() => {
     const nextClass = document.documentElement.className
     const nextTheme = document.documentElement.getAttribute('data-theme')
     const nextColorScheme = getComputedStyle(document.documentElement).colorScheme
@@ -2762,32 +2766,40 @@ function createEngine(): GlassEngine | null {
       lastColorScheme = nextColorScheme
       invalidateAll()
     }
-  }).observe(document.documentElement, {
+  })
+  rootObserver.observe(document.documentElement, {
     attributes: true,
     attributeFilter: ['class', 'data-theme', 'style'],
   })
-  new MutationObserver(invalidateAll).observe(document.body, { attributes: true, attributeFilter: ['data-theme'], subtree: true })
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', invalidateAll)
+  const bodyObserver = new MutationObserver(invalidateAll)
+  bodyObserver.observe(document.body, { attributes: true, attributeFilter: ['data-theme'], subtree: true })
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', invalidateAll, { signal })
   // A radial bend scales with the viewport.
-  window.addEventListener('resize', invalidateAll, { passive: true })
-  glCanvas.addEventListener('webglcontextlost', () => {
+  window.addEventListener('resize', invalidateAll, { signal, passive: true })
+  const dispose = () => {
     dead = true
-    for (const v of views) {
-      v.lost()
-      v.ctx.clearRect(0, 0, v.canvas.width, v.canvas.height)
+    listeners.abort()
+    rootObserver.disconnect()
+    bodyObserver.disconnect()
+    cancelAnimationFrame(raf)
+    for (const view of [...views]) {
+      view.lost()
+      view.ctx.clearRect(0, 0, view.canvas.width, view.canvas.height)
+      active.remove(view)
     }
-    // No frame comes after this: the hosts get back what the engine wrote on them.
-    for (const [v, p] of pulls) {
-      const host = hostOf(v)
-      v.held = false
-      if (host && p.moved) host.style.translate = ''
-      if (host && p.scaled) host.style.scale = ''
+  }
+  glCanvas.addEventListener('webglcontextlost', () => {
+    for (const view of views) {
+      view.lost()
+      view.ctx.clearRect(0, 0, view.canvas.width, view.canvas.height)
     }
-    pulls.clear()
+    dispose()
+    context = null
     engine = undefined
-  })
+  }, { signal })
 
-  return {
+  const active: ActiveGlassEngine = {
+    dispose,
     add: (v) => {
       views.add(v)
       meltsChanged = true
@@ -2826,15 +2838,74 @@ function createEngine(): GlassEngine | null {
       gl.deleteTexture(p.front.tex)
     },
     wake,
-    resolveColor,
   }
+  return active
 }
 
-let engine: GlassEngine | null | undefined
+let engine: ActiveGlassEngine | null | undefined
+let context: WebGL2RenderingContext | null = null
+let suspended = false
+let resolveColor: GlassEngine['resolveColor'] | undefined
+const mountedViews = new Set<GlassView>()
 
-/** The shared engine (created on first use, client only). `null` = no WebGL2: use the CSS look. */
+// 组件持有稳定句柄，暂停期间的挂载、卸载仍更新存活视图集合。
+const sharedEngine: GlassEngine = {
+  add(view) {
+    mountedViews.add(view)
+    engine?.add(view)
+  },
+  remove(view) {
+    mountedViews.delete(view)
+    engine?.remove(view)
+  },
+  wake() { engine?.wake() },
+  resolveColor(css) {
+    resolveColor ??= createColorResolver()
+    return resolveColor(css)
+  },
+}
+
+// 即使着色器或辅助画布初始化失败，已申请的上下文也必须确认释放。
+function releaseContext(): boolean {
+  if (!context || context.isContextLost()) return true
+  try {
+    context.getExtension('WEBGL_lose_context')?.loseContext()
+  } catch {
+    return false
+  }
+  return context.isContextLost()
+}
+
+/** 首次使用时创建共享引擎，无法使用 WebGL2 时交由 CSS 绘制。 */
 export function getGlassEngine(): GlassEngine | null {
   if (typeof window === 'undefined') return null
-  if (engine === undefined) engine = createEngine()
-  return engine
+  if (suspended) return sharedEngine
+  if (engine === undefined) {
+    const canvas = document.createElement('canvas')
+    context = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false })
+    engine = context && createEngine(canvas, context)
+    if (!engine && releaseContext()) context = null
+    for (const view of mountedViews) {
+      view.dirty = true
+      view.repaint = true
+      engine?.add(view)
+    }
+  }
+  return engine ? sharedEngine : null
+}
+
+/** 释放共享 WebGL2 上下文，返回一次性恢复函数。已暂停或释放失败时返回 null。 */
+export function suspendGlassEngine(): (() => void) | null {
+  if (suspended || !releaseContext()) return null
+  engine?.dispose()
+  context = null
+  suspended = true
+  engine = undefined
+  let resumed = false
+  return () => {
+    if (resumed) return
+    resumed = true
+    suspended = false
+    if (mountedViews.size) getGlassEngine()
+  }
 }

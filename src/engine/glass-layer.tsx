@@ -170,11 +170,7 @@ export type GlassLayerProps = {
    * its place. Glass that does not swell (`swell={false}`) is never pulled.
    */
   pull?: boolean
-  /**
-   * Shade the glass as if it were this tall, in px (default: its own height). Glass that grows
-   * (GlassSearch's field opening into its results) keeps the rim, the bend and the shadow of the
-   * height it has at rest.
-   */
+  /** 光学基准尺寸（px），默认取宿主短边。展开时可显式固定为收起高度。 */
   restHeight?: number
   /** Fine-tuning: tint colour, a rim line, frost mix, bend, light and shadow (see GlassOptics). */
   optics?: GlassOptics
@@ -546,8 +542,7 @@ export function GlassLayer({
         const row = buds.length > 0
         const t = hasDroplet ? clamp(drop.x, 0, row ? 1.2 : 1.06) : 0
         const pull = row ? budPull * t : h * (1 + DROPLET_GAP) * t
-        // The glass is shaded for this height: its own, or the one it has at rest (`restHeight`).
-        const sh = Math.max(1, tuneRef.current.restHeight ?? h)
+        const sh = Math.max(1, tuneRef.current.restHeight ?? Math.min(w, h))
         const hy = (h / 2) * k + grow * growY.x
         // Swollen, the droplet's end sits a little off the body's. It joins it as the two
         // become one, or the end would jump when the droplet goes (the spring's last
@@ -784,6 +779,7 @@ export function GlassLayer({
         host.dataset.glassReady = ''
       },
       lost: () => {
+        ready = false
         delete host.dataset.glassReady
         view.grow = 1
       },
@@ -793,6 +789,10 @@ export function GlassLayer({
     const dirty = () => {
       view.dirty = true
       engine.wake()
+    }
+    const onMeasure = () => {
+      page.stale = true
+      dirty()
     }
     pokeRef.current = dirty
     // The nod: a hover's swell alone, for PULSE seconds. A droplet melting in swells once it is
@@ -848,7 +848,7 @@ export function GlassLayer({
     const ro = new ResizeObserver(dirty)
     ro.observe(host)
     // The host's owner resized it by hand and says so (see the top of this file).
-    host.addEventListener('glass-measure', dirty)
+    host.addEventListener('glass-measure', onMeasure)
     // Content changes (label, selected state) re-check the droplet and colours.
     const mo = new MutationObserver(dirty)
     mo.observe(host, {
@@ -869,7 +869,7 @@ export function GlassLayer({
       ctx.clearRect(0, 0, canvas.width, canvas.height)
       io.disconnect()
       ro.disconnect()
-      host.removeEventListener('glass-measure', dirty)
+      host.removeEventListener('glass-measure', onMeasure)
       mo.disconnect()
       removeEventListener('scroll', onScroll, { capture: true })
       target.removeEventListener('pointerdown', onDown)

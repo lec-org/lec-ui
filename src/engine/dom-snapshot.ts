@@ -662,11 +662,13 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
   const range = document.createRange()
 
   const walk = (element: Element, parentOpacity: number, isDeferred = false, style = getComputedStyle(element), measured?: DOMRect) => {
-    if (skip?.(element)) return
+    // 模态表面及显式排除的前景不参与底层玻璃的背景取样。
+    if (element.matches('[data-glass-skip], [aria-modal="true"], dialog:modal') || skip?.(element)) return
     if (style.display === 'none' || style.visibility === 'hidden') return
     const opacity = parentOpacity * Number(style.opacity)
     if (opacity < 0.01) return
-    if (!isDeferred && element !== root && (style.position === 'fixed' || style.position === 'sticky')) {
+    // 显式标注的底板按 DOM 顺序绘制，保留其上方内容供玻璃折射采样。
+    if (!isDeferred && element !== root && !element.hasAttribute('data-glass-backdrop') && (style.position === 'fixed' || style.position === 'sticky')) {
       deferred.push({ element, opacity: parentOpacity })
       found?.pinned.push(element)
       return
