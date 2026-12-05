@@ -59,11 +59,11 @@
     height: var(--lg-dock-base, 44px);
     will-change: transform;
 
-    &:focus-within {
+    &:has(:focus-visible) {
       z-index: 4;
     }
 
-    &:focus-within .tooltip {
+    &:has(:focus-visible) .tooltip {
       opacity: 1;
     }
 

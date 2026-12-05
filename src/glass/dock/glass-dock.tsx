@@ -19,7 +19,10 @@ type DockEntry =
   | { kind: "item"; slot: HTMLDivElement; btn: HTMLButtonElement }
   | { kind: "separator"; el: HTMLSpanElement };
 
+type DockTooltipMode = "popover" | "native";
+
 interface DockContextValue {
+  tooltipMode: DockTooltipMode;
   registerItem: (
     slot: HTMLDivElement | null,
     btn: HTMLButtonElement | null,
@@ -28,6 +31,7 @@ interface DockContextValue {
 }
 
 const DockContext = createContext<DockContextValue>({
+  tooltipMode: "popover",
   registerItem: () => () => {},
   registerSeparator: () => () => {},
 });
@@ -37,6 +41,8 @@ function entryNode(entry: DockEntry): HTMLElement {
 }
 
 export interface GlassDockProps extends ComponentPropsWithoutRef<"div"> {
+  /** 原生视图旁使用系统提示，避免跨视图裁切。 */
+  tooltipMode?: DockTooltipMode;
   /** 停靠栏排列方向，默认 horizontal */
   orientation?: "horizontal" | "vertical";
   /** 图标基础边长（px），默认 44 */
@@ -68,6 +74,7 @@ export interface GlassDockProps extends ComponentPropsWithoutRef<"div"> {
  * 4. **空闲零开销**：静止或悬停不动收敛后自动停止 `rAF`，并尊重 `prefers-reduced-motion: reduce`。
  */
 export function GlassDock({
+  tooltipMode = "popover",
   orientation = "horizontal",
   baseSize = 44,
   magnification = 1.52,
@@ -302,7 +309,7 @@ export function GlassDock({
   } as CSSProperties;
 
   return (
-    <DockContext.Provider value={{ registerItem, registerSeparator }}>
+    <DockContext.Provider value={{ tooltipMode, registerItem, registerSeparator }}>
       <div
         ref={dockRef}
         role="toolbar"
@@ -380,7 +387,7 @@ export function GlassDockItem({
   className,
   ...rest
 }: GlassDockItemProps) {
-  const { registerItem } = useContext(DockContext);
+  const { registerItem, tooltipMode } = useContext(DockContext);
   const slotRef = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
 
@@ -391,12 +398,13 @@ export function GlassDockItem({
 
   return (
     <div ref={slotRef} className={styles.slot}>
-      <span className={styles.tooltip} aria-hidden="true">
-        {label}
-      </span>
+      {tooltipMode === "popover" && (
+        <span className={styles.tooltip} aria-hidden="true">{label}</span>
+      )}
       <button
         ref={btnRef}
         type={type}
+        title={tooltipMode === "native" ? label : undefined}
         aria-label={label}
         data-active={active ? "" : undefined}
         className={cx(styles.item, className)}

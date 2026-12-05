@@ -128,8 +128,8 @@ export function CommandPalette({
 
   return (
     <SdkDialog open={isOpen} onOpenChange={(next) => setOpen(next)}>
-      <SdkDialogBackdrop className={styles.backdrop} />
-      <SdkDialogContent
+      <SdkDialogBackdrop data-glass-skip="" className={styles.backdrop} />
+      <SdkDialogContent data-glass-skip=""
         className={mergeClassName(
           cx(styles.dialog, styles[size]),
           dialogClassName,

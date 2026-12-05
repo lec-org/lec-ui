@@ -76,7 +76,7 @@ export type AlertBackdropProps = ComponentPropsWithoutRef<
 /** Alert 背景压暗遮罩 */
 export function AlertBackdrop({ className, ...rest }: AlertBackdropProps) {
   return (
-    <AlertDialogBackdrop
+    <AlertDialogBackdrop data-glass-skip=""
       {...rest}
       className={mergeClassName(styles.backdrop, className)}
     />
@@ -90,7 +90,7 @@ export type AlertContentProps = ComponentPropsWithoutRef<
 /** macOS 27 居中紧凑卡片容器（最大宽 296px） */
 export function AlertContent({ className, ...rest }: AlertContentProps) {
   return (
-    <AlertDialogContent
+    <AlertDialogContent data-glass-skip=""
       {...rest}
       className={mergeClassName(styles.content, className)}
     />

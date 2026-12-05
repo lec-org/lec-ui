@@ -80,7 +80,7 @@ export type DrawerBackdropProps = ComponentPropsWithoutRef<
 /** 抽屉背景遮罩，透明度随拖拽进度实时联动 */
 export function DrawerBackdrop({ className, ...rest }: DrawerBackdropProps) {
   return (
-    <SdkDrawerBackdrop
+    <SdkDrawerBackdrop data-glass-skip=""
       {...rest}
       className={mergeClassName(styles.backdrop, className)}
     />
@@ -94,7 +94,7 @@ export type DrawerContentProps = ComponentPropsWithoutRef<
 /** 抽屉面板容器 */
 export function DrawerContent({ className, ...rest }: DrawerContentProps) {
   return (
-    <SdkDrawerContent
+    <SdkDrawerContent data-glass-skip=""
       {...rest}
       className={mergeClassName(styles.content, className)}
     />

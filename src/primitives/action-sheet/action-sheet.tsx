@@ -88,8 +88,8 @@ export function ActionSheetContent({
 }: ActionSheetContentProps) {
   return (
     <>
-      <SdkDrawerBackdrop className={styles.backdrop} />
-      <SdkDrawerContent
+      <SdkDrawerBackdrop data-glass-skip="" className={styles.backdrop} />
+      <SdkDrawerContent data-glass-skip=""
         {...rest}
         className={mergeClassName(styles.sheet, className)}
       >

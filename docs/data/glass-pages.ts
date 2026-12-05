@@ -386,6 +386,18 @@ export const GLASS_PAGES: DocPage[] = [
             description: "静止时每秒文案循环流速（悬停父容器时自然加速）。",
           },
           {
+            name: "onClick",
+            type: "MouseEventHandler<HTMLButtonElement>",
+            default: "—",
+            description: "设置后以按钮展示微标，支持键盘激活。",
+          },
+          {
+            name: "disabled",
+            type: "boolean",
+            default: "false",
+            description: "禁用可点击微标。",
+          },
+          {
             name: "dotColor",
             type: "string",
             description: "循环文案之间的分隔圆点颜色，默认继承文字色。",
@@ -1136,6 +1148,12 @@ export const GLASS_PAGES: DocPage[] = [
             type: '"horizontal" | "vertical"',
             default: '"horizontal"',
             description: "停靠栏水平或垂直排列方向。",
+          },
+          {
+            name: "tooltipMode",
+            type: '"popover" | "native"',
+            default: '"popover"',
+            description: "相邻内容由原生视图承载时可选 native，使用系统提示显示名称。",
           },
           {
             name: "magnification",

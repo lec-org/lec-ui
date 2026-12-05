@@ -119,7 +119,7 @@ export type DialogBackdropProps = ComponentPropsWithoutRef<
 /** 对话框背景遮罩层（带柔和渐入渐出动画；非模态场景无需渲染此组件） */
 export function DialogBackdrop({ className, ...rest }: DialogBackdropProps) {
   return (
-    <SdkDialogBackdrop
+    <SdkDialogBackdrop data-glass-skip=""
       {...rest}
       className={mergeClassName(styles.backdrop, className)}
     />
@@ -171,7 +171,7 @@ export function DialogContent({
       : (style as CSSProperties | undefined);
 
   return (
-    <SdkDialogContent
+    <SdkDialogContent data-glass-skip=""
       {...rest}
       style={mergedStyle}
       className={mergeClassName(
