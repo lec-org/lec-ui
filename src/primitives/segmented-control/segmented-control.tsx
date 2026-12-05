@@ -50,7 +50,7 @@ export function SegmentedControl<T extends string = string>({
   return (
     <Tabs
       value={value}
-      defaultValue={defaultValue ?? options[0]?.value}
+      defaultValue={value === undefined ? defaultValue ?? options[0]?.value : undefined}
       onValueChange={(next) => {
         if (next != null) onValueChange?.(next as T);
       }}

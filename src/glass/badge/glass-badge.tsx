@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type MouseEventHandler } from "react";
 
 import { drawAround, drawDom } from "../../engine/dom-snapshot";
 import {
@@ -23,6 +23,10 @@ export interface GlassBadgeProps {
   speed?: number;
   /** 背景染色不透明度（0–1，默认 0.82）。 */
   tint?: number;
+  /** 传入点击动作后使用原生按钮，支持键盘激活。 */
+  onClick?: MouseEventHandler<HTMLButtonElement>;
+  /** 仅在可点击模式下生效。 */
+  disabled?: boolean;
   className?: string;
 }
 
@@ -43,7 +47,10 @@ export function GlassBadge({
   speed = 0.4,
   tint = 0.82,
   className,
+  onClick,
+  disabled,
 }: GlassBadgeProps) {
+  const Host = onClick ? "button" : "span";
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -290,10 +297,11 @@ export function GlassBadge({
       parent?.removeEventListener("pointerleave", leave);
       delete host.dataset.glassReady;
     };
-  }, [children, dotColor, speed, tint]);
+  }, [children, dotColor, speed, tint, Host]);
 
   return (
-    <span data-glass-host="" className={cx(styles.root, className)}>
+    <Host data-glass-host="" className={cx(styles.root, className)}
+      {...(onClick && { type: "button" as const, onClick, disabled })}>
       <GlassStyles />
       <canvas
         ref={canvasRef}
@@ -331,7 +339,7 @@ export function GlassBadge({
       >
         {children}
       </span>
-    </span>
+    </Host>
   );
 }
 

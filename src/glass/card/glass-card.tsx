@@ -90,6 +90,7 @@ export function GlassCard({
   return (
     <div
       data-glass-host=""
+      data-glass-interactive={rest.onClick ? "" : undefined}
       className={cx(styles.root, styles[material], className)}
       style={{ ...fallbackVars, ...style }}
       {...rest}

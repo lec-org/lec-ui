@@ -16,6 +16,15 @@
     letter-spacing: -0.01em;
   }
 
+  button.root {
+    pointer-events: auto;
+    cursor: pointer;
+    padding: 0;
+    border: 0;
+
+    &:disabled { cursor: not-allowed; }
+  }
+
   .srOnly {
     position: absolute;
     width: 1px;

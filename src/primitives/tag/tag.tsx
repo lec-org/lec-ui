@@ -128,6 +128,7 @@ export function Tag({
         <button
           type="button"
           className={styles.remove}
+          disabled={disabled || leaving}
           aria-label={removeLabel}
           onClick={(e) => {
             e.stopPropagation();

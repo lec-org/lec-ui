@@ -75,7 +75,7 @@ export interface MentionProps
   badge?: ReactNode;
   /** 传入后渲染为可键盘聚焦的交互 `<button>`（用于打开成员名片或主页） */
   onClick?: MouseEventHandler<HTMLButtonElement>;
-  /** 禁用交互态（配合 onClick 使用） */
+  /** 禁用点击和移除操作 */
   disabled?: boolean;
   /** 传入后展示移除按钮并在缩放退场后触发回调 */
   onRemove?: () => void;
@@ -238,6 +238,7 @@ export function Mention({
         <button
           type="button"
           className={styles.remove}
+          disabled={disabled || leaving}
           aria-label={removeLabel}
           onClick={(e) => {
             e.stopPropagation();

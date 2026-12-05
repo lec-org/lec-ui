@@ -28,7 +28,7 @@
     }
 
     &[data-pending] {
-      cursor: default;
+      cursor: not-allowed;
     }
 
     svg {
@@ -132,8 +132,18 @@
 
   /* Tinted 材质：GlassLayer 自动采样当前 CSS backgroundColor 作为有色玻璃本体色 */
   .tinted {
+    --lg-glass-fallback-bg: var(--lg-button-bg, var(--lg-fg));
     background-color: var(--lg-button-bg, var(--lg-fg, #0b0b0c));
     color: var(--lg-button-fg, var(--lg-bg, #fbfbfc));
     border-color: transparent;
   }
+  @media (prefers-reduced-transparency: reduce) {
+    .clear {
+      --lg-glass-fallback-bg: var(--lg-surface);
+      background-color: var(--lg-surface);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
 }

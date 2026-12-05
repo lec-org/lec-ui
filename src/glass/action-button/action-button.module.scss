@@ -22,7 +22,7 @@
     }
 
     &[aria-disabled="true"] {
-      cursor: default;
+      cursor: not-allowed;
     }
   }
 
@@ -162,4 +162,13 @@
     white-space: nowrap;
     border: 0;
   }
+  @media (prefers-reduced-transparency: reduce) {
+    .clear {
+      --lg-glass-fallback-bg: var(--lg-surface);
+      background-color: var(--lg-surface);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
 }

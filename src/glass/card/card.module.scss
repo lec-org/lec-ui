@@ -2,6 +2,12 @@
 
 @layer lg.components {
   .root {
+    &[data-glass-interactive], &[role="button"] {
+      cursor: pointer;
+
+      &[aria-disabled="true"], &[data-disabled] { cursor: not-allowed; }
+    }
+
     position: relative;
     border-radius: var(--lg-radius-card, 28px);
     font-family: var(--lg-font-sans, inherit);
@@ -40,4 +46,13 @@
       0 26.4px 55.9px rgb(0 0 0 / 0.08)
     );
   }
+  @media (prefers-reduced-transparency: reduce) {
+    .clear {
+      --lg-glass-fallback-bg: var(--lg-surface);
+      background-color: var(--lg-surface);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
 }

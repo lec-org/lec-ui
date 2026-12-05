@@ -48,7 +48,7 @@
     }
 
     &[data-pending] {
-      cursor: default;
+      cursor: not-allowed;
     }
 
     &[data-active] {

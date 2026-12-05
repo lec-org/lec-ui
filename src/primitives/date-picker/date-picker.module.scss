@@ -99,6 +99,11 @@
     &:disabled {
       cursor: not-allowed;
     }
+
+    &:focus,
+    &:focus-visible {
+      outline: none;
+    }
   }
 
   .rangeField {
@@ -549,6 +554,11 @@
 
     &:disabled {
       cursor: not-allowed;
+    }
+
+    &:focus,
+    &:focus-visible {
+      outline: none;
     }
   }
 
