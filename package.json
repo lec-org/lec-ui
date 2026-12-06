@@ -1,6 +1,6 @@
 {
   "name": "@lec-space/ui",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "LEC 平台统一 UI 组件库（Apple HIG · macOS 27）：WebGL2 Liquid Glass 液态玻璃壳层 + 零 WebGL 内容区无玻璃原语",
   "type": "module",
   "license": "MIT",
