@@ -38,7 +38,7 @@
 // and bends what really lies behind it. COPY VERBATIM.
 // MIT — https://github.com/bilalgursen/liquid-glass
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useSyncExternalStore } from 'react'
 
 import { drawAround, drawDom } from './dom-snapshot'
 import {
@@ -197,15 +197,12 @@ const PULSE_KICK = { x: 24, y: 20 }
  */
 const PULSE_BEND = { amount: 0.5, in: 30, out: 5, even: 4, back: 12 }
 
-/** The CSS the glass relies on. Rendered once per page by <GlassStyles /> (React 19 dedupes it). */
+/** GlassStyles 每页注入一次。宿主的定位放入低优先级层，绘制就绪后再覆盖底色并停止隐藏的跑马灯。 */
 export const GLASS_CSS = `
-/* Layered, so a utility class on the host (absolute, fixed) still wins over relative. */
 @layer components{:where([data-glass-host]){position:relative;isolation:isolate}}
-/* Unlayered on purpose: once the glass draws, it must beat the host's own fill utilities. */
 [data-glass-host][data-glass-ready]{background:transparent!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 @keyframes glass-marquee{to{transform:translateX(-50%)}}
 [data-glass-marquee]{animation:glass-marquee var(--glass-marquee-duration,5s) linear infinite}
-/* Swapped labels and icons rise from a soft blur; a check draws itself in. */
 @keyframes glass-in{from{opacity:0;filter:blur(3px);transform:translateY(4px)}}
 [data-glass-in]{animation:glass-in .38s cubic-bezier(.2,.8,.2,1) both}
 @keyframes glass-draw{from{stroke-dashoffset:25}}
@@ -213,7 +210,6 @@ export const GLASS_CSS = `
 @keyframes glass-spin{to{transform:rotate(1turn)}}
 [data-glass-spin]{animation:glass-spin .8s linear infinite}
 [data-glass-ready] [data-glass-fallback]{visibility:hidden}
-/* A hidden fallback stops moving too. Its marquee ran on unseen, on the main thread, and made the browser work out the page's layers again on every frame of anything else on the page. */
 [data-glass-ready] [data-glass-fallback] [data-glass-marquee]{animation:none}
 @media (prefers-reduced-motion:reduce){[data-glass-marquee],[data-glass-in],[data-glass-draw],[data-glass-spin]{animation:none}}
 `
@@ -226,6 +222,17 @@ export function GlassStyles() {
     </style>
   )
 }
+
+// 系统切换到低透明度时卸载折射画布，让宿主恢复自己的实色外观与键盘焦点。
+let transparency: MediaQueryList | undefined
+const transparencyQuery = () => transparency ??= window.matchMedia('(prefers-reduced-transparency: reduce)')
+const watchTransparency = (notify: () => void) => {
+  const query = transparencyQuery()
+  query.addEventListener('change', notify)
+  return () => query.removeEventListener('change', notify)
+}
+const reducedTransparency = () => transparencyQuery().matches
+const serverTransparency = () => false
 
 export function GlassLayer({
   material = 'clear',
@@ -243,6 +250,7 @@ export function GlassLayer({
   restHeight,
   optics,
 }: GlassLayerProps) {
+  const solid = useSyncExternalStore(watchTransparency, reducedTransparency, serverTransparency)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   // The droplet mode changes without rebuilding the glass, so the change itself animates.
   const dropletRef = useRef(droplet)
@@ -275,8 +283,9 @@ export function GlassLayer({
     const canvas = canvasRef.current
     const host = canvas?.parentElement
     const ctx = canvas?.getContext('2d')
-    const engine = disabled ? null : getGlassEngine()
-    if (!canvas || !host || !ctx || !engine) return
+    if (!canvas || disabled) return
+    const engine = getGlassEngine()
+    if (!host || !ctx || !engine) return
 
     const clear = material === 'clear'
     /** 支持组件自身 `live` 或外层动态背景容器标记 `data-glass-live`（内层 `data-glass-live="false"` 可显式关闭），使动态衬底上的玻璃原子自动 60fps 实时折射与镜像。 */
@@ -460,7 +469,7 @@ export function GlassLayer({
           corner = px >= Math.min(w, h) / 2 - 0.5 ? null : px
           // The droplet: a direct child marked `data-glass-drop`, laid out by its owner at the end.
           const had = hasDroplet
-          const marked = dropletRef.current === 'none' ? [] : ([...host.children].filter((c) => c.hasAttribute('data-glass-drop')) as HTMLElement[])
+          const marked = dropletRef.current === 'none' ? [] : Array.from(host.querySelectorAll<HTMLElement>(':scope > [data-glass-drop]'))
           hasDroplet = marked.length > 0
           // More than one is a row (BUD): each rests where its own element is laid out, the nearest first.
           buds =
@@ -672,7 +681,7 @@ export function GlassLayer({
               const r = host.getBoundingClientRect()
               const box = { left: r.left + (r.width - w) / 2 - padX, top: r.top + (r.height - h) / 2 - padTop, width: w + 2 * padX, height: h + padTop + padBottom }
               drawAround(around, (backdrop ? host.closest(backdrop) : null) ?? document.body, box, reach, {
-                skip: (el) => el === host || el.hasAttribute('data-glass-skip'),
+                skip: (el) => el === host,
                 onStale: dirty,
               })
             },
@@ -691,7 +700,8 @@ export function GlassLayer({
                   const lx = r.left + (r.width - w) / 2
                   const ly = r.top + (r.height - h) / 2
                   const target = back.canvas
-                  const key = `${target.width}:${target.height}:${Math.round(lx * 2)}:${Math.round(ly * 2)}:${Math.round(scrollX)}:${Math.round(scrollY)}`
+                  const size = `${target.width}:${target.height}`
+                  const key = `${size}:${Math.round(lx * 2)}:${Math.round(ly * 2)}:${Math.round(scrollX)}:${Math.round(scrollY)}`
                   const now = performance.now()
                   if (!page.ctx) page.ctx = page.canvas.getContext('2d')
                   const region = { left: lx - padX, top: ly - padTop, right: lx + w + padX, bottom: ly + h + padBottom }
@@ -702,7 +712,7 @@ export function GlassLayer({
                   const rides =
                     !liveNow &&
                     page.rigid &&
-                    page.size === `${target.width}:${target.height}` &&
+                    page.size === size &&
                     Math.abs(lx - page.lx + scrollX - page.sx) < 0.05 &&
                     Math.abs(ly - page.ly + scrollY - page.sy) < 0.05 &&
                     !page.pinned.some((el) => {
@@ -721,7 +731,7 @@ export function GlassLayer({
                     page.stale = false
                     page.key = key
                     page.at = now
-                    page.size = `${target.width}:${target.height}`
+                    page.size = size
                     page.lx = lx
                     page.ly = ly
                     page.sx = scrollX
@@ -731,26 +741,22 @@ export function GlassLayer({
                       page.canvas.height = target.height
                     }
                     const pc2 = page.ctx
-                    pc2.setTransform(1, 0, 0, 1, 0, 0)
+                    pc2.resetTransform()
                     pc2.clearRect(0, 0, target.width, target.height)
                     pc2.setTransform(back.getTransform())
                     const found = { pinned: [] as Element[], touched: false, loose: false }
                     drawDom(pc2, root, {
                       origin: { left: lx, top: ly },
                       region,
-                      skip: (el) => el === host || el.hasAttribute('data-glass-skip') || !!view.near?.includes(el),
-                      onStale: () => {
-                        page.stale = true
-                        view.dirty = true
-                        engine.wake()
-                      },
+                      skip: (el) => el === host || !!view.near?.includes(el),
+                      onStale: onMeasure,
                       found,
                     })
                     page.pinned = found.pinned
                     page.rigid = !found.loose && !found.touched
                   }
                   back.save()
-                  back.setTransform(1, 0, 0, 1, 0, 0)
+                  back.resetTransform()
                   back.drawImage(page.canvas, 0, 0)
                   back.restore()
                   // The same picture of the page as last time: the engine keeps its texture.
@@ -835,11 +841,14 @@ export function GlassLayer({
     }
     const target: HTMLElement = (trigger ? host.closest<HTMLElement>(trigger) : null) ?? host
     if (target !== host) view.pressArea = target
-    target.addEventListener('pointerdown', onDown)
-    target.addEventListener('pointerup', onUp)
-    target.addEventListener('pointercancel', onUp)
-    target.addEventListener('pointerenter', onEnter)
-    target.addEventListener('pointerleave', onLeave)
+    const events = new AbortController()
+    const { signal } = events
+    const listen = <K extends keyof HTMLElementEventMap>(type: K, listener: (event: HTMLElementEventMap[K]) => void) => target.addEventListener(type, listener, { signal })
+    listen('pointerdown', onDown)
+    listen('pointerup', onUp)
+    listen('pointercancel', onUp)
+    listen('pointerenter', onEnter)
+    listen('pointerleave', onLeave)
     const io = new IntersectionObserver(([entry]) => {
       view.visible = entry.isIntersecting
       dirty()
@@ -848,7 +857,7 @@ export function GlassLayer({
     const ro = new ResizeObserver(dirty)
     ro.observe(host)
     // The host's owner resized it by hand and says so (see the top of this file).
-    host.addEventListener('glass-measure', onMeasure)
+    host.addEventListener('glass-measure', onMeasure, { signal })
     // Content changes (label, selected state) re-check the droplet and colours.
     const mo = new MutationObserver(dirty)
     mo.observe(host, {
@@ -861,7 +870,7 @@ export function GlassLayer({
       view.repaint = true
       engine.wake()
     }
-    if (clear) addEventListener('scroll', onScroll, { passive: true, capture: true })
+    if (clear) addEventListener('scroll', onScroll, { passive: true, capture: true, signal })
     engine.add(view)
 
     return () => {
@@ -869,14 +878,8 @@ export function GlassLayer({
       ctx.clearRect(0, 0, canvas.width, canvas.height)
       io.disconnect()
       ro.disconnect()
-      host.removeEventListener('glass-measure', onMeasure)
+      events.abort()
       mo.disconnect()
-      removeEventListener('scroll', onScroll, { capture: true })
-      target.removeEventListener('pointerdown', onDown)
-      target.removeEventListener('pointerup', onUp)
-      target.removeEventListener('pointercancel', onUp)
-      target.removeEventListener('pointerenter', onEnter)
-      target.removeEventListener('pointerleave', onLeave)
       delete host.dataset.glassReady
       delete host.dataset.glassTone
       host.style.removeProperty('--glass-bend')
@@ -886,16 +889,18 @@ export function GlassLayer({
       pulseRef.current = null
       nodRef.current = null
     }
-  }, [material, backdrop, live, trigger, disabled, swell, pull])
+  }, [material, backdrop, live, trigger, disabled, swell, pull, solid])
 
   return (
     <>
       <GlassStyles />
-      <canvas
-        ref={canvasRef}
-        aria-hidden
-        style={{ position: 'absolute', zIndex: -1, maxWidth: 'none', pointerEvents: 'none', width: 0, height: 0 }}
-      />
+      {!solid && (
+        <canvas
+          ref={canvasRef}
+          aria-hidden
+          style={{ position: 'absolute', zIndex: -1, maxWidth: 'none', pointerEvents: 'none', width: 0, height: 0 }}
+        />
+      )}
     </>
   )
 }

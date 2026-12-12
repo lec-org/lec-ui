@@ -1569,7 +1569,7 @@ function createEngine(glCanvas: HTMLCanvasElement, gl: WebGL2RenderingContext): 
     const soft = Math.max(0, r.blur ?? 0) * Math.min(1, Math.max(0.05, m.tune?.frostEdge ?? 1)) * dpr
     return soft > 0 ? clamp(Math.floor(Math.log2(soft * 0.8) - 0.5), 0, BACK_SKIP.most) : 0
   }
-  type Painted = { back: Picture; front: Picture; w: number; h: number; skip: number; at: number }
+  type Painted = { back: Picture; front: Picture; w: number; h: number; skip: number; at: number; farSince?: number }
   const painted = new Map<GlassView, Painted>()
   // A third, small one for what surrounds a lens (its reflection), and each view's own texture of it:
   // where the picture was taken (the canvas's box then, CSS px) and how far past it it reaches.
@@ -1601,6 +1601,7 @@ function createEngine(glCanvas: HTMLCanvasElement, gl: WebGL2RenderingContext): 
   gl.activeTexture(gl.TEXTURE0)
   /** The page behind a still lens is read again this often while only the light moves (ms). */
   const REPAINT_EVERY = 120
+  const POINTER_NEAR = { reach: 48, after: 600 }
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
   gl.uniform1i(gl.getUniformLocation(program, 'uBack'), 0)
@@ -2104,11 +2105,36 @@ function createEngine(glCanvas: HTMLCanvasElement, gl: WebGL2RenderingContext): 
     return { changed, regrouped }
   }
 
-  const draw = (v: GlassView, refresh: boolean, repaint: boolean, read?: GlassLens | null) => {
+  // 分别保留可见视图的宽、高峰值。需求稳定一秒后才缩容，静止期间无需再开动画帧。
+  const demands = new Map<GlassView, { width: number; height: number }>()
+  let shrinkTimer = 0
+  const scheduleShrink = () => {
+    clearTimeout(shrinkTimer)
+    if (dead) return
+    shrinkTimer = window.setTimeout(() => {
+      shrinkTimer = 0
+      let width = 2
+      let height = 2
+      for (const [view, demand] of demands) {
+        if (!view.visible) continue
+        width = Math.max(width, demand.width)
+        height = Math.max(height, demand.height)
+      }
+      if (glCanvas.width * glCanvas.height <= 2 * width * height) return
+      if (glCanvas.width > width) glCanvas.width = width
+      if (glCanvas.height > height) glCanvas.height = height
+    }, 1000)
+  }
+  const forgetDemand = (v: GlassView) => {
+    if (demands.delete(v)) scheduleShrink()
+  }
+
+  const draw = (v: GlassView, refresh: boolean, repaint: boolean, read?: GlassLens | null, onlyRelight = false) => {
     const m = read !== undefined ? read : v.lens(refresh)
     let on = shown.get(v)
     if (!on) shown.set(v, (on = { sent: [], box: '' }))
     if (!m || m.width < 2 || m.height < 2) {
+      forgetDemand(v)
       v.ctx.clearRect(0, 0, v.canvas.width, v.canvas.height)
       on.sent.length = 0
       return
@@ -2126,6 +2152,15 @@ function createEngine(glCanvas: HTMLCanvasElement, gl: WebGL2RenderingContext): 
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
     const devW = Math.max(2, Math.round(m.width * dpr))
     const devH = Math.max(2, Math.round(m.height * dpr))
+    const demand = demands.get(v)
+    if (demand?.width !== devW || demand.height !== devH) {
+      demands.set(v, { width: devW, height: devH })
+      if (demand && (devW < demand.width || devH < demand.height)) scheduleShrink()
+      else if (shrinkTimer) {
+        clearTimeout(shrinkTimer)
+        shrinkTimer = 0
+      }
+    }
     if (v.canvas.width !== devW || v.canvas.height !== devH) {
       v.canvas.width = devW
       v.canvas.height = devH
@@ -2149,7 +2184,15 @@ function createEngine(glCanvas: HTMLCanvasElement, gl: WebGL2RenderingContext): 
       if (!p) painted.set(v, (p = { back: { tex: null, w: 0, h: 0 }, front: { tex: null, w: 0, h: 0 }, w: 0, h: 0, skip: 0, at: 0 }))
       const now = performance.now()
       const sized = p.w === devW && p.h === devH && p.skip === skip
-      fresh = !repaint && sized && now - p.at < REPAINT_EVERY
+      // 用屏幕上的画布范围覆盖主镜片和附着液滴，保留离开后的短暂重采窗口。
+      const scale = m.scale ?? 1
+      const x = pointer.x - m.screenX + m.cx * scale
+      const y = pointer.y - m.screenY + m.cy * scale
+      const { reach, after } = POINTER_NEAR
+      const near = pointer.active && x >= -reach && x <= m.width * scale + reach && y >= -reach && y <= m.height * scale + reach
+      p.farSince = near ? undefined : p.farSince ?? now
+      const reuse = onlyRelight && !m.reflection?.live && p.farSince !== undefined && now - p.farSince >= after
+      fresh = !repaint && sized && (reuse || now - p.at < REPAINT_EVERY)
       if (!fresh) {
         // The page's picture, smaller where the frost never reads it at full size (BACK_SKIP),
         // and fitted to its canvas, so that it covers the glass's canvas exactly as before.
@@ -2386,11 +2429,9 @@ function createEngine(glCanvas: HTMLCanvasElement, gl: WebGL2RenderingContext): 
     // The same layers and the same uniforms as the frame on the canvas: nothing to draw.
     if (fresh && on.sent.length === sent.length && sent.every((value, i) => value === on.sent[i])) return
     on.sent = sent.slice()
-    // The shared GL canvas only grows; each view is drawn into its bottom-left corner.
-    if (glCanvas.width < devW || glCanvas.height < devH) {
-      glCanvas.width = Math.max(glCanvas.width, devW)
-      glCanvas.height = Math.max(glCanvas.height, devH)
-    }
+    // 绘制前立即扩容，各视图共用左下角的绘制区域。
+    if (glCanvas.width < devW) glCanvas.width = devW
+    if (glCanvas.height < devH) glCanvas.height = devH
     gl.viewport(0, 0, devW, devH)
     // What lies beneath, what rides on top and what surrounds the glass: the pictures taken on
     // this frame are uploaded, the others are the ones this view already has.
@@ -2463,7 +2504,7 @@ function createEngine(glCanvas: HTMLCanvasElement, gl: WebGL2RenderingContext): 
       }
       nears.clear()
     }
-    const due: { v: GlassView; refresh: boolean; repaint: boolean }[] = []
+    const due: { v: GlassView; refresh: boolean; repaint: boolean; onlyRelight: boolean }[] = []
     let regroup = meltsChanged
     meltsChanged = false
     for (const v of views) {
@@ -2478,15 +2519,19 @@ function createEngine(glCanvas: HTMLCanvasElement, gl: WebGL2RenderingContext): 
       if (moving || glowing) running = busy = true
       const melts = melting && v.button === true
       if (melts && v.visible !== shownButtons.has(v)) regroup = true
-      if (!v.visible) continue
+      if (!v.visible) {
+        forgetDemand(v)
+        continue
+      }
       const again = v.repaint === true
       if (moving || glowing || v.dirty || again || relight) {
         const refresh = v.dirty
         v.dirty = false
         v.repaint = false
-        // Only the light moved: the layers are as they were, so they are not painted again.
-        if (melts) due.push({ v, refresh, repaint: moving || refresh || again })
-        else draw(v, refresh, moving || refresh || again)
+        const repaint = moving || refresh || again
+        const onlyRelight = relight && !repaint && !glowing
+        if (melts) due.push({ v, refresh, repaint, onlyRelight })
+        else draw(v, refresh, repaint, undefined, onlyRelight)
       }
     }
     if (melting && (due.length || regroup)) {
@@ -2495,7 +2540,7 @@ function createEngine(glCanvas: HTMLCanvasElement, gl: WebGL2RenderingContext): 
       const { changed, regrouped } = cohere(lensOf)
       // A button whose neighbours moved is drawn again too; one that melts into other glass now (or
       // no longer) paints what lies behind it again, leaving that glass out (or taking it back in).
-      for (const d of due) draw(d.v, d.refresh, d.repaint || regrouped.has(d.v), lensOf.get(d.v))
+      for (const d of due) draw(d.v, d.refresh, d.repaint || regrouped.has(d.v), lensOf.get(d.v), d.onlyRelight && !changed.has(d.v))
       for (const v of changed) if (v.visible && !due.some((d) => d.v === v)) draw(v, false, regrouped.has(v), lensOf.get(v))
     }
     // A view may have woken the engine during this frame (a popup that has just gone back in
@@ -2777,7 +2822,9 @@ function createEngine(glCanvas: HTMLCanvasElement, gl: WebGL2RenderingContext): 
   // A radial bend scales with the viewport.
   window.addEventListener('resize', invalidateAll, { signal, passive: true })
   const dispose = () => {
+    if (dead) return
     dead = true
+    clearTimeout(shrinkTimer)
     listeners.abort()
     rootObserver.disconnect()
     bodyObserver.disconnect()
@@ -2789,13 +2836,9 @@ function createEngine(glCanvas: HTMLCanvasElement, gl: WebGL2RenderingContext): 
     }
   }
   glCanvas.addEventListener('webglcontextlost', () => {
-    for (const view of views) {
-      view.lost()
-      view.ctx.clearRect(0, 0, view.canvas.width, view.canvas.height)
-    }
-    dispose()
     context = null
     engine = undefined
+    dispose()
   }, { signal })
 
   const active: ActiveGlassEngine = {
@@ -2807,6 +2850,7 @@ function createEngine(glCanvas: HTMLCanvasElement, gl: WebGL2RenderingContext): 
     },
     remove: (v) => {
       views.delete(v)
+      forgetDemand(v)
       lights.delete(v)
       flashes.delete(v)
       // The glass that melted into it lets go.
@@ -2821,6 +2865,7 @@ function createEngine(glCanvas: HTMLCanvasElement, gl: WebGL2RenderingContext): 
       if (pulled) {
         pulls.delete(v)
         v.held = false
+        v.pulled = undefined
         const host = hostOf(v)
         if (host && pulled.moved) host.style.translate = ''
         if (host && pulled.scaled) host.style.scale = ''
@@ -2882,7 +2927,7 @@ export function getGlassEngine(): GlassEngine | null {
   if (suspended) return sharedEngine
   if (engine === undefined) {
     const canvas = document.createElement('canvas')
-    context = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false })
+    context = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false })
     engine = context && createEngine(canvas, context)
     if (!engine && releaseContext()) context = null
     for (const view of mountedViews) {
@@ -2897,10 +2942,11 @@ export function getGlassEngine(): GlassEngine | null {
 /** 释放共享 WebGL2 上下文，返回一次性恢复函数。已暂停或释放失败时返回 null。 */
 export function suspendGlassEngine(): (() => void) | null {
   if (suspended || !releaseContext()) return null
-  engine?.dispose()
-  context = null
+  const previous = engine
   suspended = true
+  context = null
   engine = undefined
+  previous?.dispose()
   let resumed = false
   return () => {
     if (resumed) return

@@ -16,6 +16,114 @@
 type Box = { x: number; y: number; w: number; h: number }
 type Drawable = HTMLImageElement | HTMLCanvasElement | HTMLVideoElement
 
+type Ellipsis = { left: number; right: number; bottom: number; clamp: boolean }
+type Radius = number | { x: number; y: number }[]
+const pinned = (position: string) => position === 'fixed' || position === 'sticky'
+const sides = ['Top', 'Right', 'Bottom', 'Left'] as const
+
+function boxPath(box: Box, radius: Radius) {
+  const path = new Path2D()
+  path.roundRect(box.x, box.y, box.w, box.h, radius)
+  return path
+}
+
+function withClip(ctx: CanvasRenderingContext2D, path: Path2D | null, paint: () => void) {
+  if (!path) return paint()
+  ctx.save()
+  try {
+    ctx.clip(path)
+    paint()
+  } finally {
+    ctx.restore()
+  }
+}
+
+/** 常见的等圆角只读一个标量，椭圆和非对称圆角按 CSS 的整组比例约束归一化。 */
+function radiusOf(style: CSSStyleDeclaration, box: Box): Radius {
+  const uniform = style.borderRadius
+  if (/^[\d.]+px$/.test(uniform)) return Math.min(parseFloat(uniform), box.w / 2, box.h / 2)
+  const corners = [style.borderTopLeftRadius, style.borderTopRightRadius, style.borderBottomRightRadius, style.borderBottomLeftRadius].map(value => {
+    const [x, y = x] = value.split(' ')
+    return { x: lengthOf(x, box.w), y: lengthOf(y, box.h) }
+  })
+  const [tl, tr, br, bl] = corners
+  const scale = Math.min(1, box.w / Math.max(tl.x + tr.x, bl.x + br.x), box.h / Math.max(tl.y + bl.y, tr.y + br.y))
+  return scale < 1 ? corners.map(({ x, y }) => ({ x: x * scale, y: y * scale })) : corners
+}
+
+/** 从外边框向内偏移；每个角的两个半轴分别扣除对应的边宽。 */
+function insetPath(path: Path2D, box: Box, radius: Radius, widths: number[], fraction: number) {
+  const [t, r, b, l] = widths.map(w => w * fraction)
+  const w = box.w - l - r
+  const h = box.h - t - b
+  if (w <= 0 || h <= 0) return
+  const inset = [l, r, r, l].map((dx, i) => {
+    const corner = typeof radius === 'number' ? { x: radius, y: radius } : radius[i]
+    return { x: Math.max(0, corner.x - dx), y: Math.max(0, corner.y - (i < 2 ? t : b)) }
+  })
+  path.roundRect(box.x + l, box.y + t, w, h, inset)
+}
+
+function paintBorders(ctx: CanvasRenderingContext2D, style: CSSStyleDeclaration, box: Box, getRadius: () => Radius) {
+  const width = style.borderWidth
+  if (width === '0px') return
+  const widths = sides.map(side => parseFloat(style[`border${side}Width`]) || 0)
+  if (!widths.some(Boolean)) return
+  let center: Path2D | undefined
+  const stroke = (w: number, color: string, dashed: boolean) => {
+    if (!center) {
+      center = new Path2D()
+      insetPath(center, box, getRadius(), widths, 0.5)
+    }
+    ctx.strokeStyle = color
+    ctx.lineWidth = w
+    if (dashed) ctx.setLineDash([2 * w, w])
+    ctx.stroke(center)
+    if (dashed) ctx.setLineDash([])
+  }
+  const kind = style.borderStyle
+  const color = style.borderColor
+  if (style.border && (kind === 'solid' || kind === 'dashed')) {
+    if (isVisibleColor(color)) stroke(widths[0], color, kind === 'dashed')
+    return
+  }
+  // 内外圆角形成边框环，各边按相邻边宽比例斜接，延伸至圆角弧内。
+  const radius = getRadius()
+  const ring = boxPath(box, radius)
+  insetPath(ring, box, radius, widths, 1)
+  const [t, r, b, l] = widths
+  const k = Math.min(box.w / (l + r), box.h / (t + b))
+  const corner = (path: Path2D, i: number, inset: number) => {
+    const right = i === 1 || i === 2
+    const x = right ? box.w - r * inset : l * inset
+    const y = i >= 2 ? box.h - b * inset : t * inset
+    path.lineTo(box.x + x, box.y + y)
+  }
+  ctx.save()
+  ctx.clip(ring, 'evenodd')
+  sides.forEach((side, i) => {
+    const line = style[`border${side}Style`]
+    const color = style[`border${side}Color`]
+    if (!widths[i] || line === 'none' || line === 'hidden' || !isVisibleColor(color)) return
+    const j = (i + 1) % 4
+    const wedge = new Path2D()
+    corner(wedge, i, 0)
+    corner(wedge, j, 0)
+    corner(wedge, j, k)
+    corner(wedge, i, k)
+    if (line === 'dashed') {
+      ctx.save()
+      ctx.clip(wedge)
+      stroke(widths[i], color, true)
+      ctx.restore()
+    } else {
+      ctx.fillStyle = color
+      ctx.fill(wedge)
+    }
+  })
+  ctx.restore()
+}
+
 const isVisibleColor = (color: string) =>
   !!color && color !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(color) && !/\/\s*0\)$/.test(color)
 
@@ -136,7 +244,7 @@ function imageCopy(src: string) {
 }
 
 /** Draws an image or a video frame into its box the way `object-fit` and `object-position` place it. */
-function drawFitted(ctx: CanvasRenderingContext2D, source: Drawable, sw: number, sh: number, box: Box, radius: number, style: CSSStyleDeclaration) {
+function drawFitted(ctx: CanvasRenderingContext2D, source: Drawable, sw: number, sh: number, box: Box, radius: Radius, style: CSSStyleDeclaration) {
   const fit = style.objectFit
   let w = box.w
   let h = box.h
@@ -147,15 +255,8 @@ function drawFitted(ctx: CanvasRenderingContext2D, source: Drawable, sw: number,
     h = sh * k
   }
   const [ox, oy] = placeOf(style.objectPosition, box.w - w, box.h - h)
-  const clips = radius > 0 || w > box.w + 0.5 || h > box.h + 0.5
-  if (clips) {
-    ctx.save()
-    ctx.beginPath()
-    ctx.roundRect(box.x, box.y, box.w, box.h, radius)
-    ctx.clip()
-  }
-  ctx.drawImage(source, box.x + ox, box.y + oy, w, h)
-  if (clips) ctx.restore()
+  const clips = radius !== 0 || w > box.w + 0.5 || h > box.h + 0.5
+  withClip(ctx, clips ? boxPath(box, radius) : null, () => ctx.drawImage(source, box.x + ox, box.y + oy, w, h))
 }
 
 const svgCache = new WeakMap<Element, { key: string; image: HTMLImageElement }>()
@@ -470,55 +571,121 @@ function drawText(
   style: CSSStyleDeclaration,
   originX: number,
   originY: number,
-  lang: string | undefined,
   isVisible: (rect: DOMRect) => boolean,
   range: Range,
+  ellipsis?: Ellipsis,
 ) {
-  const raw = node.textContent ?? ''
-  let text = raw.replace(/\s+/g, ' ').trim()
-  if (!text) return
-  range.selectNodeContents(node)
-  const lines = [...range.getClientRects()].filter((rect) => rect.width > 0.5)
-  // No line of it shows: its font is not set up and nothing is measured.
+  const raw = node.data
+  if (!raw.trim()) return
+  range.selectNode(node)
+  // 双向文字在同一行可能有多个矩形，省略号也可能产生重叠片段。
+  const lines: DOMRect[] = []
+  for (const rect of range.getClientRects()) {
+    if (!rect.width) continue
+    const prev = lines[lines.length - 1]
+    if (prev && Math.abs(prev.top - rect.top) < 0.5) {
+      const left = Math.min(prev.left, rect.left)
+      prev.width = Math.max(prev.right, rect.right) - left
+      prev.x = left
+    } else lines.push(rect)
+  }
   if (!lines.some(isVisible)) return
-  // The page shows the transformed text. Upper and lower case follow the page's
-  // language (Turkish i → İ); browsers capitalise without it.
   const transform = style.textTransform
-  if (transform === 'uppercase') text = text.toLocaleUpperCase(lang)
-  else if (transform === 'lowercase') text = text.toLocaleLowerCase(lang)
-  else if (transform === 'capitalize') text = text.replace(/(^|\s)(\S)/g, (_, gap: string, letter: string) => gap + letter.toUpperCase())
+  const lang = transform === 'none' ? undefined : localeOf(node.parentElement?.closest('[lang]')?.getAttribute('lang') ?? '')
+  const preserveSpaces = /^(pre|pre-wrap|break-spaces)$/.test(style.whiteSpace)
+  let transformed = raw
+  if (transform === 'uppercase') transformed = raw.toLocaleUpperCase(lang)
+  if (transform === 'lowercase') transformed = raw.toLocaleLowerCase(lang)
+  // WebKit 的字符 Range 在 ß → SS 等扩展后使用显示偏移。此时按完整行盒的实测宽度切显示文本。
+  const expanded = transformed.length !== raw.length
+  const source = expanded && !preserveSpaces ? transformed.replace(/[\t\n\f\r ]+/g, ' ') : transformed
   const rtl = style.direction === 'rtl'
   ctx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
   if ('letterSpacing' in ctx) ctx.letterSpacing = style.letterSpacing === 'normal' ? '0px' : style.letterSpacing
   ctx.direction = rtl ? 'rtl' : 'ltr'
-  ctx.textAlign = 'left'
+  ctx.textAlign = rtl ? 'right' : 'left'
   ctx.fillStyle = style.color
   ctx.textBaseline = 'alphabetic'
   const metrics = ctx.measureText('Hgİş')
   const ascent = metrics.fontBoundingBoxAscent
   const descent = metrics.fontBoundingBoxDescent
-  const space = ctx.measureText(' ').width
-  // Fill each line with as many words as fit (a single line takes them all).
-  const words = text.split(' ')
-  let next = 0
-  lines.forEach((rect, i) => {
-    let line = ''
-    if (i === lines.length - 1) line = words.slice(next).join(' ')
-    else {
-      while (next < words.length) {
-        const candidate = line ? `${line} ${words[next]}` : words[next]
-        if (line && ctx.measureText(candidate).width > rect.width + 1) break
-        line = candidate
-        next++
+  // 只查询可见行的 UTF-16 起点。探测单字符 Range，避免反复测量增长的整段前缀。
+  const startOfLine = (top: number, low: number) => {
+    let high = raw.length
+    while (low < high) {
+      let mid = Math.floor((low + high) / 2)
+      if (mid > low && /[\uDC00-\uDFFF]/.test(raw[mid])) mid--
+      const end = mid + (raw.codePointAt(mid)! > 0xffff ? 2 : 1)
+      range.setStart(node, mid)
+      range.setEnd(node, end)
+      let rect = range.getClientRects()[0]
+      if (!rect) {
+        // 折叠空白没有自己的行盒，沿当前二分区间回看最后一个可见片段。
+        range.setStart(node, low)
+        const rects = range.getClientRects()
+        rect = rects[rects.length - 1]
       }
+      if (!rect || rect.top < top - 0.5) low = end
+      else high = mid
     }
-    if (!line || !isVisible(rect)) return
-    // A leading space takes room only after an inline neighbour (not at the start of a
-    // block): then the line box is wider than its words, and the text starts further in.
-    const lead = i === 0 && !rtl && /^\s/.test(raw) && rect.width - ctx.measureText(line).width > space * 0.5 ? space : 0
+    return low
+  }
+  const fittingEnd = (text: string, start: number, width: number) => {
+    let low = start
+    let high = Math.min(text.length, start + 1)
+    const fits = (end: number) => ctx.measureText(text.slice(start, end)).width <= width
+    while (high < text.length && fits(high)) {
+      low = high
+      high = Math.min(text.length, start + 2 * (high - start))
+    }
+    while (low < high) {
+      const mid = Math.ceil((low + high) / 2)
+      if (fits(mid)) low = mid
+      else high = mid - 1
+    }
+    return low
+  }
+  let previousEnd = 0
+  let previousLine = -1
+  for (const [i, rect] of lines.entries()) {
+    if (ellipsis && rect.top >= ellipsis.bottom) break
+    const visible = isVisible(rect)
+    if (!visible && !expanded) continue
+    const start = expanded || i === previousLine + 1 ? previousEnd : startOfLine(rect.top, previousEnd)
+    const next = lines[i + 1]
+    let end = source.length
+    if (next) end = expanded ? fittingEnd(source, start, rect.width + 0.5) : startOfLine(next.top, start)
+    previousLine = i
+    previousEnd = end
+    if (expanded && !preserveSpaces && source[end] === ' ') previousEnd++
+    if (!visible) continue
+    let line = source.slice(start, end)
+    if (!preserveSpaces) line = line.replace(/[\t\n\f\r ]+/g, ' ').trim()
+    if (!line) continue
+    if (transform === 'capitalize') {
+      line = line.replace(/(^|\s)(\S)/gu, (match, gap: string, letter: string, index: number) =>
+        index === 0 && start && !/\s/.test(raw[start - 1]) ? match : gap + letter.toLocaleUpperCase(lang))
+    }
+    let x = rtl ? rect.right : rect.left
+    // 行首空白在相邻内联节点后可能占位，块首和软换行处则会被折叠。
+    if (!preserveSpaces && /^[ \t\n\r]/.test(source[start])) {
+      const space = ctx.measureText(' ').width
+      if (rect.width - ctx.measureText(line).width > space / 2) x += rtl ? -space : space
+    }
     const baseline = rect.top - originY + (rect.height - (ascent + descent)) / 2 + ascent
-    ctx.fillText(line, rect.left - originX + lead, baseline)
-  })
+    if (ellipsis && ((ellipsis.clamp && next && next.top >= ellipsis.bottom) || rect.right > ellipsis.right + 0.5 || rect.left < ellipsis.left - 0.5)) {
+      const room = rtl ? x - ellipsis.left : ellipsis.right - x
+      // 省略时按字素截断，保留 emoji 组合、代理对和大小写扩展。
+      const available = room - ctx.measureText('…').width
+      let low = fittingEnd(line, 0, available)
+      if (low < line.length) {
+        if (typeof Intl.Segmenter === 'function') low = new Intl.Segmenter(lang).segment(line).containing(low)?.index ?? low
+        else if (/[\uDC00-\uDFFF]/.test(line[low])) low--
+      }
+      line = line.slice(0, low).trimEnd() + '…'
+    }
+    ctx.fillText(line, x - originX, baseline)
+  }
 }
 
 let scratch: HTMLCanvasElement | undefined
@@ -528,7 +695,7 @@ let scratch: HTMLCanvasElement | undefined
  * Like CSS, only what is inside the box is blurred and its edge pixels repeat outwards,
  * so content next to a frosted bar does not bleed into it.
  */
-function blurBackdrop(ctx: CanvasRenderingContext2D, box: Box, radius: number, blurPx: number) {
+function blurBackdrop(ctx: CanvasRenderingContext2D, box: Box, radius: Radius, blurPx: number) {
   const matrix = ctx.getTransform()
   const scale = matrix.a
   // (A context may be scaled a hair differently each way: the engine fits a small picture to its canvas.)
@@ -551,10 +718,8 @@ function blurBackdrop(ctx: CanvasRenderingContext2D, box: Box, radius: number, b
   copy.drawImage(scratch, 0, pad, w + 2 * pad, 1, 0, 0, w + 2 * pad, pad)
   copy.drawImage(scratch, 0, pad + h - 1, w + 2 * pad, 1, 0, pad + h, w + 2 * pad, pad)
   ctx.save()
-  ctx.beginPath()
-  ctx.roundRect(box.x, box.y, box.w, box.h, radius)
-  ctx.clip()
-  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  ctx.clip(boxPath(box, radius))
+  ctx.resetTransform()
   ctx.globalAlpha = 1
   ctx.clearRect(left, top, w, h)
   ctx.filter = `blur(${blurPx * scale}px)`
@@ -568,8 +733,8 @@ function blurBackdrop(ctx: CanvasRenderingContext2D, box: Box, radius: number, b
  * Where a child paints among its siblings (CSS 2.1 appendix E, per parent):
  * 0 negative z-index, 1 content in the flow, 2 positioned and stacking boxes, 3 positive z-index.
  */
-function layerOf(style: CSSStyleDeclaration, inFlexOrGrid: boolean): [layer: number, z: number] {
-  const positioned = style.position !== 'static'
+function layerOf(style: CSSStyleDeclaration, position: string, inFlexOrGrid: boolean): [layer: number, z: number] {
+  const positioned = position !== 'static'
   const z = (positioned || inFlexOrGrid) && style.zIndex !== 'auto' ? parseInt(style.zIndex, 10) || 0 : 0
   if (z) return [z < 0 ? 0 : 3, z]
   const stacks =
@@ -621,16 +786,15 @@ function clipShape(value: string, box: Box): Path2D | null {
   const inset = /^inset\((.*)\)$/s.exec(value)
   if (!inset) return null
   const [sides, round = ''] = inset[1].split(/\s+round\s+/)
-  const length = (token: string, of: number) => (token.endsWith('%') ? (parseFloat(token) / 100) * of : parseFloat(token) || 0)
-  const t = sides.trim().split(/\s+/)
-  const top = length(t[0], box.h)
-  const right = length(t[1] ?? t[0], box.w)
-  const bottom = length(t[2] ?? t[0], box.h)
-  const left = length(t[3] ?? t[1] ?? t[0], box.w)
+  const [t, r = t, b = t, l = r] = sides.trim().split(/\s+/)
+  const top = lengthOf(t, box.h)
+  const right = lengthOf(r, box.w)
+  const bottom = lengthOf(b, box.h)
+  const left = lengthOf(l, box.w)
   const w = Math.max(0, box.w - left - right)
   const h = Math.max(0, box.h - top - bottom)
   const shape = new Path2D()
-  shape.roundRect(box.x + left, box.y + top, w, h, Math.min(round ? length(round.trim().split(/\s+/)[0], Math.min(w, h)) : 0, w / 2, h / 2))
+  shape.roundRect(box.x + left, box.y + top, w, h, Math.min(round ? lengthOf(round.trim().split(/\s+/)[0], Math.min(w, h)) : 0, w / 2, h / 2))
   return shape
 }
 
@@ -655,58 +819,62 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
   const { origin, region, skip, onStale, cacheKey = document.documentElement.className, found } = options
   const originX = origin.left
   const originY = origin.top
-  const deferred: { element: Element; opacity: number }[] = []
+  // 样式值只在此次遍历使用，延后绘制的定位元素也沿用本次读取。
+  const readStyle = (element: Element) => {
+    const style = getComputedStyle(element)
+    return { style, display: style.display, position: style.position }
+  }
+  type Style = ReturnType<typeof readStyle>
+  const deferred: { element: Element; opacity: number; values: Style }[] = []
   const intersects = (rect: DOMRect) =>
     !region || (rect.right > region.left && rect.left < region.right && rect.bottom > region.top && rect.top < region.bottom)
-  const lang = localeOf(document.documentElement.lang)
   const range = document.createRange()
 
-  const walk = (element: Element, parentOpacity: number, isDeferred = false, style = getComputedStyle(element), measured?: DOMRect) => {
+  const walk = (element: Element, parentOpacity: number, isDeferred = false, values = readStyle(element), measured?: DOMRect, ellipsis?: Ellipsis) => {
+    const { style, display, position } = values
     // 模态表面及显式排除的前景不参与底层玻璃的背景取样。
     if (element.matches('[data-glass-skip], [aria-modal="true"], dialog:modal') || skip?.(element)) return
-    if (style.display === 'none' || style.visibility === 'hidden') return
+    if (display === 'none' || style.visibility === 'hidden') return
     const opacity = parentOpacity * Number(style.opacity)
     if (opacity < 0.01) return
     // 显式标注的底板按 DOM 顺序绘制，保留其上方内容供玻璃折射采样。
-    if (!isDeferred && element !== root && !element.hasAttribute('data-glass-backdrop') && (style.position === 'fixed' || style.position === 'sticky')) {
-      deferred.push({ element, opacity: parentOpacity })
+    if (!isDeferred && element !== root && !element.hasAttribute('data-glass-backdrop') && pinned(position)) {
+      deferred.push({ element, opacity: parentOpacity, values })
       found?.pinned.push(element)
       return
     }
     const drawChildren = () => {
-      const inFlexOrGrid = /flex|grid/.test(style.display)
-      const children: { node: ChildNode; childStyle: CSSStyleDeclaration | null; layer: number; z: number; rect?: DOMRect }[] = []
-      for (const node of element.childNodes) {
-        if (!(node instanceof Element)) {
-          children.push({ node, childStyle: null, layer: 1, z: 0 })
-          continue
-        }
-        const childStyle = getComputedStyle(node)
-        // Most siblings on the way down to the region lie outside it, and nothing of such a box is
-        // painted (see `walk`): it is left out here, before its place among its siblings is worked
-        // out, which takes most of what is read of an element. Kept whatever its box: an element
-        // pinned to the viewport (it is met again at the end, and reported in `found`) and one
-        // without a box of its own (`display: contents`).
+      const inFlexOrGrid = /flex|grid/.test(display)
+      let nodes: Iterable<ChildNode> = element.childNodes
+      if (element instanceof HTMLDetailsElement && !element.open) {
+        nodes = element.querySelectorAll(':scope > summary:first-of-type')
+      }
+      const children: { node: ChildNode; childStyle: Style | null; layer: number; z: number; rect?: DOMRect }[] = []
+      for (const node of nodes) {
+        let childStyle: Style | null = null
         let rect: DOMRect | undefined
-        if (childStyle.position !== 'fixed' && childStyle.position !== 'sticky' && childStyle.display !== 'contents') {
-          rect = node.getBoundingClientRect()
-          if (isEmpty(rect) || !intersects(rect)) continue
+        if (node instanceof Element) {
+          childStyle = readStyle(node)
+          if (!pinned(childStyle.position) && childStyle.display !== 'contents') {
+            rect = node.getBoundingClientRect()
+            if (isEmpty(rect) || !intersects(rect)) continue
+          }
         }
-        const [layer, z] = layerOf(childStyle, inFlexOrGrid)
+        const [layer, z] = childStyle ? layerOf(childStyle.style, childStyle.position, inFlexOrGrid) : [1, 0]
         children.push({ node, childStyle, layer, z, rect })
       }
       // The sort is stable: within a layer, document order.
       children.sort((a, b) => a.layer - b.layer || a.z - b.z)
       for (const { node, childStyle, rect } of children) {
-        if (childStyle) walk(node as Element, opacity, false, childStyle, rect)
+        if (childStyle) walk(node as Element, opacity, false, childStyle, rect, ellipsis)
         else if (node.nodeType === Node.TEXT_NODE) {
           ctx.globalAlpha = opacity
-          drawText(ctx, node as Text, style, originX, originY, lang, intersects, range)
+          drawText(ctx, node as Text, style, originX, originY, intersects, range, ellipsis)
         }
       }
     }
-    if (style.display === 'contents') {
-      drawChildren()
+    if (display === 'contents') {
+      if (style.contentVisibility !== 'hidden') drawChildren()
       return
     }
     // (Nothing on the page moves during a walk: a box measured among its siblings is still right.)
@@ -728,30 +896,30 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
     const box: Box = { x: rect.left - originX, y: rect.top - originY, w: rect.width, h: rect.height }
     // A `clip-path` (inset or path) cuts the box and everything inside it, as on screen.
     const shape = clipShape(style.clipPath, box)
-    if (shape) {
-      ctx.save()
-      ctx.clip(shape)
-    }
-    try {
-      paintBox(element, style, rect, box, opacity, drawChildren)
-    } finally {
-      if (shape) ctx.restore()
-    }
+    withClip(ctx, shape, () => {
+      const clamp = parseInt(style.webkitLineClamp, 10) > 0
+      if (clamp || (style.textOverflow === 'ellipsis' && style.overflowX !== 'visible')) {
+        const inset = (side: 'Left' | 'Right' | 'Bottom') => parseFloat(style[`border${side}Width`]) + parseFloat(style[`padding${side}`])
+        const left = rect.left + inset('Left')
+        ellipsis = { left, right: Math.max(left, rect.right - inset('Right')), bottom: Math.max(rect.top, rect.bottom - inset('Bottom')), clamp }
+      }
+      paintBox(element, style, box, opacity, drawChildren)
+    })
   }
-  const paintBox = (element: Element, style: CSSStyleDeclaration, rect: DOMRect, box: Box, opacity: number, drawChildren: () => void) => {
-    const radius = Math.min(parseFloat(style.borderTopLeftRadius) || 0, rect.width / 2, rect.height / 2)
+  const paintBox = (element: Element, style: CSSStyleDeclaration, box: Box, opacity: number, drawChildren: () => void) => {
+    let radius: Radius | undefined
+    const getRadius = () => radius ??= radiusOf(style, box)
     // Frosted veil (backdrop-filter: blur): blur what is already painted beneath it first,
     // otherwise text behind a translucent veil shows up sharp in the glass.
     const backdropBlur = /blur\(([\d.]+)px\)/.exec(style.backdropFilter)
-    if (backdropBlur) blurBackdrop(ctx, box, radius, Number(backdropBlur[1]))
+    if (backdropBlur) blurBackdrop(ctx, box, getRadius(), Number(backdropBlur[1]))
     ctx.globalAlpha = opacity
     // `background-clip: text` paints the background inside the letters only: no box.
     const hasBox = style.backgroundClip !== 'text'
-    if (hasBox && isVisibleColor(style.backgroundColor)) {
-      ctx.beginPath()
-      ctx.roundRect(box.x, box.y, box.w, box.h, radius)
-      ctx.fillStyle = style.backgroundColor
-      ctx.fill()
+    const background = style.backgroundColor
+    if (hasBox && isVisibleColor(background)) {
+      ctx.fillStyle = background
+      ctx.fill(boxPath(box, getRadius()))
     }
     if (hasBox && style.backgroundImage !== 'none') {
       // The part of the box inside the region: only the tiles that reach it are painted.
@@ -764,56 +932,36 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
       }
       // A fixed background is laid out in the viewport, whatever the element's box.
       const area: Box = style.backgroundAttachment.includes('fixed') ? { x: -originX, y: -originY, w: innerWidth, h: innerHeight } : box
-      ctx.save()
-      ctx.beginPath()
-      ctx.roundRect(box.x, box.y, box.w, box.h, radius)
-      ctx.clip()
-      paintBackgrounds(ctx, style, area, bounds, onStale)
-      ctx.restore()
+      withClip(ctx, boxPath(box, getRadius()), () => paintBackgrounds(ctx, style, area, bounds, onStale))
     }
-    const borderWidth = parseFloat(style.borderTopWidth) || 0
-    if (borderWidth > 0 && style.borderTopStyle !== 'none' && isVisibleColor(style.borderTopColor)) {
-      ctx.beginPath()
-      ctx.roundRect(box.x + borderWidth / 2, box.y + borderWidth / 2, box.w - borderWidth, box.h - borderWidth, Math.max(0, radius - borderWidth / 2))
-      ctx.lineWidth = borderWidth
-      ctx.strokeStyle = style.borderTopColor
-      ctx.setLineDash(style.borderTopStyle === 'dashed' ? [4, 3] : [])
-      ctx.stroke()
-      ctx.setLineDash([])
-    }
-    if (element instanceof SVGSVGElement) {
-      drawSvg(ctx, element, style.color, box, onStale, cacheKey)
+    if (style.contentVisibility === 'hidden') {
+      paintBorders(ctx, style, box, getRadius)
       return
     }
-    if (element instanceof HTMLCanvasElement) {
-      if (element.width && element.height && isClean(element)) ctx.drawImage(element, box.x, box.y, box.w, box.h)
-      return
-    }
-    if (element instanceof HTMLImageElement) {
+    if (element instanceof HTMLCanvasElement || element instanceof SVGSVGElement) {
+      const radius = getRadius()
+      withClip(ctx, radius ? boxPath(box, radius) : null, () => {
+        if (element instanceof SVGSVGElement) drawSvg(ctx, element, style.color, box, onStale, cacheKey)
+        else if (element.width && element.height && isClean(element)) ctx.drawImage(element, box.x, box.y, box.w, box.h)
+      })
+    } else if (element instanceof HTMLImageElement) {
       const src = element.currentSrc || element.src
-      if (!src) return
-      // The element itself when the canvas stays readable, otherwise our own CORS copy.
-      const image = element.complete && element.naturalWidth && isClean(element, src) ? element : imageCopy(src)
-      if (isLoaded(image, onStale) && isClean(image, src)) drawFitted(ctx, image, image.naturalWidth, image.naturalHeight, box, radius, style)
+      if (src) {
+        const image = element.complete && element.naturalWidth && isClean(element, src) ? element : imageCopy(src)
+        if (isLoaded(image, onStale) && isClean(image, src)) drawFitted(ctx, image, image.naturalWidth, image.naturalHeight, box, getRadius(), style)
+      }
+    } else if (element instanceof HTMLVideoElement) {
+      if (element.readyState >= 2 && element.videoWidth && isClean(element, element.currentSrc)) drawFitted(ctx, element, element.videoWidth, element.videoHeight, box, getRadius(), style)
+    } else {
+      paintBorders(ctx, style, box, getRadius)
+      const clips = style.overflow !== 'visible' && element !== document.body && element !== document.documentElement
+      withClip(ctx, clips ? boxPath(box, getRadius()) : null, drawChildren)
       return
     }
-    if (element instanceof HTMLVideoElement) {
-      // The current frame; `live` glass follows the playback.
-      if (element.readyState >= 2 && element.videoWidth && isClean(element, element.currentSrc)) drawFitted(ctx, element, element.videoWidth, element.videoHeight, box, radius, style)
-      return
-    }
-    const clips = element !== root && style.overflow !== 'visible' && element !== document.body && element !== document.documentElement
-    if (clips) {
-      ctx.save()
-      ctx.beginPath()
-      ctx.roundRect(box.x, box.y, box.w, box.h, radius)
-      ctx.clip()
-    }
-    drawChildren()
-    if (clips) ctx.restore()
+    paintBorders(ctx, style, box, getRadius)
   }
   walk(root, 1)
-  for (let i = 0; i < deferred.length; i++) walk(deferred[i].element, deferred[i].opacity, true)
+  for (const { element, opacity, values } of deferred) walk(element, opacity, true, values)
   ctx.globalAlpha = 1
 }
 
