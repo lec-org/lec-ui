@@ -565,7 +565,24 @@
     "llms.txt",
     "AGENTS.md",
     "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
     "README.md"
+  ],
+  "keywords": [
+    "react",
+    "ui",
+    "component-library",
+    "design-system",
+    "liquid-glass",
+    "webgl2",
+    "apple-hig",
+    "macos",
+    "charts",
+    "forms",
+    "icons",
+    "accessibility",
+    "typescript",
+    "ai-skills"
   ],
   "packageManager": "pnpm@10.34.4",
   "engines": {

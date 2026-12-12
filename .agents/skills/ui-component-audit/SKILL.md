@@ -12,8 +12,7 @@ description: 对 @lec-space/ui 新增或修改的组件执行 Apple HIG UI 视�
 先对本轮新增/修改的组件目录运行仓库自带静态审查脚本（使用 Node 24）：
 
 ```bash
-export PATH="$HOME/.nvm/versions/node/v24.14.1/bin:$PATH"
-cd /Users/bytedance/apries/lec-platform/packages/ui
+# 在仓库根目录执行（需 Node.js >= 24）
 node .agents/skills/ui-component-audit/scripts/audit-component.mjs src/primitives/<name>
 ```
 
@@ -22,8 +21,7 @@ node .agents/skills/ui-component-audit/scripts/audit-component.mjs src/primitive
 ## 闸门 B：工程类型、构建、体积门禁与文档生成
 
 ```bash
-export PATH="$HOME/.nvm/versions/node/v24.14.1/bin:$PATH"
-cd /Users/bytedance/apries/lec-platform/packages/ui
+# 在仓库根目录执行（需 Node.js >= 24）
 pnpm typecheck && pnpm build && pnpm docs:build
 ```
 
